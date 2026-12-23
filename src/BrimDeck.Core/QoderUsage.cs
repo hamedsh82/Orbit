@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Buffers;
 using System.Diagnostics;
 using System.Net.WebSockets;
@@ -225,7 +226,7 @@ public static class QoderUsage
             request["type"] = "daemon." + method;
             return Send(new JsonObject { ["type"] = "control_request", ["request_id"] = id, ["request"] = request });
         }
-        await Request("brimdeck-1", "initialize", new JsonObject
+        await Request("orbit-1", "initialize", new JsonObject
         {
             ["daemon_protocol_version"] = 2, ["sdk_version"] = "1.0.59", ["capabilities"] = new JsonArray("multi_session_v2"),
             ["auth"] = new JsonObject { ["type"] = "qodercli" }
@@ -245,7 +246,7 @@ public static class QoderUsage
                 await Send(new JsonObject
                 {
                     ["type"] = "control_response",
-                    ["response"] = new JsonObject { ["subtype"] = "error", ["request_id"] = root.Get("request_id").Text(), ["error"] = "BrimDeck has no handler for this request", ["code"] = "METHOD_NOT_FOUND" }
+                    ["response"] = new JsonObject { ["subtype"] = "error", ["request_id"] = root.Get("request_id").Text(), ["error"] = "Orbit has no handler for this request", ["code"] = "METHOD_NOT_FOUND" }
                 });
                 continue;
             }
@@ -255,23 +256,23 @@ public static class QoderUsage
             if (response.Get("subtype").Text() != "success")
             {
                 // The plan only names the column; without it the credits still show.
-                if (requestId == "brimdeck-3") { await Request("brimdeck-4", "shutdown"); return Parse(usage, ""); }
+                if (requestId == "orbit-3") { await Request("orbit-4", "shutdown"); return Parse(usage, ""); }
                 throw new DaemonException(response.Get("code").Text(), response.Get("error").Text());
             }
             var result = response.Get("response");
             switch (requestId)
             {
-                case "brimdeck-1":
-                    await Request("brimdeck-2", "get_usage_info");
+                case "orbit-1":
+                    await Request("orbit-2", "get_usage_info");
                     break;
-                case "brimdeck-2":
+                case "orbit-2":
                     if (result.Get("usage").ValueKind != JsonValueKind.Object)
                         throw new DaemonException("USAGE_UNAVAILABLE", result.Get("usage_error").Text() is { Length: > 0 } error ? error : "Qoder returned no credits");
                     usage = result.Get("usage").Clone();
-                    await Request("brimdeck-3", "account_info");
+                    await Request("orbit-3", "account_info");
                     break;
-                case "brimdeck-3":
-                    await Request("brimdeck-4", "shutdown");
+                case "orbit-3":
+                    await Request("orbit-4", "shutdown");
                     return Parse(usage, result.Get("account").Get("subscriptionType").Text());
             }
         }

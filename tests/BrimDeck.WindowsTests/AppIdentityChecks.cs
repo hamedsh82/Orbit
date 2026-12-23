@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using BrimDeck.Core;
@@ -8,14 +9,14 @@ internal static class AppIdentityChecks
 {
     public static void Run(Action<string, bool> check)
     {
-        const string id = "BrimDeck.Tests.IdentityProbe";
+        const string id = "Orbit.Tests.IdentityProbe";
         int hr = SetCurrentProcessExplicitAppUserModelID(id);
         var self = AppIdentity.Describe(Environment.ProcessId);
         using var process = Process.GetCurrentProcess();
         check("app identity: process AUMID resolves, matches its media target only, and unregistered id has no name",
             hr == 0 && self.AppId == id && string.Equals(self.ProcessName, process.ProcessName, StringComparison.OrdinalIgnoreCase) && self.PackageFamily is null
             && MediaAppTarget.Plays(new(null, MediaAppTarget.ProcessName(id), id), self)
-            && !MediaAppTarget.Plays(new(null, MediaAppTarget.ProcessName("BrimDeck.Tests.Other"), "BrimDeck.Tests.Other"), self)
+            && !MediaAppTarget.Plays(new(null, MediaAppTarget.ProcessName("Orbit.Tests.Other"), "Orbit.Tests.Other"), self)
             && AppIdentity.RegisteredName(id) is null);
 
         using (var child = Process.Start(new ProcessStartInfo(System.IO.Path.Combine(Environment.SystemDirectory, "ping.exe"), "-n 30 127.0.0.1") { CreateNoWindow = true, UseShellExecute = false })!)
@@ -27,7 +28,7 @@ internal static class AppIdentityChecks
                     started.AppId != id && AppIdentity.Parent(child.Id) == Environment.ProcessId
                     && !MediaAppTarget.Plays(new(null, MediaAppTarget.ProcessName(id), id), started)
                     && AppIdentity.Plays(new(null, MediaAppTarget.ProcessName(id), id), child.Id)
-                    && !AppIdentity.Plays(new(null, MediaAppTarget.ProcessName("BrimDeck.Tests.Other"), "BrimDeck.Tests.Other"), child.Id));
+                    && !AppIdentity.Plays(new(null, MediaAppTarget.ProcessName("Orbit.Tests.Other"), "Orbit.Tests.Other"), child.Id));
             }
             finally { try { child.Kill(); } catch (InvalidOperationException) { } }
         }

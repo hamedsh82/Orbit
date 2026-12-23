@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
@@ -242,7 +243,7 @@ public partial class MainWindow
     {
         int others = offer.Open.Times.Count - 1;
         string name = Loc.T($"另外 {others} 个时间", Loc.Count(others, "more time", "more times"));
-        var face = new Border { CornerRadius = new CornerRadius(PanelTheme.Corner(4)), Padding = new Thickness(3, 0, 3, 0), Margin = new Thickness(1, 0, 0, 0), Height = 18, Background = Brushes.Transparent };
+        var face = new SolarBorder { CornerRadius = new CornerRadius(PanelTheme.Corner(4)), Padding = new Thickness(3, 0, 3, 0), Margin = new Thickness(1, 0, 0, 0), Height = 18, Background = Brushes.Transparent };
         face.Child = UI.Fixed($"+{others}", 12.5, 18, UI.Tertiary);
         var button = new Button { Content = face, Cursor = Cursors.Hand, ToolTip = name, FocusVisualStyle = (Style)Application.Current.FindResource("PanelKeyboardFocus"), Template = NoticeButtonTemplate };
         Feel(button, (over, down) => face.Background = down ? UI.Brush(PanelTheme.Hex("pressed")) : over ? UI.Brush(PanelTheme.Hex("hover")) : Brushes.Transparent);
@@ -349,7 +350,7 @@ public partial class MainWindow
         Grid.SetColumn(texts, 1); grid.Children.Add(texts);
         var actions = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(10, 0, 0, 0) };
         Grid.SetColumn(actions, 2); grid.Children.Add(actions);
-        var frame = new Border { Margin = new Thickness(0, 10, 0, 0), Padding = new Thickness(10, 7, 6, 7), CornerRadius = new CornerRadius(PanelTheme.Corner(8)), Background = UI.Brush(UI.Fill), Child = grid };
+        var frame = new SolarBorder { Margin = new Thickness(0, 10, 0, 0), Padding = new Thickness(10, 7, 6, 7), CornerRadius = new CornerRadius(PanelTheme.Corner(8)), Background = UI.Brush(UI.Fill), Child = grid };
         return (frame, texts, actions);
     }
 
@@ -426,7 +427,7 @@ public partial class MainWindow
     // A small grey capsule button on the strip: 24 high, its words in the face (CopyCode writes into it).
     private static Button StripButton(string text, string name, Action click)
     {
-        var face = new Border { CornerRadius = new CornerRadius(PanelTheme.Corner(12)), Background = UI.Brush(UI.FillSelected), Padding = new Thickness(12, 0, 12, 0), Height = 24 };
+        var face = new SolarBorder { CornerRadius = new CornerRadius(PanelTheme.Corner(12)), Background = UI.Brush(UI.FillSelected), Padding = new Thickness(12, 0, 12, 0), Height = 24 };
         face.Child = UI.InkCentered(text, 12, 24, UI.Primary, FontWeights.SemiBold);
         var button = new Button { Content = face, Cursor = Cursors.Hand, FocusVisualStyle = (Style)Application.Current.FindResource("PanelPillKeyboardFocus"), Template = NoticeButtonTemplate };
         // On the strip's fill the button is the selected fill; under the pointer and pressed the hover and pressed fills lie over it.
@@ -458,7 +459,7 @@ public partial class MainWindow
     {
         // Its words centred by their ink, as the strip's title and day button are.
         var label = AgendaDraw.Label(text, 11.5, UI.Secondary);
-        var face = new Border { CornerRadius = new CornerRadius(PanelTheme.Corner(6)), Padding = new Thickness(6, 0, 6, 0), Height = 20, Background = Brushes.Transparent, Child = label };
+        var face = new SolarBorder { CornerRadius = new CornerRadius(PanelTheme.Corner(6)), Padding = new Thickness(6, 0, 6, 0), Height = 20, Background = Brushes.Transparent, Child = label };
         label.FitHeight(face, 20);
         var button = new Button { Content = face, Cursor = Cursors.Hand, Margin = new Thickness(4, 0, 0, 0), FocusVisualStyle = (Style)Application.Current.FindResource("PanelKeyboardFocus"), Template = NoticeButtonTemplate };
         Feel(button, (over, down) => face.Background = down ? UI.Brush(PanelTheme.Hex("pressed")) : over ? UI.Brush(PanelTheme.Hex("hover")) : Brushes.Transparent);

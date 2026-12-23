@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using BrimDeck.Core;
 
 // Clipboard & file shelf rules, data persistence, layout, settings normalization, auto-categorization rules, and drop helper IPC.
@@ -33,7 +34,7 @@ internal static class ShelfTests
         check("Shelf stacked sidebar text meets theme text contrast at rest and over hover/pressed fills: " + string.Join(", ", failures), failures.Count == 0);
 
         check("Shelf.Classify distinguishes links, hex/rgb colors, code, and plain text",
-            Shelf.Classify("https://github.com/MoFeng2223/BrimDeck/pull/175") == ClipKind.Link
+            Shelf.Classify("https://github.com/hamedsh82/Orbit/pull/175") == ClipKind.Link
             && Shelf.Classify("see https://example.com") == ClipKind.Text && Shelf.Classify("ftp://example.com/file") != ClipKind.Link
             && Shelf.Classify("#0A84FF") == ClipKind.Color && Shelf.Classify("#fff") == ClipKind.Color
             && Shelf.Classify("rgb(10, 132, 255)") == ClipKind.Color && Shelf.Classify("#12345") != ClipKind.Color && Shelf.Classify("rgb(300, 0, 0)") != ClipKind.Color
@@ -391,7 +392,7 @@ internal static class ShelfTests
         check("ShelfRules built-in TextFormat checks match whole text only",
             Is("name@example.com", TextFormat.Email) && !Is("write to name@example.com", TextFormat.Email)
             && Is("138 0013 8000", TextFormat.Phone) && Is("+8613800138000", TextFormat.Phone) && !Is("12800138000", TextFormat.Phone)
-            && Is(@"D:\Projects\BrimDeck", TextFormat.Path) && Is(@"\\server\share\a.txt", TextFormat.Path) && !Is("D:Projects", TextFormat.Path)
+            && Is(@"D:\Projects\Orbit", TextFormat.Path) && Is(@"\\server\share\a.txt", TextFormat.Path) && !Is("D:Projects", TextFormat.Path)
             && Is("192.168.1.10:8080", TextFormat.IpAddress) && Is("::1", TextFormat.IpAddress) && !Is("300.1.1.1", TextFormat.IpAddress) && !Is("1", TextFormat.IpAddress)
             && Is("1,280.50", TextFormat.Number) && Is("-42", TextFormat.Number) && !Is("12,34", TextFormat.Number)
             && Is("5e43f0f", TextFormat.Commit) && !Is("5e43f0", TextFormat.Commit) && !Is("hello12", TextFormat.Commit));

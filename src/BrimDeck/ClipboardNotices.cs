@@ -1,3 +1,5 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
+// Modified for Solar Extras.
 using BrimDeck.Core;
 using BrimDeck.Core.Notices;
 
@@ -22,7 +24,7 @@ internal sealed class ClipboardNotices
     public void Observe(ClipEntry entry)
     {
         var settings = _app.Settings;
-        if (!settings.ClipboardCopyNotice || !settings.ClipboardRecord || !HasClipboardPage(settings)
+        if (settings.SolarExtras is { Enabled:true, Copy:true } || !settings.ClipboardCopyNotice || !settings.ClipboardRecord || !HasClipboardPage(settings)
             || _app.Notices is not { } notices || !settings.NoticesEnabled) return;
         if (_lastId is { } previous && !notices.IsPending(previous))
         {

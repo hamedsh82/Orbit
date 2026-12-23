@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Text.Json;
 
 namespace BrimDeck.Core;
@@ -87,7 +88,7 @@ public static class PickerCatalog
 
     private static Catalog Load()
     {
-        using var stream = typeof(PickerCatalog).Assembly.GetManifestResourceStream("BrimDeck.Core.Picker.PickerData.json")
+        using var stream = typeof(PickerCatalog).Assembly.GetManifestResourceStream("Orbit.Core.Picker.PickerData.json")
             ?? throw new InvalidOperationException("PickerData.json is not embedded.");
         using var json = JsonDocument.Parse(stream);
         var root = json.RootElement;

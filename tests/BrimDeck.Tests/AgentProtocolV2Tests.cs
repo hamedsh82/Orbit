@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using BrimDeck.Core;
@@ -176,7 +177,7 @@ internal static class AgentProtocolV2Tests
         bool catalogHasAll = expectedIds.All(id => AgentHarnesses.Find(id) is not null);
         bool wslHasAll = expectedIds.All(id => WslAgentHarnesses.Evidence(AgentHarnesses.Find(id)!, @"\\wsl.localhost\Ubuntu\home\me").Any());
 
-        const string brim = @"C:\BrimDeck\brim.exe";
+        const string brim = @"C:\Orbit\orbit-cli.exe";
         var kiro = AgentHarnesses.Find("kiro")!;
         string kiroJson = AgentHarnesses.Installed(kiro, null, brim)!;
         bool kiroRoundTrip = AgentHarnesses.State(kiro, kiroJson, brim) == HookState.Installed
@@ -194,8 +195,8 @@ internal static class AgentProtocolV2Tests
         var dismissed = new NoticeMessage { Type = NoticeTypes.Result, Result = NoticeWaits.Dismissed };
         var expired = new NoticeMessage { Type = NoticeTypes.Result, Result = NoticeWaits.Expired };
 
-        const string brimWin = @"C:\BrimDeck\brim.exe";
-        const string brimPosix = "/home/me/.local/bin/brim";
+        const string brimWin = @"C:\Orbit\orbit-cli.exe";
+        const string brimPosix = "/home/me/.local/bin/orbit-cli";
         var copilot = AgentHarnesses.Find("copilot")!;
         string copWinJson = AgentHarnesses.Installed(copilot, null, brimWin)!;
         string copPosixJson = AgentHarnesses.Installed(copilot, null, brimPosix)!;
@@ -283,9 +284,9 @@ internal static class AgentProtocolV2Tests
             v => v == "KIRO_HOME" ? @"D:\custom-kiro" : null);
         var kiroRelPaths = new AgentPaths(@"C:\Users\u", @"C:\Users\u\AppData\Roaming", @"C:\Users\u\AppData\Local",
             v => v == "KIRO_HOME" ? "relative-path" : null);
-        bool kiroHomeOk = kiro.SettingsFile(kiroEnvPaths) == @"D:\custom-kiro\hooks\brimdeck.json"
+        bool kiroHomeOk = kiro.SettingsFile(kiroEnvPaths) == @"D:\custom-kiro\hooks\orbit.json"
             && kiro.Evidence(kiroEnvPaths).Contains(@"D:\custom-kiro")
-            && kiro.SettingsFile(kiroRelPaths) == @"C:\Users\u\.kiro\hooks\brimdeck.json";
+            && kiro.SettingsFile(kiroRelPaths) == @"C:\Users\u\.kiro\hooks\orbit.json";
 
         var gemAfter = AgentHook.Plan(AgentHookFormats.GeminiCli, "gemini-cli", "Gemini CLI",
             Json("""{"hook_event_name":"AfterAgent","session_id":"g1","prompt_response":"Completed."}"""), chinese: false);

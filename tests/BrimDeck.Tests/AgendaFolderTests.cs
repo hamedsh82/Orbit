@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Globalization;
 using System.Text;
 using BrimDeck.Core;
@@ -90,7 +91,7 @@ static class AgendaFolderTests
             weekdays.Contains("RRULE:FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR\r\n") && daily.Contains("RRULE:FREQ=DAILY;UNTIL=20261219T235959\r\n")
             && daily.Contains("EXDATE:20261125T093000\r\n") && daily.Contains("TRIGGER:PT0M\r\n") && daily.Contains("DTSTART:20261123T093000\r\n")
             && allDay.Contains("DTSTART;VALUE=DATE:20261201\r\n") && allDay.Contains("DTEND;VALUE=DATE:20261204\r\n") && allDay.Contains("TRIGGER:-PT900M\r\n")
-            && done.Contains("STATUS:COMPLETED\r\n") && done.Contains("COMPLETED:20261122T011507Z\r\n") && done.Contains("X-BRIMDECK-DONE:2026-11-22T09:15:07\r\n")
+            && done.Contains("STATUS:COMPLETED\r\n") && done.Contains("COMPLETED:20261122T011507Z\r\n") && done.Contains("X-ORBIT-DONE:2026-11-22T09:15:07\r\n")
             && done.Contains("BEGIN:VCALENDAR\r\nVERSION:2.0\r\n") && done.Contains("UID:"));
 
         var export = AgendaIcsItems.Export(book.Snapshot(), China, UtcNow);
@@ -217,7 +218,7 @@ static class AgendaFolderTests
         bool migrated = read.State == AgendaReadState.Loaded && !File.Exists(Path.Combine(folder, "agenda.json"))
             && Directory.GetFiles(folder, "agenda.migrated-20261209-103000.json").Length == 1
             && AgendaStore.Serialize(data) == AgendaStore.Serialize(book.Snapshot())
-            && File.Exists(Path.Combine(store.RootPath, "events", "displayname")) && File.Exists(Path.Combine(store.RootPath, ".brimdeck", "state.json"))
+            && File.Exists(Path.Combine(store.RootPath, "events", "displayname")) && File.Exists(Path.Combine(store.RootPath, ".orbit", "state.json"))
             && Directory.GetFiles(Path.Combine(store.RootPath, "events"), "*.ics").Length == book.Events.Count
             && Directory.GetFiles(Path.Combine(store.RootPath, "todos"), "*.ics").Length == book.Todos.Count
             && Directory.GetFiles(Path.Combine(store.RootPath, "notes"), "*.ics").Length == 1;
@@ -419,11 +420,11 @@ static class AgendaFolderTests
         // The file's long lines are folded; unfolded to look for the parameters.
         string Unfolded(string text) => text.Replace("\r\n ", "", StringComparison.Ordinal);
         const string outside = "BEGIN:VCALENDAR\r\nBEGIN:VJOURNAL\r\nUID:j\r\nDTSTART;VALUE=DATE:20261210\r\nDESCRIPTION:别处的\r\n"
-            + "ATTACH;FMTTYPE=image/png;ENCODING=BASE64;VALUE=BINARY;X-BRIMDECK-LINE=x;X-BRIMDECK-COLUMN=3;X-BRIMDECK-WIDTH=1.5:AQ==\r\nEND:VJOURNAL\r\nEND:VCALENDAR\r\n";
+            + "ATTACH;FMTTYPE=image/png;ENCODING=BASE64;VALUE=BINARY;X-ORBIT-LINE=x;X-ORBIT-COLUMN=3;X-ORBIT-WIDTH=1.5:AQ==\r\nEND:VJOURNAL\r\nEND:VCALENDAR\r\n";
         var odd = AgendaIcsItems.Read(Bytes(outside), China, "x");
         check("Agenda iCalendar: a picture's line and width are parameters of its ATTACH, and ones that make no sense are left out",
-            read!.Pictures.SequenceEqual(placed.Pictures) && Unfolded(written).Contains(";X-BRIMDECK-LINE=1;X-BRIMDECK-COLUMN=2;X-BRIMDECK-WIDTH=0.6:")
-            && !Unfolded(written).Contains(";X-BRIMDECK-LINE=2;X-BRIMDECK-COLUMN")
+            read!.Pictures.SequenceEqual(placed.Pictures) && Unfolded(written).Contains(";X-ORBIT-LINE=1;X-ORBIT-COLUMN=2;X-ORBIT-WIDTH=0.6:")
+            && !Unfolded(written).Contains(";X-ORBIT-LINE=2;X-ORBIT-COLUMN")
             && odd!.Pictures is [{ Line: null, Width: null, Column: null }]);
 
         Directory.CreateDirectory(folder);
@@ -451,7 +452,7 @@ static class AgendaFolderTests
             && book.NotePictures(day).SequenceEqual([blue with { Line = 0, Width = 1 }]) && book.PendingPicture(red.Key) is null;
         Write();
         var file = Unfolded(File.ReadAllText(store.FullPath(ledger.NotePaths(day).Single())));
-        bool rewritten = changed && file.Contains(";X-BRIMDECK-LINE=0;X-BRIMDECK-WIDTH=1:") && !file.Contains("image/png");
+        bool rewritten = changed && file.Contains(";X-ORBIT-LINE=0;X-ORBIT-WIDTH=1:") && !file.Contains("image/png");
         // Undone in the editor: the picture comes back with its bytes from there.
         bool back = book.SetNoteContent(day, words, [red with { Line = 1 }, blue with { Line = 0, Width = 1 }], new Dictionary<string, byte[]> { [red.Key] = Red })
             && book.PendingPicture(red.Key) is { } pending && pending.SequenceEqual(Red);

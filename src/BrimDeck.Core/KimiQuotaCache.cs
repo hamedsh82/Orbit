@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -30,7 +31,7 @@ public static class KimiQuotaCache
     // A one-way hash of the service address and the account id, enough to tell two accounts apart without naming either.
     // "" when the account is unknown.
     public static string AccountHash(string baseUrl, string account) => string.IsNullOrWhiteSpace(account) ? ""
-        : Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes("BrimDeck Kimi account " + baseUrl.Trim().ToLowerInvariant() + "\n" + account.Trim())))[..32];
+        : Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes("Orbit Kimi account " + baseUrl.Trim().ToLowerInvariant() + "\n" + account.Trim())))[..32];
 
     public static string Serialize(KimiQuotaReading reading, string accountHash) => JsonSerializer.Serialize(new Stored(accountHash, reading.Time, reading.Plan,
         reading.Metrics.Select(m => (StoredMetric?)new StoredMetric(m.Kind, m.Label, m.Id, m.Window, m.Percent, m.Amount, m.Total, m.Currency, m.ResetAt) { Start = m.Start }).ToList()), Options);

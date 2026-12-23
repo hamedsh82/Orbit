@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using BrimDeck.Core;
@@ -10,7 +11,7 @@ using BrimDeck.Native;
 // is started again.
 internal static class FrameRateChecks
 {
-    private const string Prefix = "BrimDeck Frames";
+    private const string Prefix = "Orbit Frames";
 
     public static void Run(Action<string, bool> check)
     {
@@ -23,7 +24,7 @@ internal static class FrameRateChecks
         bool traced = rates.State == SensorState.Found;
         Console.WriteLine(traced ? "  frame events: read" : "  frame events: refused here (not in Performance Log Users and not elevated)");
         check("frame rates: the events are read, or refused", traced || rates.State == SensorState.None);
-        if (leftStarted) check("frame rates: a session left by a BrimDeck that has ended is stopped", !Exists(left));
+        if (leftStarted) check("frame rates: a session left by a Orbit that has ended is stopped", !Exists(left));
         else Stop(left);
         string own = $"{Prefix} {Environment.ProcessId}";
         if (traced) check("frame rates: the session is named for this process", Exists(own));

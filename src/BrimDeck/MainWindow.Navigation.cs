@@ -1,3 +1,5 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
+// Modified for Solar Extras.
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
@@ -150,7 +152,7 @@ public partial class MainWindow
             ApplySettings(animatePage, pageOnly: true);
             return;
         }
-        _pageWidth = Math.Max(240, Math.Min(DeckPages.Size(Settings, CurrentPage).Width, (_screenWork.Width - 24) / _scale));
+        _pageWidth = Math.Max(240, Math.Min(MusicAwareSize().Width, (_screenWork.Width - 24) / _scale));
         if (_expanded)
         {
             UpdateMotion();
@@ -236,10 +238,18 @@ public partial class MainWindow
                 // A local corner for these two buttons only; PanelIconButton keeps its 5 DIP corner elsewhere.
                 button.ApplyTemplate();
                 if (button.Template?.FindName("Chrome", button) is Border chrome) chrome.CornerRadius = corner;
+                // Only the active page owns a fill. Keyboard focus remains
+                // available and pointer movement never paints a second tile.
+                if (button.Template?.FindName("PressLayer", button) is FrameworkElement press)
+                    press.Visibility = Visibility.Collapsed;
+                if (button.Template?.FindName("HoverLayer", button) is FrameworkElement hover)
+                    hover.Visibility = Visibility.Collapsed;
             }
             PageCapsule.CornerRadius = corner;
+            PageCapsule.Opacity = Look.HighContrast ? 1 : .60;
+            PageCapsule.Visibility = Visibility.Visible;
         }
-        SettingsButton.Height = header.SettingsHeight;
+        SettingsButton.Visibility = Visibility.Collapsed;
         ToolbarActions.Margin = new Thickness(0, 0, header.RightMargin, 0);
         PlaceClock();
         // Refresh the grip boundary when the shared toolbar changes without resizing the island.
@@ -265,10 +275,11 @@ public partial class MainWindow
         PlaceClock();
         PlacePageCapsule();
         // The source button follows the playing source; with nothing playing there is nothing to switch.
-        MediaSourceButton.Visibility = IsMusicPage && _mediaTrack is not null ? Visibility.Visible : Visibility.Collapsed;
+        SolarMusicButtons();
+        MediaSourceButton.Visibility = IsMusicPage && (_mediaTrack is not null||_app.Local?.O.Enabled==true) ? Visibility.Visible : Visibility.Collapsed;
         AutomationProperties.SetName(MediaSourceButton, Loc.T("切换播放来源", "Switch playback source"));
-        MediaSourceLabel.Text = _mediaTrack is { } playing ? Loc.Label(playing.Source) : "";
+        MediaSourceLabel.Text = _mediaTrack is { } playing ? Loc.Label(playing.Source) : LocalActive ? "Local Music" : "Windows";
         MediaSourcePin.Visibility = _pinnedMedia is not null && _pinnedMedia == _mediaTrack?.Id ? Visibility.Visible : Visibility.Collapsed;
-        MediaSourceChevron.Visibility = _mediaTrack is not null && _mediaTracks.Count > 1 ? Visibility.Visible : Visibility.Collapsed;
+        MediaSourceChevron.Visibility = _app.Local?.O.Enabled==true || _mediaTracks.Count>1 ? Visibility.Visible : Visibility.Collapsed;
     }
 }

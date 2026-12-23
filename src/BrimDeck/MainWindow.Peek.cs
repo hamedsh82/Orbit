@@ -1,3 +1,5 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
+// Modified for Solar Extras.
 using System.Windows;
 using BrimDeck.Core;
 
@@ -18,7 +20,7 @@ public partial class MainWindow
     private Point _monitorOriginPx;
 
     // The resting style stays independent of a temporary notice and the pointer's preview.
-    private CompactStyle RestStyle => !_preview && Settings.Behavior(_context, _host.App.Name, _host.App.Path, _host.BackgroundKind) == WindowBehavior.Line ? CompactStyle.Line : Settings.Style;
+    private CompactStyle RestStyle => SolarLift ? SolarStyle : !_preview && Settings.Behavior(_context, _host.App.Name, _host.App.Path, _host.BackgroundKind) == WindowBehavior.Line ? CompactStyle.Line : Settings.Style;
     // The style the line shown opens into; null when it opens the panel.
     private CompactStyle? LineIsland => _preview || RestStyle != CompactStyle.Line ? null
         : Settings.LineOpens switch { IndicatorOpens.Capsule => CompactStyle.Capsule, IndicatorOpens.Notch => CompactStyle.Notch, _ => null };

@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using BrimDeck.Core;
 
 // Machine power and battery: PowerResolver, counter parsing, multi-package rules, BatteryModel, admission, settings, layout, theme contrast and table formatting.
@@ -195,7 +196,7 @@ static class PowerTests
         var saved = CompactMonitor.Normalize(table.Where(reading => reading.Item != CompactMonitorItems.Power && reading.Item != CompactMonitorItems.Charge));
         var settings = new DeckSettings();
         settings.CompactReadings.First(reading => reading.Item == CompactMonitorItems.Power).Visible = true;
-        var folder = Path.Combine(Path.GetTempPath(), "BrimDeck-Tests-power-" + Guid.NewGuid().ToString("N"));
+        var folder = Path.Combine(Path.GetTempPath(), "Orbit-Tests-power-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(folder);
         DeckSettings copy;
         try { var store = new SettingsStore(folder); store.Save(settings); copy = new SettingsStore(folder).Load(); }

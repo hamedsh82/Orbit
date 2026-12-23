@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.IO;
 using System.Reflection;
 using System.Runtime.CompilerServices;
@@ -63,7 +64,7 @@ internal static class SettingsLineChecks
 
     private static int CheckLoginFiles()
     {
-        var folder = Directory.CreateTempSubdirectory("BrimDeck-LoginRows-");
+        var folder = Directory.CreateTempSubdirectory("Orbit-LoginRows-");
         try
         {
             var row = Guid.NewGuid();

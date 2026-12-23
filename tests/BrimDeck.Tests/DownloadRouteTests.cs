@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Net;
 using System.Net.Http.Headers;
 using System.Security.Cryptography;
@@ -5,7 +6,7 @@ using BrimDeck.Core;
 
 internal static class DownloadRouteTests
 {
-    private static readonly Uri Direct = new("https://github.test/releases/download/v0.2.0/BrimDeck-0.2.0-Setup.exe");
+    private static readonly Uri Direct = new("https://github.test/releases/download/v0.2.0/Orbit-0.2.0-Setup.exe");
     private static readonly RouteProbe Probe = new(1000, TimeSpan.FromMilliseconds(150), TimeSpan.FromMilliseconds(1500), TimeSpan.FromMilliseconds(1500));
 
     public static async Task Run(string root, Action<string, bool> check)
@@ -38,7 +39,7 @@ internal static class DownloadRouteTests
             && timedOutOrder[^1] == Direct && timedOutOrder.Count == 5);
 
         // Corrupt mirror failover and all-corrupt cleanup.
-        var manifest = new UpdateManifest("0.2.0", "notes", "BrimDeck-0.2.0-Setup.exe", file.Length, Convert.ToHexString(SHA256.HashData(file)).ToLowerInvariant());
+        var manifest = new UpdateManifest("0.2.0", "notes", "Orbit-0.2.0-Setup.exe", file.Length, Convert.ToHexString(SHA256.HashData(file)).ToLowerInvariant());
         server.Reset(); server.Manifest = manifest.ToJson(); server.Delays["github.test"] = 600; server.Corrupt.Add("cdn.gh-proxy.org");
         server.Delays["axisnow.gh-proxy.org"] = 100; server.Delays["v6.gh-proxy.org"] = 250; server.Delays["v4.gh-proxy.org"] = 400;
         var directory = Path.Combine(root, "download-routes");

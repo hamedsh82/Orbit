@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Globalization;
 using BrimDeck.Core;
 using BrimDeck.Core.Agenda;
@@ -144,7 +145,7 @@ static class AgendaReminderTests
         var input = AgendaReminders.Notice(parcel, T("2026-11-22 16:15"), false, zone);
         var allDay = AgendaReminders.Notice(birthday, T("2026-11-22 09:00"), true, zone);
         check("Reminders notice: produces persistent internal notice with timing, open/snooze actions, InstanceKey round-trip, and missed all-day",
-            input is { Origin: NoticeOrigin.Internal, AppKey: "brimdeck:agenda", Title: "取快递", Body: "菜鸟驿站", IconRef: "glyph:calendar", Missed: false, Level: NoticeLevel.Persistent }
+            input is { Origin: NoticeOrigin.Internal, AppKey: "orbit:agenda", Title: "取快递", Body: "菜鸟驿站", IconRef: "glyph:calendar", Missed: false, Level: NoticeLevel.Persistent }
             && input.Timing is { Kind: NoticeTimeKind.Event, Native: false } timing
             && timing.StartsAt == new DateTimeOffset(T("2026-11-22 16:30"), TimeSpan.FromHours(8)) && NoticeClock.Alerting(timing) && NoticeClock.NextDue(timing) is null
             && input.Actions.Count == 2 && input.Actions[0] is { Key: AgendaReminders.OpenAction, Primary: true } && input.Actions[1].Key == AgendaReminders.SnoozeAction

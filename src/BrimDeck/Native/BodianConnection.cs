@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.IO;
@@ -216,8 +217,8 @@ internal sealed class BodianConnection : IMediaPlayerConnection
                 {
                     if (Marshal.GetLastWin32Error() == 5)
                     {
-                        Error = Loc.T("波点音乐以管理员身份运行，BrimDeck 无法控制它。以普通方式重新打开波点音乐即可。",
-                            "Bodian Music runs as administrator, so BrimDeck cannot control it. Open Bodian Music again the normal way.");
+                        Error = Loc.T("波点音乐以管理员身份运行，Orbit 无法控制它。以普通方式重新打开波点音乐即可。",
+                            "Bodian Music runs as administrator, so Orbit cannot control it. Open Bodian Music again the normal way.");
                         Apply(Volatile.Read(ref _state));
                     }
                     return group == 0 ? DesktopCommandResult.Unavailable : DesktopCommandResult.Uncertain;

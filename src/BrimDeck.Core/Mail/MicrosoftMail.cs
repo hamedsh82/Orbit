@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Net;
 using System.Net.Sockets;
 using System.Security.Cryptography;
@@ -150,8 +151,8 @@ public static class MicrosoftMail
     public static string Page(bool done)
     {
         string title = done ? Loc.T("登录完成", "Signed in") : Loc.T("登录没有完成", "The sign-in was not completed");
-        string text = done ? Loc.T("BrimDeck 正在连接邮箱，可以关闭这个页面。", "BrimDeck is connecting the mailbox. You can close this page.")
-            : Loc.T("回到 BrimDeck 重试。", "Go back to BrimDeck and try again.");
+        string text = done ? Loc.T("Orbit 正在连接邮箱，可以关闭这个页面。", "Orbit is connecting the mailbox. You can close this page.")
+            : Loc.T("回到 Orbit 重试。", "Go back to Orbit and try again.");
         string mark = done ? "<path d=\"m9 12 2 2 4-4\"/>" : "<path d=\"m15 9-6 6\"/><path d=\"m9 9 6 6\"/>";
         return $$$"""
             <!doctype html>

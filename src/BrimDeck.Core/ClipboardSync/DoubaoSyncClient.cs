@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Net.Http;
 using System.Text;
 using System.Text.Json;
@@ -7,7 +8,7 @@ namespace BrimDeck.Core.ClipboardSync;
 
 public sealed class DoubaoIdentity
 {
-    public string DeviceName { get; set; } = "BrimDeck " + Environment.MachineName;
+    public string DeviceName { get; set; } = "Orbit " + Environment.MachineName;
     public string DeviceId { get; set; } = "";
     public Dictionary<string, string> Cookies { get; set; } = [];
 }

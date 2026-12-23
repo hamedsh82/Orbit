@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using BrimDeck.Core;
 
 namespace BrimDeck.Native;
@@ -156,7 +157,7 @@ internal sealed class HidppEvents : IDisposable
     private readonly HidEventLoop<Group, string> _loop;
 
     public HidppEvents(Action<string, byte[]> received)
-        => _loop = new("BrimDeck HID++ events",
+        => _loop = new("Orbit HID++ events",
             (a, b) => a.Long.Path == b.Long.Path && a.Short?.Path == b.Short?.Path,
             OpenAll,
             received);

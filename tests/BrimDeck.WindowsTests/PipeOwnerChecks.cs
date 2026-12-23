@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.IO.Pipes;
 using System.Security.AccessControl;
 using System.Security.Principal;
@@ -37,7 +38,7 @@ internal static class PipeOwnerChecks
 
     private static bool Connects(PipeSecurity? security)
     {
-        string name = "BrimDeck.PipeOwnerCheck." + Guid.NewGuid().ToString("N");
+        string name = "Orbit.PipeOwnerCheck." + Guid.NewGuid().ToString("N");
         using var server = security is null
             ? new NamedPipeServerStream(name, PipeDirection.InOut, 1, PipeTransmissionMode.Byte, PipeOptions.Asynchronous)
             : NamedPipeServerStreamAcl.Create(name, PipeDirection.InOut, 1, PipeTransmissionMode.Byte, PipeOptions.Asynchronous, 0, 0, security);

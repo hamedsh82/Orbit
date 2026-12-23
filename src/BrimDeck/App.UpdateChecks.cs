@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Net.NetworkInformation;
 using Microsoft.Win32;
 

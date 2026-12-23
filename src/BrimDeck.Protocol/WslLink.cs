@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 namespace BrimDeck.Protocol;
 
 // How BrimDeck, a distribution's agent and brim-notify inside it keep the WSL link going: the times each side waits, the
@@ -32,7 +33,7 @@ public static class WslLink
 
     // A hook's message that goes through BrimDeck.Notify.exe --stdio (no agent running) says so in this variable of the
     // helper's environment, so that the helper waits for BrimDeck's pipe only briefly, as a hook on Windows does (W7).
-    public const string QuickVariable = "BRIMDECK_NOTIFY_QUICK";
+    public const string QuickVariable = "ORBIT_NOTIFY_QUICK";
 
     // How long the helper waits for BrimDeck's pipe, by QuickVariable's value: as BrimDeck.Notify.exe's own hooks and other
     // senders wait (SendQuickAsync, ConnectAsync).

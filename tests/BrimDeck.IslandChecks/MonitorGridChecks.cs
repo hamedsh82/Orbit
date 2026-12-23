@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.IO;
 using System.Windows;
 using System.Windows.Automation;
@@ -14,7 +15,7 @@ internal static class MonitorGridChecks
     public static int Run(string? folder)
     {
         var app = Application.Current ?? new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
-        app.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri("/BrimDeck;component/ShelfResources.xaml", UriKind.Relative) });
+        app.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri("/Orbit;component/ShelfResources.xaml", UriKind.Relative) });
         PanelTheme.Main.PublishTo(app.Resources);
         var layout = MonitorLayout.For(434, 330, false);
         foreach (var language in new[] { Loc.Chinese, Loc.English })
@@ -25,7 +26,7 @@ internal static class MonitorGridChecks
             var gpu = new FigureGauge("G", "#FF86A9", layout.Figure, layout.Caption, grid: true);
             var panel = new StackPanel { Background = Brushes.Black, Children = { gpu, list } };
             list.Height = 145;
-            ProcessSample[] rows = [new(1, "BrimDeck", 2.3, 104857600), new(2, "Codex", 2.2, 83886080),
+            ProcessSample[] rows = [new(1, "Orbit", 2.3, 104857600), new(2, "Codex", 2.2, 83886080),
                 new(3, "System", 1.9, 1024000), new(4, "dwm", 1.6, 512000), new(5, "Explorer", 1.5, 2048000)];
             var samples = new ProcessList(rows, rows, rows);
             list.Set(samples, 1, false);

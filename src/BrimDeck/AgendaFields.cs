@@ -1,3 +1,6 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
+// Modified for Solar Extras.
+// Modified for BrimDeck Solar (Jalali display).
 using System.Collections.Concurrent;
 using System.Globalization;
 using System.Windows;
@@ -103,7 +106,7 @@ internal static class AgendaDraw
     // by default the hover fill on a bare face and the selected fill on a filled one. Pressed, it takes the pressed fill.
     public static Button Face(PanelLook look, FrameworkElement child, string name, Action click, double height, double radius, Thickness padding, string? rest = null, string? hover = null)
     {
-        var face = new Border { Height = height, CornerRadius = new CornerRadius(look.Corner(radius)), Padding = padding, Child = child, Background = rest is null ? Brushes.Transparent : UI.Brush(rest) };
+        var face = new SolarBorder { Height = height, CornerRadius = new CornerRadius(look.Corner(radius)), Padding = padding, Child = child, Background = rest is null ? Brushes.Transparent : UI.Brush(rest) };
         string over = hover ?? (rest is null ? look.Hex("hover") : look.FillSelected);
         var button = Bare(face, name, click, (on, down) =>
             face.Background = down ? UI.Brush(look.Hex("pressed")) : on ? UI.Brush(over) : rest is null ? Brushes.Transparent : UI.Brush(rest));
@@ -130,7 +133,7 @@ internal static class AgendaDraw
         string fill = main ? look.Primary : look.Fill;
         var label = Label(text, 12, main ? look.Hex("surface") : danger ? look.Hex("danger") : look.Primary, FontWeights.SemiBold);
         label.HorizontalAlignment = HorizontalAlignment.Center;
-        var face = new Border { Height = 24, CornerRadius = new CornerRadius(look.Corner(12)), Padding = new Thickness(12, 0, 12, 0), Background = UI.Brush(fill), Child = label };
+        var face = new SolarBorder { Height = 24, CornerRadius = new CornerRadius(look.Corner(12)), Padding = new Thickness(12, 0, 12, 0), Background = UI.Brush(fill), Child = label };
         label.FitHeight(face, 24);
         var button = Bare(face, text, click, (over, down) =>
         {
@@ -268,7 +271,7 @@ internal static class AgendaDraw
     public static Button Segment(PanelLook look, FrameworkElement content, string name, Func<bool> selected, Action click, Action<bool> brighten, double height, Thickness padding)
     {
         content.HorizontalAlignment = HorizontalAlignment.Center;
-        var face = new Border { Height = height, CornerRadius = new CornerRadius(look.Corner(SegmentRadius)), Padding = padding, Child = content, Background = Brushes.Transparent };
+        var face = new SolarBorder { Height = height, CornerRadius = new CornerRadius(look.Corner(SegmentRadius)), Padding = padding, Child = content, Background = Brushes.Transparent };
         var button = Bare(face, name, () => { if (!selected()) click(); }, (over, down) =>
         {
             if (selected()) return;
@@ -362,7 +365,7 @@ internal static class AgendaFields
     // The panel's check box: a 14 DIP rounded square, filled with a tick when checked.
     public static ToggleButton Check(PanelLook look, bool isChecked, string name)
     {
-        var box = new Border { Width = 14, Height = 14, CornerRadius = new CornerRadius(look.Corner(4)), BorderThickness = new Thickness(1.5) };
+        var box = new SolarBorder { Width = 14, Height = 14, CornerRadius = new CornerRadius(look.Corner(4)), BorderThickness = new Thickness(1.5) };
         var tick = new Path { Data = TickGeometry, StrokeThickness = 1.7, StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round, StrokeLineJoin = PenLineJoin.Round,
             Stroke = UI.Brush(look.Hex("surface")) };
         var face = new Grid { Width = 14, Height = 14, Background = Brushes.Transparent, Children = { box, new Canvas { Width = 14, Height = 14, Children = { tick } } } };
@@ -527,7 +530,7 @@ internal sealed class AgendaDateField : ContentControl
         chevron.Margin = new Thickness(6, 0, 0, 0);
         var row = new StackPanel { Orientation = Orientation.Horizontal, Children = { _label, chevron } };
         string rest = look.Fill;
-        _face = new Border { Height = 28, CornerRadius = new CornerRadius(look.Corner(8)), Padding = new Thickness(10, 0, 8, 0), Background = UI.Brush(rest), Child = row };
+        _face = new SolarBorder { Height = 28, CornerRadius = new CornerRadius(look.Corner(8)), Padding = new Thickness(10, 0, 8, 0), Background = UI.Brush(rest), Child = row };
         _label.FitHeight(_face, 28);
         Popup = new AgendaDatePopup(look);
         var button = AgendaDraw.Bare(_face, name, () => Popup.Show(this, _date, Today(), day => { Date = day; }), (over, down) =>
@@ -538,7 +541,7 @@ internal sealed class AgendaDateField : ContentControl
     public DateOnly Date
     {
         get => _date;
-        set { bool changed = value != _date; _date = value; _label.Text.Text = AgendaText.Date(value, Today().Year); _label.InvalidateMeasure(); _label.InvalidateArrange(); if (changed) Changed?.Invoke(); }
+        set { bool changed = value != _date; _date = value; _label.Text.Text = AgendaText.DisplayDate(value, Today()); _label.InvalidateMeasure(); _label.InvalidateArrange(); if (changed) Changed?.Invoke(); }
     }
 
     public bool IsEnabledField { set { IsEnabled = value; Opacity = value ? 1 : .4; } }
@@ -562,7 +565,7 @@ internal sealed class AgendaDatePopup
     public AgendaDatePopup(PanelLook look)
     {
         _look = look;
-        _frame = new Border { Background = UI.Brush(look.Glass("popup")), BorderBrush = UI.Brush(look.Hex("popupBorder")), BorderThickness = new Thickness(1),
+        _frame = new SolarBorder { Background = UI.Brush(look.Glass("popup")), BorderBrush = UI.Brush(look.Hex("popupBorder")), BorderThickness = new Thickness(1),
             CornerRadius = new CornerRadius(look.Corner(10)), Padding = new Thickness(8, 6, 8, 8), Width = 224 };
         _popup = new OpenerPopup { Child = _frame };
         _popup.Closed += (_, _) => Closed?.Invoke();
@@ -580,7 +583,7 @@ internal sealed class AgendaDatePopup
     {
         if (_popup.Showing && ReferenceEquals(_popup.PlacementTarget, target)) { _popup.Close(); return; }
         _chosen = chosen; _today = today; _picked = picked; _clear = clear;
-        _month = new DateOnly(month.Year, month.Month, 1);
+        _month = Solar.First(month);
         PanelTheme.Text(_frame, target);
         // The whole month fades over the desktop. Choose its ink before the first
         // layout so the weekday row keeps the same coverage throughout the entrance.
@@ -598,33 +601,36 @@ internal sealed class AgendaDatePopup
         var look = _look;
         var stack = new StackPanel();
         var head = new DockPanel { Height = 24, LastChildFill = true };
-        var next = AgendaDraw.IconButton(look, AgendaDraw.Right, Loc.T("下个月", "Next month"), () => { _month = _month.AddMonths(1); Build(); });
-        var previous = AgendaDraw.IconButton(look, AgendaDraw.Left, Loc.T("上个月", "Previous month"), () => { _month = _month.AddMonths(-1); Build(); });
+        var next = AgendaDraw.IconButton(look, AgendaDraw.Right, Loc.T("下个月", "Next month"), () => { _month = Solar.Move(_month, 1); Build(); });
+        var previous = AgendaDraw.IconButton(look, AgendaDraw.Left, Loc.T("上个月", "Previous month"), () => { _month = Solar.Move(_month, -1); Build(); });
         DockPanel.SetDock(next, Dock.Right); DockPanel.SetDock(previous, Dock.Right);
         head.Children.Add(next); head.Children.Add(previous);
-        var title = AgendaDraw.Label(AgendaText.Month(_month.Year, _month.Month), 12.5, look.Primary, FontWeights.SemiBold);
+        var title = AgendaDraw.Label(Solar.Heading(_month), 12.5, look.Primary, FontWeights.SemiBold);
         title.Margin = new Thickness(4, 0, 0, 0);
         head.Children.Add(title);
         stack.Children.Add(head);
         var days = new UniformGrid { Columns = 7, Margin = new Thickness(0, 4, 0, 0) };
         // Weeks begin on the day the settings say, as the planner's month does.
-        var weekStart = AgendaCenter.Habits.AgendaWeekStart;
+        var weekStart = AgendaCenter.Habits.DisplayWeekStart;
         foreach (var weekday in AgendaCalendar.Weekdays(weekStart))
         {
             var name = AgendaDraw.Words(AgendaText.Weekday(weekday), 10.5, 18, look.Tertiary);
             name.TextAlignment = TextAlignment.Center;
             days.Children.Add(name);
         }
-        var first = AgendaCalendar.FirstShown(_month.Year, _month.Month, weekStart);
+        var first = AgendaCalendar.WeekStart(_month, weekStart);
         for (int i = 0; i < 42; i++)
         {
             var day = first.AddDays(i);
-            bool chosen = day == _chosen, inMonth = day.Month == _month.Month, isToday = day == _today;
-            var label = AgendaDraw.Label(day.Day.ToString(CultureInfo.InvariantCulture), 12,
-                chosen ? look.Hex("onAccent") : isToday ? look.Accent : inMonth ? look.Primary : look.Tertiary, chosen || isToday ? FontWeights.SemiBold : null);
+            bool chosen = day == _chosen, inMonth = Solar.First(day) == _month, isToday = day == _today;
+            var opt=AgendaCenter.Habits.SolarExtras;
+            string? red=Solar.Supported(day) && opt.Enabled ? opt.Holidays && IranDates.For(day).Holiday!=""?"#FF515C":
+                opt.Friday && day.DayOfWeek==DayOfWeek.Friday?"#F68B78":null:null;
+            var label = AgendaDraw.Label(Solar.Read(day).Day.ToString(CultureInfo.InvariantCulture), 12,
+                chosen ? look.Hex("onAccent") : red ?? (isToday ? look.Accent : inMonth ? look.Primary : look.Tertiary), chosen || isToday ? FontWeights.SemiBold : null);
             label.HorizontalAlignment = HorizontalAlignment.Center;
             var picked = day;
-            var cell = AgendaDraw.Face(look, label, AgendaText.Date(day, _today.Year), () => Pick(picked), 26, 6, new Thickness(0), chosen ? look.Accent : null, chosen ? look.Accent : null);
+            var cell = AgendaDraw.Face(look, label, AgendaText.DisplayDate(day, _today), () => Pick(picked), 26, 6, new Thickness(0), chosen ? look.Accent : null, chosen ? look.Accent : null);
             AgendaDraw.Fit(cell, label, 26);
             days.Children.Add(cell);
         }
@@ -663,7 +669,7 @@ internal sealed class AgendaChoicePopup
     public AgendaChoicePopup(PanelLook look)
     {
         _look = look;
-        _frame = new Border { Background = UI.Brush(look.Glass("popup")), BorderBrush = UI.Brush(look.Hex("popupBorder")), BorderThickness = new Thickness(1),
+        _frame = new SolarBorder { Background = UI.Brush(look.Glass("popup")), BorderBrush = UI.Brush(look.Hex("popupBorder")), BorderThickness = new Thickness(1),
             CornerRadius = new CornerRadius(look.Corner(10)), Padding = new Thickness(4) };
         _popup = new OpenerPopup { Child = _frame };
     }
@@ -828,7 +834,7 @@ internal sealed class AgendaRepeatField : ContentControl
         chevron.Margin = new Thickness(6, 0, 0, 0);
         var row = new StackPanel { Orientation = Orientation.Horizontal, Children = { icon, _label, chevron } };
         string rest = look.Fill;
-        var face = new Border { Height = 28, CornerRadius = new CornerRadius(look.Corner(8)), Padding = new Thickness(9, 0, 8, 0), Background = UI.Brush(rest), Child = row };
+        var face = new SolarBorder { Height = 28, CornerRadius = new CornerRadius(look.Corner(8)), Padding = new Thickness(9, 0, 8, 0), Background = UI.Brush(rest), Child = row };
         _label.FitHeight(face, 28);
         Popup = new AgendaChoicePopup(look);
         Content = AgendaDraw.Bare(face, Loc.T("重复", "Repeat"), Open, (over, down) =>
@@ -888,7 +894,7 @@ internal sealed class AgendaRemindField : ContentControl
         var bell = Bell(false);
         _bell = (Path)((Canvas)bell.Child).Children[0];
         var chipRow = new StackPanel { Orientation = Orientation.Horizontal, Children = { bell, _label, chevron } };
-        var face = new Border { Height = 28, CornerRadius = new CornerRadius(look.Corner(8)), Padding = new Thickness(9, 0, 8, 0), Background = UI.Brush(rest), Child = chipRow };
+        var face = new SolarBorder { Height = 28, CornerRadius = new CornerRadius(look.Corner(8)), Padding = new Thickness(9, 0, 8, 0), Background = UI.Brush(rest), Child = chipRow };
         _label.FitHeight(face, 28);
         _chip = AgendaDraw.Bare(face, Loc.T("提醒", "Reminder"), Open, (over, down) => face.Background = UI.Brush(down ? look.Hex("pressed") : over ? look.FillSelected : rest));
 
@@ -907,13 +913,13 @@ internal sealed class AgendaRemindField : ContentControl
         _unitLabel = AgendaDraw.Label("", 12, look.Primary);
         var unitChevron = AgendaDraw.CentredIcon(AgendaDraw.Chevron, 11, look.Tertiary);
         unitChevron.Margin = new Thickness(4, 0, 0, 0);
-        var unitFace = new Border { Height = 22, CornerRadius = new CornerRadius(look.Corner(6)), Padding = new Thickness(6, 0, 5, 0), Background = Brushes.Transparent,
+        var unitFace = new SolarBorder { Height = 22, CornerRadius = new CornerRadius(look.Corner(6)), Padding = new Thickness(6, 0, 5, 0), Background = Brushes.Transparent,
             Child = new StackPanel { Orientation = Orientation.Horizontal, Children = { _unitLabel, unitChevron } } };
         _unitLabel.FitHeight(unitFace, 22);
         _unitButton = AgendaDraw.Bare(unitFace, Loc.T("单位", "Unit"), OpenUnits, (over, down) => unitFace.Background = UI.Brush(down ? look.Hex("pressed") : over ? look.FillSelected : "#00000000"));
         _unitButton.Margin = new Thickness(4, 0, 0, 0);
         _customRow = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Children = { Bell(true), before, _amount, _unitButton } };
-        _custom = new Border { Height = 28, CornerRadius = new CornerRadius(look.Corner(8)), Padding = new Thickness(9, 0, 3, 0), Background = UI.Brush(rest), Child = _customRow };
+        _custom = new SolarBorder { Height = 28, CornerRadius = new CornerRadius(look.Corner(8)), Padding = new Thickness(9, 0, 3, 0), Background = UI.Brush(rest), Child = _customRow };
 
         Content = _chip;
         Show();

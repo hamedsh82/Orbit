@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Security.Cryptography;
 using BrimDeck.Core.Notices;
 using BrimDeck.Native;
@@ -7,7 +8,7 @@ using BrimDeck.Native;
 // nothing in BrimDeck or its tests imports crypt32 itself any more.
 internal static class NoticeProtectionTests
 {
-    private static readonly byte[] Entropy = "BrimDeck.Notices.v1"u8.ToArray();
+    private static readonly byte[] Entropy = "Orbit.Notices.v1"u8.ToArray();
 
     public static void Run(Action<string, bool> check)
     {
@@ -16,12 +17,12 @@ internal static class NoticeProtectionTests
         var sealedNow = protector.Protect(notices);
         check("notices: protected data opens again", protector.Unprotect(sealedNow).AsSpan().SequenceEqual(notices) && !sealedNow.AsSpan().SequenceEqual(notices));
         var sealedWithEntropy = ProtectedData.Protect(notices, Entropy, DataProtectionScope.CurrentUser);
-        check("notices: data protected for the current user with BrimDeck's entropy opens", protector.Unprotect(sealedWithEntropy).AsSpan().SequenceEqual(notices));
-        check("notices: BrimDeck's data opens with the same entropy outside it", ProtectedData.Unprotect(sealedNow, Entropy, DataProtectionScope.CurrentUser).AsSpan().SequenceEqual(notices));
+        check("notices: data protected for the current user with Orbit's entropy opens", protector.Unprotect(sealedWithEntropy).AsSpan().SequenceEqual(notices));
+        check("notices: Orbit's data opens with the same entropy outside it", ProtectedData.Unprotect(sealedNow, Entropy, DataProtectionScope.CurrentUser).AsSpan().SequenceEqual(notices));
         bool refused;
         try { ProtectedData.Unprotect(sealedNow, null, DataProtectionScope.CurrentUser); refused = false; }
         catch (CryptographicException) { refused = true; }
-        check("notices: without BrimDeck's entropy the data does not open", refused);
+        check("notices: without Orbit's entropy the data does not open", refused);
         check("notices: empty data round-trips", protector.Unprotect(protector.Protect([])).Length == 0);
         var buffer = new byte[4096];
         check("notices: buffer encryption uses the same entropy and returns the exact written length",
@@ -29,7 +30,7 @@ internal static class NoticeProtectionTests
             protector.TryProtect(notices, buffer, out int written) &&
             ProtectedData.Unprotect(buffer[..written], Entropy, DataProtectionScope.CurrentUser).AsSpan().SequenceEqual(notices));
 
-        string folder = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "BrimDeck-notices-" + Guid.NewGuid().ToString("N"));
+        string folder = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "Orbit-notices-" + Guid.NewGuid().ToString("N"));
         try
         {
             var history = new NoticeHistory(folder, protector);

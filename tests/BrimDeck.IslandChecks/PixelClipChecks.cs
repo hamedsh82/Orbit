@@ -1,4 +1,5 @@
-﻿using System.Windows;
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
+using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Media;
@@ -19,7 +20,7 @@ internal static class PixelClipChecks
     public static int Run()
     {
         _ = Application.Current ?? new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
-        var resources = new ResourceDictionary { Source = new Uri("/BrimDeck;component/ModelDetailsResources.xaml", UriKind.Relative) };
+        var resources = new ResourceDictionary { Source = new Uri("/Orbit;component/ModelDetailsResources.xaml", UriKind.Relative) };
         _scroll = (Style)resources["ModelScrollViewer"];
         var prior = PixelClip.Off;
         try
@@ -155,7 +156,7 @@ internal static class PixelClipChecks
         Require(PixelClip.Local(child) != null, "parent restores pixel clip");
 
         var content = new ClipGrid { ClipToBounds = true, Width = 24, Height = 24 };
-        var resources = new ResourceDictionary { Source = new Uri("/BrimDeck;component/MusicResources.xaml", UriKind.Relative) };
+        var resources = new ResourceDictionary { Source = new Uri("/Orbit;component/MusicResources.xaml", UriKind.Relative) };
         var button = new Button { Style = (Style)resources["MusicControl"], Content = content };
         OptIn(button);
         Layout(button);

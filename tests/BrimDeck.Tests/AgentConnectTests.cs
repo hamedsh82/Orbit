@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.Json.Nodes;
@@ -8,7 +9,7 @@ using BrimDeck.Protocol;
 // tool built on Claude Code, and every name, however odd, comes out of the shell or the command line as it was typed.
 internal static class AgentConnectTests
 {
-    private const string Brim = @"C:\Program Files\BrimDeck\brim.exe";
+    private const string Brim = @"C:\Program Files\Orbit\orbit-cli.exe";
 
     // Representative escaping classes: spaces & Unicode, quotes & backslashes, trailing backslash, shell metacharacters, leading dash.
     private static readonly string[] Names = ["我的 工具", @"a\\""b", @"C:\tools\", "it's $HOME `x` & | <c>", "-dash"];

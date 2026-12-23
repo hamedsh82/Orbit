@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Globalization;
 using BrimDeck.Core.Notices;
 
@@ -155,7 +156,7 @@ public static class AgendaReminders
     public static string AppKey { get; } = NoticeKeys.Internal("agenda");
     // Its buttons: "查看日程" shows the event on the planner page; "5 分钟后再提醒" (the minutes as the settings have them,
     // DeckSettings.AgendaSnoozeMinutes) takes it away and reminds again later (the notices page offers other delays too).
-    public const string OpenAction = "brimdeck:agenda-open", SnoozeAction = "brimdeck:agenda-snooze";
+    public const string OpenAction = "orbit:agenda-open", SnoozeAction = "orbit:agenda-snooze";
     public const string IconRef = "glyph:calendar";
 
     public static bool Owns(Notice notice) => notice.Origin == NoticeOrigin.Internal && notice.AppKey == AppKey;

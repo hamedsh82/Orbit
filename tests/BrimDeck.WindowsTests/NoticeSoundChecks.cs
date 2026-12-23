@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.IO;
 using System.Runtime.InteropServices;
 using BrimDeck.Core.Notices;
@@ -11,7 +12,7 @@ internal static class NoticeSoundChecks
 {
     public static void Run(Action<string, bool> check, bool device)
     {
-        string folder = Path.Combine(Path.GetTempPath(), "BrimDeck-SoundChecks-" + Guid.NewGuid().ToString("N"));
+        string folder = Path.Combine(Path.GetTempPath(), "Orbit-SoundChecks-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(folder);
         try
         {

@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.IO;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
@@ -11,7 +12,7 @@ internal static class AgentIconChecks
 {
     public static int Run()
     {
-        string root = Path.Combine(Path.GetTempPath(), "brim-agent-icons-" + Guid.NewGuid().ToString("N"));
+        string root = Path.Combine(Path.GetTempPath(), "orbit-cli-agent-icons-" + Guid.NewGuid().ToString("N"));
         string source = Path.Combine(root, "source"), copies = Path.Combine(root, "copies");
         Directory.CreateDirectory(source);
         AgentIconCopies.Folder = copies;

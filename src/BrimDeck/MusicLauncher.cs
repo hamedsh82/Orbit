@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
@@ -108,7 +109,7 @@ internal static class MusicLauncher
             string name = kind.ToString().ToLowerInvariant();
             try
             {
-                using var stream = typeof(MusicLauncher).Assembly.GetManifestResourceStream("BrimDeck.MusicPlayers." + name + ".png");
+                using var stream = typeof(MusicLauncher).Assembly.GetManifestResourceStream("Orbit.MusicPlayers." + name + ".png");
                 if (stream is null) return null;
                 var image = new BitmapImage();
                 image.BeginInit();

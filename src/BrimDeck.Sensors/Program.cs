@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Diagnostics;
 using System.IO.Pipes;
 using System.Security.AccessControl;
@@ -13,7 +14,7 @@ namespace BrimDeck.Sensors;
 // twice and prints the readings, for a look by hand from an elevated prompt.
 internal static class Program
 {
-    public const string PipeName = "BrimDeck.Sensors";
+    public const string PipeName = "Orbit.Sensors";
 
     public static int Main(string[] args)
     {
@@ -37,7 +38,7 @@ internal sealed class SensorService : ServiceBase
     private readonly CancellationTokenSource _stop = new();
     private Thread? _worker;
 
-    public SensorService() { ServiceName = "BrimDeckSensors"; CanStop = true; CanShutdown = true; }
+    public SensorService() { ServiceName = "OrbitSensors"; CanStop = true; CanShutdown = true; }
 
     protected override void OnStart(string[] args)
     {

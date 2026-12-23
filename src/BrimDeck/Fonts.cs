@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
@@ -177,7 +178,7 @@ internal static class Fonts
     }
 
     // A face shipped inside the app (Assets/Fonts): the clock styles' own letterforms, which the user's font does not replace.
-    internal static FontFamily Bundled(string name) => new(new Uri("pack://application:,,,/BrimDeck;component/"), "./Assets/Fonts/#" + name);
+    internal static FontFamily Bundled(string name) => new(new Uri("pack://application:,,,/Orbit;component/"), "./Assets/Fonts/#" + name);
 
     // The script editor's face. Consolas has no Chinese glyphs. Chinese and full-width punctuation come from Microsoft YaHei UI, whose
     // glyphs are 1 em wide, scaled so each takes exactly two Consolas columns (2 × 0.5498 em); trailing comments then line up.
@@ -186,7 +187,7 @@ internal static class Fonts
     {
         var consolas = new FontFamily("Consolas");
         var family = new FontFamily { Baseline = consolas.Baseline, LineSpacing = consolas.LineSpacing };
-        family.FamilyNames[System.Windows.Markup.XmlLanguage.GetLanguage("en-us")] = "BrimDeck Code";
+        family.FamilyNames[System.Windows.Markup.XmlLanguage.GetLanguage("en-us")] = "Orbit Code";
         family.FamilyMaps.Add(new FontFamilyMap { Unicode = "2E80-9FFF,F900-FAFF,FE30-FE4F,FF00-FF60,FFE0-FFE6", Target = "Microsoft YaHei UI", Scale = 2 * 0.5498046875 });
         family.FamilyMaps.Add(new FontFamilyMap { Unicode = "0000-10FFFF", Target = "Consolas" });
         return family;

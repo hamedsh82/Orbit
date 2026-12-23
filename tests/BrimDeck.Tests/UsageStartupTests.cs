@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Diagnostics;
 using System.Net;
 using System.Text.Json;
@@ -119,7 +120,7 @@ static class UsageStartupTests
             finally { Trace.Listeners.Remove(listener); }
             lock (lines)
                 check("Slow provider trace logs provider name and ms without fast sources or secrets",
-                    lines.Count(l => l.StartsWith("BrimDeck usage: CodeAgent took ", StringComparison.Ordinal) && l.EndsWith(" ms", StringComparison.Ordinal)) == 1
+                    lines.Count(l => l.StartsWith("Orbit usage: CodeAgent took ", StringComparison.Ordinal) && l.EndsWith(" ms", StringComparison.Ordinal)) == 1
                     && !lines.Any(l => l.Contains("Pi took", StringComparison.Ordinal)) && !lines.Any(l => l.Contains("secret", StringComparison.Ordinal)));
         }
 

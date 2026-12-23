@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using BrimDeck.Core.Agents;
 using BrimDeck.Protocol;
 
@@ -12,7 +13,7 @@ public static class NoticeIntake
     // now and zone resolve a time-kind notice's times (NoticeTimeIntake); they default to the present and Windows' time zone.
     public static NoticeInput FromPipe(NoticeMessage message, DateTimeOffset? now = null, TimeZoneInfo? zone = null)
     {
-        string name = Name(message.AppName, "brim-notify");
+        string name = Name(message.AppName, "orbit-cli-notify");
         // Only a name WSL itself allows is taken as a label (sec-L4).
         string? distro = Blank(message.Distro) is { } named && IsDistroName(named) ? named : null;
         // Its instance keys are marked as the pipe's, apart from those the distribution's agent delivers (S3).
@@ -43,7 +44,7 @@ public static class NoticeIntake
             string instance = $"wsl:{distro}:{message.Session ?? ""}:{message.NativeId ?? Guid.NewGuid().ToString("N")}";
             return Build(message, NoticeOrigin.Wsl, NoticeKeys.Wsl(distro, name), name, distro, instance, capabilities, now, zone);
         }
-        string cliName = Name(message.AppName, "brim-notify");
+        string cliName = Name(message.AppName, "orbit-cli-notify");
         return Build(message, NoticeOrigin.Cli, NoticeKeys.Cli(distro, cliName), cliName, distro, CliInstance(distro, cliName, message), NoticeCapabilities.None, now, zone);
     }
 

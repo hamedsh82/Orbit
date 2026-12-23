@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using BrimDeck.Core;
 
 namespace BrimDeck.Native;
@@ -41,7 +42,7 @@ internal sealed class CorsairReader(Action<string, DeviceBattery> received) : ID
             if (_thread is null)
             {
                 _activeThreads++;
-                _thread = new Thread(Run) { IsBackground = true, Priority = ThreadPriority.BelowNormal, Name = "BrimDeck Corsair batteries" };
+                _thread = new Thread(Run) { IsBackground = true, Priority = ThreadPriority.BelowNormal, Name = "Orbit Corsair batteries" };
                 _thread.Start();
             }
             else if (added) _wake.Set();

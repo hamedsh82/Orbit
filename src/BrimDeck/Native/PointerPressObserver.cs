@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Threading;
@@ -84,7 +85,7 @@ internal sealed class PointerPressObserver : IDisposable
                     ready.Set();
                     try { Dispatcher.Run(); }
                     finally { if (_hook != 0) { UnhookWindowsHookEx(_hook); _hook = 0; } }
-                }) { IsBackground = true, Name = "BrimDeck popup input" };
+                }) { IsBackground = true, Name = "Orbit popup input" };
                 thread.SetApartmentState(ApartmentState.STA);
                 thread.Start();
                 ready.Wait();

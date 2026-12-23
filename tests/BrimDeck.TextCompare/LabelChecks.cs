@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Documents;
@@ -31,7 +32,7 @@ internal static class LabelChecks
             block.TextWrapping = TextWrapping.Wrap;
             block.Foreground = Brushes.White;
             block.Inlines.Add(new Run("中文 Inline "));
-            block.Inlines.Add(new Run("BrimDeck 125%") { Foreground = Brushes.Red });
+            block.Inlines.Add(new Run("Orbit 125%") { Foreground = Brushes.Red });
             tree.Children.Insert(0, block);
         }
         void Layout()
@@ -233,7 +234,7 @@ internal static class LabelChecks
         }
         finally { window.Close(); }
         var fill = new SolidColorBrush(Colors.Navy);
-        var sample = new BrowserLabel { Text = "BrimDeck" };
+        var sample = new BrowserLabel { Text = "Orbit" };
         var island = new IslandBorder { Background = fill, Child = sample };
         if (TextSurface.Behind(sample) != fill.Color) throw new InvalidOperationException("Opaque island lost its resting color.");
         island.SurfaceOpacity = .8;

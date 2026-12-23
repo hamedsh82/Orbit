@@ -1,3 +1,5 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
+// Modified for BrimDeck Solar (Jalali display).
 namespace BrimDeck.Core.Agenda;
 
 // How the planner page lays itself out (AgendaLayout) and the dates its month and week show.
@@ -34,11 +36,11 @@ public static class AgendaCalendar
 
     // The first day of day's week; weeks begin on Monday unless the settings say Sunday (DeckSettings.AgendaWeekStart).
     public static DateOnly WeekStart(DateOnly day, AgendaWeekStart first = AgendaWeekStart.Monday)
-        => day.AddDays(-(((int)day.DayOfWeek + (first == AgendaWeekStart.Sunday ? 0 : 6)) % 7));
+        => day.AddDays(-(((int)day.DayOfWeek + (first == AgendaWeekStart.Saturday ? 1 : first == AgendaWeekStart.Sunday ? 0 : 6)) % 7));
 
     // The seven weekdays in the order a week shows them.
     public static IReadOnlyList<DayOfWeek> Weekdays(AgendaWeekStart first = AgendaWeekStart.Monday)
-        => [.. Enumerable.Range(first == AgendaWeekStart.Sunday ? 0 : 1, 7).Select(day => (DayOfWeek)(day % 7))];
+        => [.. Enumerable.Range(first == AgendaWeekStart.Saturday ? 6 : first == AgendaWeekStart.Sunday ? 0 : 1, 7).Select(day => (DayOfWeek)(day % 7))];
 
     // The first day the month view shows: the first day of the week the month begins in. The view always shows six weeks from it.
     public static DateOnly FirstShown(int year, int month, AgendaWeekStart first = AgendaWeekStart.Monday) => WeekStart(new DateOnly(year, month, 1), first);

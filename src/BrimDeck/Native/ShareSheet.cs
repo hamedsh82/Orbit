@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Windows;
@@ -37,7 +38,7 @@ internal static class ShareSheet
         var middle = Place(screen.Work, capsule, new Size(SheetSize.Width * screen.Scale, SheetSize.Height * screen.Scale));
         try
         {
-            _host = new HwndSource(new HwndSourceParameters("BrimDeck")
+            _host = new HwndSource(new HwndSourceParameters("Orbit")
             {
                 WindowStyle = unchecked((int)(WsPopup | WsVisible)), Width = 1, Height = 1, PositionX = (int)middle.X, PositionY = (int)middle.Y
             });

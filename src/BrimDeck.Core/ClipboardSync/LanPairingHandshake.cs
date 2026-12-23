@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Buffers.Binary;
 using System.Security.Authentication;
 using System.Security.Cryptography;
@@ -40,7 +41,7 @@ internal static class LanPairingHandshake
         // Both proof identities bind the fresh exchange to the selected discovery session and
         // the TLS endpoint. A relay terminating TLS under another certificate cannot reuse them.
         byte[] context = SHA256.HashData([
-            .. "BrimDeck LAN pairing v2/text+png"u8, .. discoveryId.ToByteArray(), .. certificatePin,
+            .. "Orbit LAN pairing v2/text+png"u8, .. discoveryId.ToByteArray(), .. certificatePin,
             .. (host ? nonce : remoteNonce), .. (host ? remoteNonce : nonce)
         ]);
         string binding = Convert.ToHexString(context);
@@ -73,11 +74,11 @@ internal static class LanPairingHandshake
 
         // The verification string is derived from the high-entropy PAKE result, not the code.
         byte[] material = key.ToByteArrayUnsigned();
-        byte[] verification = HKDF.DeriveKey(HashAlgorithmName.SHA256, material, 4, context, "BrimDeck LAN compare v2"u8.ToArray());
+        byte[] verification = HKDF.DeriveKey(HashAlgorithmName.SHA256, material, 4, context, "Orbit LAN compare v2"u8.ToArray());
         string compare = Convert.ToHexString(verification);
         try
         {
-            byte[] confirmationKey = HKDF.DeriveKey(HashAlgorithmName.SHA256, material, 32, context, "BrimDeck LAN binding v2"u8.ToArray());
+            byte[] confirmationKey = HKDF.DeriveKey(HashAlgorithmName.SHA256, material, 32, context, "Orbit LAN binding v2"u8.ToArray());
             try
             {
                 byte[] ownTag = HMACSHA256.HashData(confirmationKey, SyncTransport.Utf8.GetBytes(identity));
@@ -99,7 +100,7 @@ internal static class LanPairingHandshake
             if (!approved) throw new LanPairingDeclinedException();
             byte[] decision = await ReceiveAsync(stream, 7, 1, exchange).ConfigureAwait(false);
             if (decision.Length != 1 || decision[0] != 1) throw new LanPairingDeclinedException();
-            return HKDF.DeriveKey(HashAlgorithmName.SHA256, material, 32, context, "BrimDeck LAN credential v2"u8.ToArray());
+            return HKDF.DeriveKey(HashAlgorithmName.SHA256, material, 32, context, "Orbit LAN credential v2"u8.ToArray());
         }
         finally { CryptographicOperations.ZeroMemory(material); }
     }

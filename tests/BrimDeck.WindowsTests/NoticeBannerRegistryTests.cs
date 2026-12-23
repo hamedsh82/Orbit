@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.IO;
 using BrimDeck.Core.Notices;
 using BrimDeck.Native;
@@ -8,8 +9,8 @@ internal static class NoticeBannerRegistryTests
 {
     public static void Run(string root, Action<string, bool> check)
     {
-        string appId = "BrimDeck.Tests.Banner." + Guid.NewGuid().ToString("N");
-        string nested = @"{1AC14E77-02E7-4E5D-B744-2EB1AE5198B7}\BrimDeck.Tests." + Guid.NewGuid().ToString("N") + @"\tool.exe";
+        string appId = "Orbit.Tests.Banner." + Guid.NewGuid().ToString("N");
+        string nested = @"{1AC14E77-02E7-4E5D-B744-2EB1AE5198B7}\Orbit.Tests." + Guid.NewGuid().ToString("N") + @"\tool.exe";
         string keyPath = NoticeBanners.SettingsKey + "\\" + appId;
         string nestedRoot = NoticeBanners.SettingsKey + "\\" + nested[..nested.IndexOf('\\', nested.IndexOf('\\') + 1)];
         string data = Path.Combine(root, "banner-data");

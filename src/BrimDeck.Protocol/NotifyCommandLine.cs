@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Globalization;
 
 namespace BrimDeck.Protocol;
@@ -20,22 +21,22 @@ public static class NotifyCommandLine
 {
     // In the platform's own line endings, whatever the source file's are (Git on Windows checks it out with CRLF).
     public static readonly string Usage = """
-        brim-notify TITLE [BODY] [options]       Show a notice in BrimDeck
-        brim-notify run [options] -- PROGRAM ... Run a program, then show its result
-        brim-notify status                       Check that BrimDeck receives notices
-        brim-notify timer DURATION [TITLE]       Count down (25m, 1h30m, 90s), then remind
-        brim-notify timer --at TIME [TITLE]      Count down to a time (15:30)
-        brim-notify stopwatch [TITLE]            Show the time elapsed since now
-        brim-notify event TITLE --at TIME        An event; reminds before it starts
-        brim-notify stop KEY                     End a timer, stopwatch or event
-        brim-notify close KEY                    Close the notice sent with -r KEY (ends a persistent one)
+        orbit-cli-notify TITLE [BODY] [options]       Show a notice in Orbit
+        orbit-cli-notify run [options] -- PROGRAM ... Run a program, then show its result
+        orbit-cli-notify status                       Check that Orbit receives notices
+        orbit-cli-notify timer DURATION [TITLE]       Count down (25m, 1h30m, 90s), then remind
+        orbit-cli-notify timer --at TIME [TITLE]      Count down to a time (15:30)
+        orbit-cli-notify stopwatch [TITLE]            Show the time elapsed since now
+        orbit-cli-notify event TITLE --at TIME        An event; reminds before it starts
+        orbit-cli-notify stop KEY                     End a timer, stopwatch or event
+        orbit-cli-notify close KEY                    Close the notice sent with -r KEY (ends a persistent one)
 
         Options:
           -b, --body TEXT        Body text
-          -s, --source NAME      Name the notice comes from (default: brim-notify)
+          -s, --source NAME      Name the notice comes from (default: orbit-cli-notify)
           -i, --icon PATH        Local icon file (a relative path is from the current folder)
           -c, --category KIND    message, task, success, warning, error or info
-          -p, --priority LEVEL   low, normal or high (a hint; BrimDeck's rules decide)
+          -p, --priority LEVEL   low, normal or high (a hint; Orbit's rules decide)
           -l, --level LEVEL      silent, plain, glow, lively or persistent (stays until handled or closed)
               --align SIDE       left, center or right: where the words sit on the island
           -r, --replace KEY      Update the earlier notice sent with the same key
@@ -80,7 +81,7 @@ public static class NotifyCommandLine
             case "-h" or "--help" or "help": return new(NotifyCommandKind.Help);
             case "--version": return new(NotifyCommandKind.Version);
         }
-        return ParseOptions(kind, timeKind, args, index, "brim-notify", "brim-notify " + (timeKind ?? "run"));
+        return ParseOptions(kind, timeKind, args, index, "orbit-cli-notify", "orbit-cli-notify " + (timeKind ?? "run"));
     }
 
     // The options and what follows a command, for brim-notify and for brim (BrimCommandLine), which differ only in how a
@@ -332,7 +333,7 @@ public static class NotifyCommandLine
     {
         var message = new NoticeMessage
         {
-            Origin = options.Origin, AppName = options.AppName ?? "brim-notify", Icon = options.Icon, Title = options.Title, Body = options.Body,
+            Origin = options.Origin, AppName = options.AppName ?? "orbit-cli-notify", Icon = options.Icon, Title = options.Title, Body = options.Body,
             Picture = options.Picture, HideIcon = options.HideIcon, Context = options.Context, Glow = options.Glow,
             ReplaceId = options.ReplaceId, EventId = options.EventId, Priority = options.Priority, Level = options.Level, Align = options.Align, Command = options.Command,
             ExitCode = exitCode, DurationMs = (long)Math.Max(0, duration.TotalMilliseconds),

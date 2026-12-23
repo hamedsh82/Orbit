@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using BrimDeck.Core;
 using BrimDeck.Core.Agents;
 using BrimDeck.Core.Notices;
@@ -10,7 +11,7 @@ internal static partial class AgentHookTests
 
     private static void Sessions(Action<string, bool> check)
     {
-        var folder = Path.Combine(Path.GetTempPath(), "BrimDeck-AgentSeen-" + Guid.NewGuid().ToString("N"));
+        var folder = Path.Combine(Path.GetTempPath(), "Orbit-AgentSeen-" + Guid.NewGuid().ToString("N"));
         try
         {
             var store = new SettingsStore(folder);
@@ -169,7 +170,7 @@ internal static partial class AgentHookTests
         keptSessions.Titled("claude", "s1", "Named");
         keptSessions.Apply(Report("working", title: "second", session: "s2"), T0.AddMinutes(6));
         keptSessions.Apply(Report("approval", session: "s2"), T0.AddMinutes(7));
-        string folder = Path.Combine(Path.GetTempPath(), "brimdeck-agents-" + Guid.NewGuid().ToString("N"));
+        string folder = Path.Combine(Path.GetTempPath(), "orbit-agents-" + Guid.NewGuid().ToString("N"));
         try
         {
             var history = new NoticeHistory(folder, new NoticeHistory.PlainProtector());

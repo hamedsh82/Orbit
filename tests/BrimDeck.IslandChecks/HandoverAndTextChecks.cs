@@ -1,4 +1,5 @@
-﻿using System.Diagnostics;
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
+using System.Diagnostics;
 using System.Reflection;
 using System.Windows;
 using System.Windows.Controls;
@@ -101,7 +102,7 @@ internal static class HandoverAndTextChecks
     public static int Run()
     {
         var app = Application.Current ?? new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
-        typeof(BrowserLabel).Assembly.GetType("BrimDeck.InputInk")!
+        typeof(BrowserLabel).Assembly.GetType("Orbit.InputInk")!
             .GetMethod("Register", BindingFlags.Static | BindingFlags.NonPublic)!.Invoke(null, null);
 
         int failures = 0;
@@ -314,7 +315,7 @@ internal static class HandoverAndTextChecks
                 $"activeOk={activeOk}(vis={active.Visibility},op={active.Opacity:0.##},hit={active.IsHitTestVisible},id={IsIdentityTransform(active)}) othersOk={othersCollapsed} labelsOk={labelsOk}");
         }
 
-        var inkType = typeof(BrowserLabel).Assembly.GetType("BrimDeck.InputInk")!;
+        var inkType = typeof(BrowserLabel).Assembly.GetType("Orbit.InputInk")!;
         var activeTable = inkType.GetField("Active", BindingFlags.Static | BindingFlags.NonPublic)!.GetValue(null)!;
         var tryGet = activeTable.GetType().GetMethod("TryGetValue")!;
         var multilineField = inkType.GetField("_multiline", BindingFlags.Instance | BindingFlags.NonPublic)!;

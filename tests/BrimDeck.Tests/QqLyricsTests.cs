@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Net;
 using System.Text;
 using System.Text.Json;
@@ -201,7 +202,7 @@ internal static class QqLyricsTests
             var uri = request.RequestUri!;
             if (uri.Host is not ("u.y.qq.com" or "c.y.qq.com")) { Others.Add(uri); return Task.FromResult(new HttpResponseMessage(HttpStatusCode.NotFound)); }
             Urls.Add(uri);
-            HeadersCorrect &= request.Headers.Referrer?.AbsoluteUri == "https://y.qq.com/" && request.Headers.UserAgent.ToString().Contains("BrimDeck") && request.Headers.Authorization is null && !request.Headers.Contains("Cookie");
+            HeadersCorrect &= request.Headers.Referrer?.AbsoluteUri == "https://y.qq.com/" && request.Headers.UserAgent.ToString().Contains("Orbit") && request.Headers.Authorization is null && !request.Headers.Contains("Cookie");
             if (uri.Host == "u.y.qq.com")
             {
                 using var json = JsonDocument.Parse(Uri.UnescapeDataString(uri.Query[6..]));

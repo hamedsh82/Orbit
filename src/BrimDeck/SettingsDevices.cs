@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
@@ -80,8 +81,8 @@ public partial class SettingsWindow
         int charged = DeviceArrivals.ChargedPercent;
         Group([
             Toggle(Loc.T("设备接入时提示", "Notify when a device connects"), S.DeviceConnectNotice, v => Change(s => s.DeviceConnectNotice = v, DeckRefresh.None),
-                help: Loc.T("设备接入后，名称和电量在岛上显示几秒。BrimDeck 只在收起时显示设备或打开了设备页时读取设备，其他时候不会提示。",
-                    "When a device connects, its name and battery show on the island for a few seconds. BrimDeck reads the devices only while the collapsed island shows them or the devices page is open; at other times nothing shows.")),
+                help: Loc.T("设备接入后，名称和电量在岛上显示几秒。Orbit 只在收起时显示设备或打开了设备页时读取设备，其他时候不会提示。",
+                    "When a device connects, its name and battery show on the island for a few seconds. Orbit reads the devices only while the collapsed island shows them or the devices page is open; at other times nothing shows.")),
             Toggle(Loc.T("电量提示", "Battery notices"), S.DeviceBatteryNotice, v => Change(s => s.DeviceBatteryNotice = v, DeckRefresh.None),
                 help: Loc.T($"充电中的设备电量达到 {charged}%，或未充电的设备电量降到预警阈值、告警阈值时，在岛上显示几秒。",
                     $"When a charging device reaches {charged}%, or a device not charging falls to the warning or the critical threshold, it shows on the island for a few seconds."))]);
@@ -140,8 +141,8 @@ public partial class SettingsWindow
         var controls = new StackPanel { Orientation = Orientation.Horizontal };
         controls.Children.Add(clear); controls.Children.Add(estimates);
         return Row(title, controls, help: () => Loc.T(
-            "估计设备还能用多久、充满还需多久，显示在展开的设备页上。开启后需要先收集一段时间的电量读数才会显示估计。读数保存在本机 %LocalAppData%\\BrimDeck。",
-            "Estimates how long a device will last or take to charge, on the expanded devices page. Once it is on, battery readings are collected for a while before an estimate shows. The readings are kept on this PC in %LocalAppData%\\BrimDeck."));
+            "估计设备还能用多久、充满还需多久，显示在展开的设备页上。开启后需要先收集一段时间的电量读数才会显示估计。读数保存在本机 %LocalAppData%\\Orbit。",
+            "Estimates how long a device will last or take to charge, on the expanded devices page. Once it is on, battery readings are collected for a while before an estimate shows. The readings are kept on this PC in %LocalAppData%\\Orbit."));
     }
     private StackPanel? _deviceRows;
     private Border? _devicePreview;

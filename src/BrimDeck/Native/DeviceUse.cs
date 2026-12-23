@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Runtime.InteropServices;
 using BrimDeck.Core;
 using NAudio.CoreAudioApi;
@@ -49,7 +50,7 @@ internal static class DeviceUse
         if (_on) return;
         _on = true;
         lock (Gate) { Book.Clear(); Handles.Clear(); Pads.Clear(); Seen.Clear(); Containers.Clear(); _listedAt = _soundAt = Unlisted; }
-        var thread = new Thread(Listen) { IsBackground = true, Priority = ThreadPriority.BelowNormal, Name = "BrimDeck device use" };
+        var thread = new Thread(Listen) { IsBackground = true, Priority = ThreadPriority.BelowNormal, Name = "Orbit device use" };
         _thread = thread;
         thread.Start();
         Changed?.Invoke();
@@ -434,7 +435,7 @@ internal static class DeviceUse
     // The controllers are sampled for SampleMs every SampleEveryMs.
     private const uint SampleTimer = 1, SampleEnd = 2;
     private const uint SampleEveryMs = 2000, SampleMs = 250;
-    private const string WindowClass = "BrimDeck.DeviceUse";
+    private const string WindowClass = "Orbit.DeviceUse";
     private static readonly WndProc Procedure = WindowProcedure;
     private static bool _classRegistered;
 

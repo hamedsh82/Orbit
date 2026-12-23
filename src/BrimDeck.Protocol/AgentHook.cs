@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
@@ -719,7 +720,7 @@ public static partial class AgentHook
             json.WriteString("hookEventName", "PermissionRequest");
             json.WriteStartObject("decision");
             json.WriteString("behavior", key == Deny ? "deny" : "allow");
-            if (key == Deny) json.WriteString("message", T("用户在 BrimDeck 中拒绝了这个操作。", "The user denied this in BrimDeck."));
+            if (key == Deny) json.WriteString("message", T("用户在 Orbit 中拒绝了这个操作。", "The user denied this in Orbit."));
             if (key != Deny && key != Allow && suggestion is { } picked) { json.WritePropertyName("updatedPermissions"); json.WriteStartArray(); picked.WriteTo(json); json.WriteEndArray(); }
             json.WriteEndObject();
             json.WriteEndObject();
@@ -739,7 +740,7 @@ public static partial class AgentHook
             json.WriteStartObject("hookSpecificOutput");
             json.WriteString("hookEventName", "PermissionRequest");
             json.WriteString("permissionDecision", key == Deny ? "deny" : "allow");
-            if (key == Deny) json.WriteString("permissionDecisionReason", T("用户在 BrimDeck 中拒绝了这个操作。", "The user denied this in BrimDeck."));
+            if (key == Deny) json.WriteString("permissionDecisionReason", T("用户在 Orbit 中拒绝了这个操作。", "The user denied this in Orbit."));
             json.WriteEndObject();
             json.WriteEndObject();
         }
@@ -911,7 +912,7 @@ public static partial class AgentHook
         return Held(scope, tool, title, code, call, reqId, result => result is { Result: NoticeWaits.Action, ActionKey: Allow }
             ? "{\"permission\":\"allow\"}"
             : result is { Result: NoticeWaits.Action, ActionKey: Deny }
-                ? "{\"permission\":\"deny\",\"user_message\":\"" + EscapeJson(T("用户在 BrimDeck 中拒绝了这个操作。", "The user denied this in BrimDeck.")) + "\"}"
+                ? "{\"permission\":\"deny\",\"user_message\":\"" + EscapeJson(T("用户在 Orbit 中拒绝了这个操作。", "The user denied this in Orbit.")) + "\"}"
                 : "{\"permission\":\"ask\"}");
     }
 
@@ -972,7 +973,7 @@ public static partial class AgentHook
                 return Held(scope, toolName, title, code, call, reqId, result => result is { Result: NoticeWaits.Action, ActionKey: Allow }
                     ? "{\"permissionDecision\":\"allow\"}"
                     : result is { Result: NoticeWaits.Action, ActionKey: Deny }
-                        ? "{\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"" + EscapeJson(T("用户在 BrimDeck 中拒绝了这个操作。", "The user denied this in BrimDeck.")) + "\"}"
+                        ? "{\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"" + EscapeJson(T("用户在 Orbit 中拒绝了这个操作。", "The user denied this in Orbit.")) + "\"}"
                         : "{\"permissionDecision\":\"ask\"}");
             }
             default: return new();
@@ -1049,7 +1050,7 @@ public static partial class AgentHook
                     body: T("通过钩子后，若 Gemini CLI 策略要求确认，终端仍会再次询问；拒绝会立即拦截。", "Passing the hook lets Gemini CLI continue; its terminal may still confirm if required by policy. Deny blocks immediately."),
                     reply: result => result is { Result: NoticeWaits.Action, ActionKey: Allow or Deny }
                         ? (result.ActionKey == Deny
-                            ? "{\"decision\":\"deny\",\"reason\":\"" + EscapeJson(T("用户在 BrimDeck 中拒绝了这个操作。", "The user denied this in BrimDeck.")) + "\"}"
+                            ? "{\"decision\":\"deny\",\"reason\":\"" + EscapeJson(T("用户在 Orbit 中拒绝了这个操作。", "The user denied this in Orbit.")) + "\"}"
                             : "{\"decision\":\"allow\"}")
                         : null);
             }
@@ -1095,7 +1096,7 @@ public static partial class AgentHook
         static bool Allowed(NoticeMessage? result) => result is { Result: NoticeWaits.Action, ActionKey: Allow };
         return Held(scope, tool, title, code, call, reqId, result => Allowed(result) ? "" : null, handBack: false,
             exitCode: result => Allowed(result) ? 0 : 2,
-            stderr: result => Allowed(result) ? null : scope.T("操作未获 BrimDeck 批准，已按安全策略拦截。", "Action was not approved in BrimDeck and was blocked."));
+            stderr: result => Allowed(result) ? null : scope.T("操作未获 Orbit 批准，已按安全策略拦截。", "Action was not approved in Orbit and was blocked."));
     }
 
     // A tool call held while BrimDeck asks about it: the session's report, the question with Allow and Deny (and, where the

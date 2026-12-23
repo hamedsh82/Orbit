@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Net;
 using System.Text;
 using System.Text.Json;
@@ -195,7 +196,7 @@ static class KimiUsageTests
         var token = Jwt("user-1", "a");
         void Sign(DateTimeOffset expires, string? value = null) => File.WriteAllText(KimiUsage.Credentials(home),
             $$"""{"access_token":"{{value ?? token}}","refresh_token":"fixture-refresh","expires_at":{{expires.ToUnixTimeSeconds()}}}""");
-        var cache = Path.Combine(root, "kimi-brimdeck", KimiQuotaCache.FileName);
+        var cache = Path.Combine(root, "kimi-orbit", KimiQuotaCache.FileName);
         using var handler = new Handler(); using var http = new HttpClient(handler);
         var service = new UsageService(new NoDesktop(), locations, http, () => now, kimiQuotaCache: cache);
         var settings = new DeckSettings { Apps = [new AppEntry { QuotaSource = ProviderId.Kimi }] }; settings.Normalize();

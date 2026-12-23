@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
@@ -302,7 +303,7 @@ internal sealed partial class WeatherView
         bool away = false;
         var words = Text(Loc.T("现在", "Now"), 12, Look.Secondary);
         words.HorizontalAlignment = HorizontalAlignment.Center;
-        var face = new Border { Height = 24, CornerRadius = new CornerRadius(Look.Corner(8)), Padding = new Thickness(10, 0, 10, 0), Background = UI.Brush(Look.Hex("switchFill")), Child = words };
+        var face = new SolarBorder { Height = 24, CornerRadius = new CornerRadius(Look.Corner(8)), Padding = new Thickness(10, 0, 10, 0), Background = UI.Brush(Look.Hex("switchFill")), Child = words };
         var back = AgendaDraw.Bare(face, Loc.T("回到现在", "Back to now"), () => { if (away) _moveHours?.Invoke(home, false); }, (over, down) =>
         {
             if (!away) return;
@@ -484,7 +485,7 @@ internal sealed partial class WeatherView
         {
             if (chances[i] is not { } p || p <= 0) return;
             double h = Math.Max(2, Math.Round(barMax * Math.Min(100, p) / 100));
-            var bar = new Border { Width = Math.Max(2, slot - 8), Height = h, Background = UI.Brush(Look.Accent), CornerRadius = new CornerRadius(1.5, 1.5, 0, 0), Opacity = Past(i) ? faded : 1 };
+            var bar = new SolarBorder { Width = Math.Max(2, slot - 8), Height = h, Background = UI.Brush(Look.Accent), CornerRadius = new CornerRadius(1.5, 1.5, 0, 0), Opacity = Past(i) ? faded : 1 };
             Add(rainLayer, bar, X(i) - bar.Width / 2, baseline - h);
             // "100%" is narrower than the least column (SlotLeast), so a figure centred on its hour stays in its column.
             var figure = Words(WeatherText.Percent(Math.Min(100, p)), 10.5, 14, Look.Accent);
@@ -995,7 +996,7 @@ internal sealed partial class WeatherView
         if (keep < rest.Count) rest.RemoveRange(keep, rest.Count - keep);
         // Readings that would not fit in the chart's width are left out from the end.
         // 24 high, the words centred in it by their ink.
-        var tip = new Border { Background = UI.Brush(Look.Glass("tooltip")), BorderBrush = UI.Brush(Look.Hex("tooltipBorder")), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(Look.Corner(6)), Padding = new Thickness(8, 0, 8, 0), Height = 24, Child = new WeatherInkText(line) };
+        var tip = new SolarBorder { Background = UI.Brush(Look.Glass("tooltip")), BorderBrush = UI.Brush(Look.Hex("tooltipBorder")), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(Look.Corner(6)), Padding = new Thickness(8, 0, 8, 0), Height = 24, Child = new WeatherInkText(line) };
         Run? extra = null;
         while (true)
         {

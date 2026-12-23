@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
@@ -50,7 +51,7 @@ internal static class ScriptEditor
         string Quoted(string mark, bool multiline) =>
             $"""<Span color="String" multiline="{(multiline ? "true" : "false")}"><Begin>{mark}</Begin><End>{mark}</End><RuleSet><Span begin="\\" end="." /></RuleSet></Span>""";
         var xshd = $"""
-            <SyntaxDefinition name="BrimDeckJavaScript" xmlns="http://icsharpcode.net/sharpdevelop/syntaxdefinition/2008">
+            <SyntaxDefinition name="OrbitJavaScript" xmlns="http://icsharpcode.net/sharpdevelop/syntaxdefinition/2008">
               <Color name="Comment" foreground="{comment}" />
               <Color name="String" foreground="{text}" />
               <Color name="Keyword" foreground="{keyword}" />

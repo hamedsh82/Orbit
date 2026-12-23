@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 #if PLANNER_TRACE
 using System.Runtime.InteropServices;
 using System.Windows;
@@ -130,7 +131,7 @@ public partial class MainWindow
                 PlannerTrace.Note($"WM_ACTIVATE {state}, {panel}, other window {PlannerTrace.Window(lParam)}");
                 break;
             case 0x001C: // WM_ACTIVATEAPP
-                PlannerTrace.Note($"WM_ACTIVATEAPP {(wParam != IntPtr.Zero ? "BrimDeck activated" : "BrimDeck deactivated")}, {panel}");
+                PlannerTrace.Note($"WM_ACTIVATEAPP {(wParam != IntPtr.Zero ? "Orbit activated" : "Orbit deactivated")}, {panel}");
                 break;
             case 0x0007: // WM_SETFOCUS
                 PlannerTrace.Note($"WM_SETFOCUS, {panel}, from {PlannerTrace.Window(wParam)}");

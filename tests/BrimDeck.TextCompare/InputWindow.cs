@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Diagnostics;
 using System.IO;
 using System.Windows;
@@ -39,7 +40,7 @@ internal sealed class InputWindow : Window
     // box's background (its 7.8 % white over black).
     public InputWindow(bool opaque = false)
     {
-        Title = opaque ? "BrimDeck 输入框对比（背景不透明）" : "BrimDeck 输入框对比（背景透明度 25%）";
+        Title = opaque ? "Orbit 输入框对比（背景不透明）" : "Orbit 输入框对比（背景透明度 25%）";
         _log = opaque ? System.IO.Path.Combine(AppContext.BaseDirectory, @"input-live-opaque.log") : System.IO.Path.Combine(AppContext.BaseDirectory, @"input-live.log");
         WindowStyle = WindowStyle.None; AllowsTransparency = true; Background = Brushes.Transparent; ResizeMode = ResizeMode.NoResize;
         Topmost = true; SizeToContent = SizeToContent.WidthAndHeight; UseLayoutRounding = true; WindowStartupLocation = WindowStartupLocation.CenterScreen;

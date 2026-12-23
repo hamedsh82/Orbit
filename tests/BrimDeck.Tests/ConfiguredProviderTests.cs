@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Net;
 using System.Text.Json;
 using BrimDeck.Core;
@@ -232,8 +233,8 @@ internal static class ConfiguredProviderTests
         var cfBlocked = (await providers.TestAsync(entry)).Snapshot;
         handler.Respond = req => GoReply(req, () => Rejected());
         var goBad = (await providers.TestAsync(entry)).Snapshot;
-        check("OpenCode Go sends BrimDeck UA, parses 3 windows & limit status, distinguishes OpenCode 403 from Cloudflare 403, and redacts 401",
-            agent.StartsWith("BrimDeck/", StringComparison.Ordinal) && go.LiveQuota && go.Metrics.Select(m => m.Window).SequenceEqual(new int?[] { 300, 10080, null }) && go.Status.Contains("上限")
+        check("OpenCode Go sends Orbit UA, parses 3 windows & limit status, distinguishes OpenCode 403 from Cloudflare 403, and redacts 401",
+            agent.StartsWith("Orbit/", StringComparison.Ordinal) && go.LiveQuota && go.Metrics.Select(m => m.Window).SequenceEqual(new int?[] { 300, 10080, null }) && go.Status.Contains("上限")
             && !noGo.LiveQuota && noGo.Status.Contains("没有订阅 OpenCode Go")
             && !cfBlocked.LiveQuota && !cfBlocked.Status.Contains("没有订阅")
             && goBad.StatusLabel == "密钥无效" && !goBad.Status.Contains("fixture-key"));

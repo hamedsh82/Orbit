@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.IO;
 using System.Security.AccessControl;
 using System.Security.Principal;
@@ -135,14 +136,14 @@ internal static class NoticeStorage
 
     public static string Describe(FolderTrust trust, bool closable = true) => trust switch
     {
-        FolderTrust.Shared when !closable => Loc.T("其他账户也可以改动该文件夹中的文件，BrimDeck 不会在其中读写。请选择其他文件夹。",
-            "Other accounts can change the files in this folder, so BrimDeck neither reads nor writes there. Choose another folder."),
-        FolderTrust.Linked => Loc.T("该文件夹是链接，BrimDeck 不会在其中读写。请选择自己的文件夹。",
-            "This folder is a link, so BrimDeck neither reads nor writes there. Choose a folder of your own."),
-        FolderTrust.Foreign => Loc.T("该文件夹属于其他账户，BrimDeck 不会在其中读写。请选择自己的文件夹。",
-            "This folder belongs to another account, so BrimDeck neither reads nor writes there. Choose a folder of your own."),
-        FolderTrust.Shared => Loc.T("其他账户也可以改动该文件夹中的文件，BrimDeck 不会在其中读写。可以设为仅限本人访问，或选择其他文件夹。",
-            "Other accounts can change the files in this folder, so BrimDeck neither reads nor writes there. Make it yours only, or choose another folder."),
+        FolderTrust.Shared when !closable => Loc.T("其他账户也可以改动该文件夹中的文件，Orbit 不会在其中读写。请选择其他文件夹。",
+            "Other accounts can change the files in this folder, so Orbit neither reads nor writes there. Choose another folder."),
+        FolderTrust.Linked => Loc.T("该文件夹是链接，Orbit 不会在其中读写。请选择自己的文件夹。",
+            "This folder is a link, so Orbit neither reads nor writes there. Choose a folder of your own."),
+        FolderTrust.Foreign => Loc.T("该文件夹属于其他账户，Orbit 不会在其中读写。请选择自己的文件夹。",
+            "This folder belongs to another account, so Orbit neither reads nor writes there. Choose a folder of your own."),
+        FolderTrust.Shared => Loc.T("其他账户也可以改动该文件夹中的文件，Orbit 不会在其中读写。可以设为仅限本人访问，或选择其他文件夹。",
+            "Other accounts can change the files in this folder, so Orbit neither reads nor writes there. Make it yours only, or choose another folder."),
         _ => ""
     };
 

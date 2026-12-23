@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Diagnostics;
 using System.IO;
 using System.Runtime.InteropServices;
@@ -49,7 +50,7 @@ internal sealed class WslNoticeBridge : IDisposable
     public static string? AgentPath(string rid) => WslPlatform.Find(AppContext.BaseDirectory, rid, File.Exists);
     // By its full path: a bare name is also looked for in BrimDeck's folder and the current directory before System32.
     public static string WslExe => Path.Combine(Environment.SystemDirectory, "wsl.exe");
-    public static string HelperPath => Path.Combine(AppContext.BaseDirectory, "BrimDeck.Notify.exe");
+    public static string HelperPath => Path.Combine(AppContext.BaseDirectory, "Orbit.Notify.exe");
     public static bool AgentPackaged => WslPlatform.AnyPackaged(AppContext.BaseDirectory, File.Exists);
 
     public IReadOnlyDictionary<string, (WslAgentState State, string Detail, bool Conflict)> States
@@ -274,13 +275,13 @@ internal sealed class WslNoticeAgent(string distribution, Task? previous = null)
     public static readonly TimeSpan RepeatedInstallFailure = TimeSpan.FromMinutes(30);
     // brim-notify in ~/.local/bin. BrimDeck treats the file as its own only while it is exactly this text: a file of that name
     // with anything else in it, or a link, belongs to the user and is left alone (reported as a conflict).
-    private const string WrapperLines = "'#!/bin/sh' '# brim-notify, installed by BrimDeck: shows a notice in BrimDeck on Windows. BrimDeck replaces this file only while it is unchanged.' 'exec \"$HOME/.local/share/brimdeck/brimdeck-agent\" notify \"$@\"'";
+    private const string WrapperLines = "'#!/bin/sh' '# orbit-cli-notify, installed by Orbit: shows a notice in Orbit on Windows. Orbit replaces this file only while it is unchanged.' 'exec \"$HOME/.local/share/orbit/orbit-agent\" notify \"$@\"'";
     // brim in ~/.local/bin, BrimDeck's command line (brim notify send ...); brim-notify stays beside it under its earlier name.
     // It is written while no file of that name is there or the file is exactly this text; anything else is the user's and is
     // left alone without a word (brim-notify's state is what the settings show).
-    private const string BrimWrapperLines = "'#!/bin/sh' '# brim, installed by BrimDeck: the command line of BrimDeck on Windows. BrimDeck replaces this file only while it is unchanged.' 'exec \"$HOME/.local/share/brimdeck/brimdeck-agent\" brim \"$@\"'";
+    private const string BrimWrapperLines = "'#!/bin/sh' '# orbit-cli, installed by Orbit: the command line of Orbit on Windows. Orbit replaces this file only while it is unchanged.' 'exec \"$HOME/.local/share/orbit/orbit-agent\" orbit-cli \"$@\"'";
     // What earlier test versions wrote, exactly: still BrimDeck's own, and replaced by the current text.
-    private const string EarlierWrapperLines = "'#!/bin/sh' '# Installed by BrimDeck: shows a notice in BrimDeck on Windows.' 'exec \"$HOME/.local/share/brimdeck/brimdeck-agent\" notify \"$@\"'";
+    private const string EarlierWrapperLines = "'#!/bin/sh' '# Installed by Orbit: shows a notice in Orbit on Windows.' 'exec \"$HOME/.local/share/orbit/orbit-agent\" notify \"$@\"'";
     // Copies the agent from Windows (path as $1, converted by wslpath), records how brim-notify reaches Windows without the
     // agent ($2), adds brim-notify (see WrapperLines) and writes the stamp ($3) last. BrimDeck's folder must be the user's own
     // and not a link, and is made private (0700) and checked to be so: nobody else may swap a checked file in it before it is
@@ -295,7 +296,7 @@ internal sealed class WslNoticeAgent(string distribution, Task? previous = null)
     private static readonly string InstallScript = $$"""
         set -eu
         umask 022
-        dir="$HOME/.local/share/brimdeck"
+        dir="$HOME/.local/share/orbit"
         bin="$HOME/.local/bin"
         sha() {
           if command -v sha256sum >/dev/null 2>&1; then sha256sum "$1"
@@ -319,12 +320,12 @@ internal sealed class WslNoticeAgent(string distribution, Task? previous = null)
         sum=$(sha "$t")
         if [ "${sum%% *}" != "$4" ]; then echo "refused: the agent changed while it was copied" >&2; exit 4; fi
         chmod 755 "$t"
-        mv -f "$t" "$dir/brimdeck-agent"
+        mv -f "$t" "$dir/orbit-agent"
         helper=$(wslpath -u "$2" 2>/dev/null || true)
         json_esc() { printf '%s' "$1" | sed 's/\\/\\\\/g; s/"/\\"/g'; }
         printf '{"helper":"%s","version":"%s"}\n' "$(json_esc "$helper")" "$(json_esc "$3")" | put "$dir/bridge.json" 644
         mkdir -p "$bin"
-        b="$bin/brim-notify"
+        b="$bin/orbit-cli-notify"
         ours() { printf '%s\n' {{WrapperLines}} | cmp -s - "$1" || printf '%s\n' {{EarlierWrapperLines}} | cmp -s - "$1"; }
         conflict=0
         if [ -L "$b" ] || { [ -e "$b" ] && ! ours "$b"; }; then
@@ -332,7 +333,7 @@ internal sealed class WslNoticeAgent(string distribution, Task? previous = null)
         else
           printf '%s\n' {{WrapperLines}} | put "$b" 755
         fi
-        c="$bin/brim"
+        c="$bin/orbit-cli"
         if [ -L "$c" ] || { [ -e "$c" ] && ! printf '%s\n' {{BrimWrapperLines}} | cmp -s - "$c"; }; then
           conflict=1
         else
@@ -345,8 +346,8 @@ internal sealed class WslNoticeAgent(string distribution, Task? previous = null)
     // BrimDeck's ("stale"), absent ("missing") or the user's own ("conflict"); then the machine and its program loaders, from
     // which WslPlatform.Select picks the agent build (W15).
     private static readonly string CheckScript = $$"""
-        cat "$HOME/.local/share/brimdeck/agent.version" 2>/dev/null; echo
-        b="$HOME/.local/bin/brim-notify"
+        cat "$HOME/.local/share/orbit/agent.version" 2>/dev/null; echo
+        b="$HOME/.local/bin/orbit-cli-notify"
         if [ -L "$b" ]; then echo conflict
         elif [ ! -e "$b" ]; then echo missing
         elif printf '%s\n' {{WrapperLines}} | cmp -s - "$b"; then echo ok
@@ -436,7 +437,7 @@ internal sealed class WslNoticeAgent(string distribution, Task? previous = null)
             }
             SetState(WslAgentState.Starting, "");
             var start = new ProcessStartInfo(WslNoticeBridge.WslExe) { UseShellExecute = false, CreateNoWindow = true, RedirectStandardInput = true, RedirectStandardOutput = true, RedirectStandardError = true };
-            foreach (var argument in new[] { "-d", Distribution, "--cd", "~", "--exec", "/bin/sh", "-c", "exec \"$HOME/.local/share/brimdeck/brimdeck-agent\" serve" }) start.ArgumentList.Add(argument);
+            foreach (var argument in new[] { "-d", Distribution, "--cd", "~", "--exec", "/bin/sh", "-c", "exec \"$HOME/.local/share/orbit/orbit-agent\" serve" }) start.ArgumentList.Add(argument);
             // As every wsl.exe BrimDeck starts: whatever wsl.exe itself says comes out the same way (W1).
             WslLink.ClearOutputVariables(start.Environment);
             var process = Process.Start(start);
@@ -545,8 +546,8 @@ internal sealed class WslNoticeAgent(string distribution, Task? previous = null)
 
     internal static string InstallFailure(int? code) => code switch
     {
-        3 => Loc.T("无法安装：~/.local/share/brimdeck 是链接、不属于该用户，或其他用户可写入", "cannot install: ~/.local/share/brimdeck is a link, not the user's own, or writable by others"),
-        4 => Loc.T("无法安装：复制后的代理与 BrimDeck 读到的不一致", "cannot install: the copied agent differs from the one BrimDeck read"),
+        3 => Loc.T("无法安装：~/.local/share/orbit 是链接、不属于该用户，或其他用户可写入", "cannot install: ~/.local/share/orbit is a link, not the user's own, or writable by others"),
+        4 => Loc.T("无法安装：复制后的代理与 Orbit 读到的不一致", "cannot install: the copied agent differs from the one Orbit read"),
         5 => Loc.T("无法安装：发行版中没有 sha256sum、busybox、openssl 或 python3", "cannot install: the distribution has no sha256sum, busybox, openssl or python3"),
         6 => Loc.T("无法安装：发行版中无法访问 Windows 磁盘（可能关闭了 automount）", "cannot install: the distribution cannot reach Windows' drives (automount may be off)"),
         null => Loc.T("安装超时或无法运行 wsl.exe", "install timed out, or wsl.exe could not run"),

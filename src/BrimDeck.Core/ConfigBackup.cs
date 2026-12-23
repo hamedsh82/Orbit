@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.IO.Compression;
 using System.Text;
 using System.Text.Json;
@@ -384,7 +385,7 @@ public static class ConfigBackup
 
     // The file name an export is given: "BrimDeck-配置-2026-11-17.brimbackup", "…-含密钥" when it carries keys.
     public static string FileName(DateTime day, bool keys) =>
-        "BrimDeck-" + Loc.T("配置", "settings") + "-" + day.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)
+        "Orbit-" + Loc.T("配置", "settings") + "-" + day.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)
         + (keys ? Loc.T("-含密钥", "-with-keys") : "") + Extension;
 
     // The backups made before imports, the newest five kept.

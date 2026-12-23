@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Automation.Peers;
@@ -48,7 +49,7 @@ internal static class DrawnAutomationTests
         check("DrawnPeer list stays lazy until requested, updates existing/added/removed parts on Refresh, and empties cleanly",
             uncreated && listed && refreshed && list.GetChildren().Count == 0);
 
-        var window = new Window { Title = "BrimDeck name test", Width = 80, Height = 60, Left = -20000, Top = -20000,
+        var window = new Window { Title = "Orbit name test", Width = 80, Height = 60, Left = -20000, Top = -20000,
             WindowStyle = WindowStyle.None, ShowActivated = false, ShowInTaskbar = false };
         try
         {
@@ -56,7 +57,7 @@ internal static class DrawnAutomationTests
             bool hiddenBlank = titled.GetName() == "" && new WindowAutomationPeer(window).GetName() == "";
             window.Show();
             var own = new WindowAutomationPeer(window);
-            bool shownTitle = titled.GetName() == "BrimDeck name test" && own.GetName() == titled.GetName();
+            bool shownTitle = titled.GetName() == "Orbit name test" && own.GetName() == titled.GetName();
             window.Title = "renamed";
             bool renamedTitle = titled.GetName() == "renamed" && own.GetName() == "renamed";
             AutomationProperties.SetName(window, "set name");

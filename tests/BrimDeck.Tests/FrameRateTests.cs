@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using BrimDeck.Core;
 
 // The foreground program's frame rate reading: table/presets, figures, settings round-trip, strip admission, colors and layout.
@@ -47,7 +48,7 @@ static class FrameRateTests
         var settings = new DeckSettings { MonitorFrames = true };
         settings.CompactReadings.First(reading => reading.Item == Frames).Visible = true;
         settings.CompactReadings.First(reading => reading.Item == Frames).Figures = [];
-        var folder = Path.Combine(Path.GetTempPath(), "BrimDeck-Tests-frames-" + Guid.NewGuid().ToString("N"));
+        var folder = Path.Combine(Path.GetTempPath(), "Orbit-Tests-frames-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(folder);
         DeckSettings copy;
         try { new SettingsStore(folder).Save(settings); copy = new SettingsStore(folder).Load(); }

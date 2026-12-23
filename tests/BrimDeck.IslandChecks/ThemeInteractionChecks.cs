@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.IO;
 using System.Reflection;
 using System.Windows;
@@ -12,7 +13,7 @@ internal static class ThemeInteractionChecks
 {
     public static int Editor()
     {
-        var data = Directory.CreateTempSubdirectory("BrimDeck-InteractionEditor");
+        var data = Directory.CreateTempSubdirectory("Orbit-InteractionEditor");
         var app = new App();
         app.InitializeComponent();
         var settings = new DeckSettings { Language = Loc.English, Animations = false };

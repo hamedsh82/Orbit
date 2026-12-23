@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -22,18 +23,24 @@ public partial class MainWindow
 
     // The HoverExtension box in DIPs relative to Stage. Collapsed, it is the sensing area: from the screen edge down to the
     // bottom of the surface while bridged, otherwise the surface alone, so the gap above a lowered capsule lets clicks through.
-    // Open, the panel uses its own outline as before: no height, and a NaN Left and Width that keep the stretched layout.
+    // Stretch across an open floating panel, bridging just the small gap at the edge.
     private (double Top, double Height, double Left, double Width) HoverExtensionBox(bool expanded)
     {
-        if (expanded) return (0, 0, double.NaN, double.NaN);
+        if (expanded)
+        {
+            double top = PanelBridgeStart;
+            double gap = FloatingPanel ? PanelFor(MusicAwareSize().Height).Top - top : 0;
+            double height = gap > 0 && gap <= CollapsedHover.BridgeMaxGap * Math.Max(1, _scale) ? gap + 1 : 0;
+            return (top, height, double.NaN, double.NaN);
+        }
         var zone = HoverZoneOnStage();
         return (zone.Top, zone.Height, zone.Left, zone.Width);
     }
 
     // Lays the HoverExtension strip across and decides whether it takes clicks, for LayoutExpansion (which then sets its height
     // and offset) and for a pass-through change made without a layout (ClickThroughChanged). Collapsed, it covers the box above
-    // (Stage coordinates; HoverZone starts at the island's left edge). Open, it stretches across the island and shrinks to
-    // nothing, as the NaN box asks. Returns the box and whether the strip stretches.
+    // (Stage coordinates; HoverZone starts at the island's left edge). Open, it stretches across the island when Left and Width are NaN.
+    // Returns the box and whether the strip stretches.
     private ((double Top, double Height, double Left, double Width) Box, bool Stretch) PlaceHoverStrip(bool expanded, bool indicator)
     {
         var box = HoverExtensionBox(expanded);

@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
@@ -71,7 +72,7 @@ internal sealed partial class WeatherView
         double barWidth = roomy ? BarWidth : NarrowBar(width);
         Put(RangeBar(day, isToday ? s.Temperature : null, min, max, barWidth, rangeColors), 12);
         Put(Right(OnLine(Text(Degree(day.HighC), 12.5, Look.Primary, FontWeights.SemiBold))), 14);
-        var face = new Border { Height = DayRow, CornerRadius = new CornerRadius(Look.Corner(8)), Padding = new Thickness(8, 0, 8, 0), Child = grid, Background = Brushes.Transparent };
+        var face = new SolarBorder { Height = DayRow, CornerRadius = new CornerRadius(Look.Corner(8)), Padding = new Thickness(8, 0, 8, 0), Child = grid, Background = Brushes.Transparent };
         string note = (isToday ? Loc.T("今天", "Today") : WeatherText.Weekday(date.DayOfWeek)) + "  " + DayNote(s, day);
         void Light() { face.Background = UI.Brush(AgendaDraw.Tint(Look.Primary, .06)); SetNote(note); }
         hovers.Add(Light);
@@ -97,7 +98,7 @@ internal sealed partial class WeatherView
     private FrameworkElement RangeBar(DayPoint day, double? now, double min, double max, double width, (Color Cold, Color Middle, Color Warm) colors)
     {
         var canvas = new Canvas { Width = width, Height = 8 };
-        var track = new Border { Width = width, Height = 4, CornerRadius = new CornerRadius(2), Background = UI.Brush(AgendaDraw.Tint(Look.Primary, .1)) };
+        var track = new SolarBorder { Width = width, Height = 4, CornerRadius = new CornerRadius(2), Background = UI.Brush(AgendaDraw.Tint(Look.Primary, .1)) };
         Add(canvas, track, 0, 2);
         double X(double value) => Math.Clamp((value - min) / (max - min), 0, 1) * width;
         if ((day.LowC ?? day.HighC) is { } low && (day.HighC ?? day.LowC) is { } high)
@@ -109,7 +110,7 @@ internal sealed partial class WeatherView
             brush.GradientStops.Add(new GradientStop(colors.Middle, .55));
             brush.GradientStops.Add(new GradientStop(colors.Warm, 1));
             brush.Freeze();
-            var span = new Border { Width = right - left, Height = 4, CornerRadius = new CornerRadius(2), Background = brush };
+            var span = new SolarBorder { Width = right - left, Height = 4, CornerRadius = new CornerRadius(2), Background = brush };
             Add(canvas, span, left, 2);
             if (now is { } current)
             {

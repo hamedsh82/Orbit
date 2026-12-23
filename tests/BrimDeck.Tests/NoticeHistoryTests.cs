@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Diagnostics;
 using BrimDeck.Core;
 using BrimDeck.Core.Agents;
@@ -174,7 +175,7 @@ internal static class NoticeHistoryTests
         var history = new NoticeHistory(folder, new NoticeHistory.PlainProtector());
         check("HistoryLinks: missing UNC share is Unavailable rather than Empty",
             history.Load(out _, out _) == NoticeHistoryState.Empty
-            && new NoticeHistory(@"\\brimdeck-no-such-host.invalid\share\notices", new NoticeHistory.PlainProtector()).Load(out _, out _) == NoticeHistoryState.Unavailable);
+            && new NoticeHistory(@"\\orbit-no-such-host.invalid\share\notices", new NoticeHistory.PlainProtector()).Load(out _, out _) == NoticeHistoryState.Unavailable);
 
         var elsewhere = Path.Combine(root, "audit2-elsewhere-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(elsewhere);
@@ -211,7 +212,7 @@ internal static class NoticeHistoryTests
     private static void Folder(string root, Action<string, bool> check)
     {
         const int GenericAll = 0x10000000, GenericWrite = 0x40000000, WriteData = 0x2, Delete = 0x10000;
-        check("Folder: maps generic write rights and restricts OwnName to BrimDeck files only",
+        check("Folder: maps generic write rights and restricts OwnName to Orbit files only",
             (NoticeHistory.SpecificRights(GenericWrite) & WriteData) != 0 && (NoticeHistory.SpecificRights(GenericAll) & Delete) != 0
             && NoticeHistory.OwnName("notices.dat", false) && NoticeHistory.OwnName(".notices.0123abcd.tmp", false)
             && NoticeHistory.OwnName("0123456789ABCDEF01234567.png", true) && NoticeHistory.OwnName(".icon.abc.tmp", true)

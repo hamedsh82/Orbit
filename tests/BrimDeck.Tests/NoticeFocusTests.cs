@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using BrimDeck.Core.Notices;
 using BrimDeck.Core.Agents;
 using BrimDeck.Protocol;
@@ -55,18 +56,18 @@ internal static class NoticeFocusTests
             return ProcessAncestry.FindHost(1, tree, pids => visible.Where(pids.Contains).ToDictionary(id => id, id => (long?)id));
         }
         check("Agent hosts: Claude desktop worker and CLI processes share the same name",
-            Trace(["brim", "claude.exe", "claude.exe", "Claude.exe"], 4) is { HostApp: "claude-desktop", HostPid: 4 }
-            && Trace(["brim", "claude.exe", "claude.exe", "T3 Code (Beta)", "T3 Code (Beta)"], 5) is { HostApp: "t3code", HostPid: 5 }
-            && Trace(["brim", "claude.exe", "powershell", "WindowsTerminal.exe"], 4) is { HostApp: "windows-terminal" }
-            && Trace(["brim", "claude.exe", "cmd"]) is null);
+            Trace(["orbit-cli", "claude.exe", "claude.exe", "Claude.exe"], 4) is { HostApp: "claude-desktop", HostPid: 4 }
+            && Trace(["orbit-cli", "claude.exe", "claude.exe", "T3 Code (Beta)", "T3 Code (Beta)"], 5) is { HostApp: "t3code", HostPid: 5 }
+            && Trace(["orbit-cli", "claude.exe", "powershell", "WindowsTerminal.exe"], 4) is { HostApp: "windows-terminal" }
+            && Trace(["orbit-cli", "claude.exe", "cmd"]) is null);
         check("Agent hosts: Codex in ChatGPT, VS Code and a stand-alone terminal",
-            Trace(["brim", "codex", "ChatGPT", "ChatGPT"], 4) is { HostApp: "codex-desktop", HostPid: 4 }
-            && Trace(["brim", "codex", "Code", "Code"], 4) is { HostApp: "vscode", HostPid: 4 }
-            && Trace(["brim", "codex", "WindowsTerminal", "Code"], 3, 4) is { HostApp: "windows-terminal" });
+            Trace(["orbit-cli", "codex", "ChatGPT", "ChatGPT"], 4) is { HostApp: "codex-desktop", HostPid: 4 }
+            && Trace(["orbit-cli", "codex", "Code", "Code"], 4) is { HostApp: "vscode", HostPid: 4 }
+            && Trace(["orbit-cli", "codex", "WindowsTerminal", "Code"], 3, 4) is { HostApp: "windows-terminal" });
         check("Agent hosts: only attribute github.exe to Copilot with its worker in the chain",
-            Trace(["brim", "copilot.exe", "github.exe"], 3) is { HostApp: "github-copilot" }
-            && Trace(["brim", "copilot-runtime.exe", "github.exe"], 3) is { HostApp: "github-copilot" }
-            && Trace(["brim", "github.exe"], 2) is null);
+            Trace(["orbit-cli", "copilot.exe", "github.exe"], 3) is { HostApp: "github-copilot" }
+            && Trace(["orbit-cli", "copilot-runtime.exe", "github.exe"], 3) is { HostApp: "github-copilot" }
+            && Trace(["orbit-cli", "github.exe"], 2) is null);
         foreach (var (name, host) in new (string, string)[] {
             ("Cursor", "cursor"), ("Antigravity", "antigravity"), ("WorkBuddy", "workbuddy"), ("WorkBuddyAI", "workbuddy-ai"),
             ("WorkBuddy-app", "workbuddy"), ("WorkBuddyAI-app", "workbuddy-ai"),
@@ -78,7 +79,7 @@ internal static class NoticeFocusTests
             ("Trae", "trae"), ("Trae CN", "trae-cn"), ("ZCode", "zcode"), ("QwenWorkCN", "qwenworkcn"), ("Xiaomi MiMo", "mimo-desktop"),
             ("Doubao", "doubao"), ("DoubaoWork", "doubaowork"), ("Cici", "dola"), ("Grok Bot", "grokbot") })
             check($"Agent hosts: {name} worker resolves to its window owner",
-                Trace(["brim", "node", name, name + ".exe"], 4) is { HostPid: 4 } found && found.HostApp == host);
+                Trace(["orbit-cli", "node", name, name + ".exe"], 4) is { HostPid: 4 } found && found.HostApp == host);
     }
 
     private static void AgentFocus(Action<string, bool> check)

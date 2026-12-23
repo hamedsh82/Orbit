@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Globalization;
 using System.Net;
 using System.Net.Http.Headers;
@@ -73,7 +74,7 @@ public static class WorkBuddyUsage
     // website's page opens the client the platform names, and an app it does not know as vscode://; only "cli" opens nothing, so
     // both CodeBuddy sites and WorkBuddy AI use it. WorkBuddy China accepts BrimDeck directly.
     public sealed record Edition(ProviderId Id, string Origin, Guid SessionKey, IReadOnlyDictionary<string, string> PackageKinds, string Platform);
-    public static readonly Edition China = new(ProviderId.WorkBuddy, "https://www.workbuddy.cn", new("6b3f1d2e-8a4c-4f57-9c1e-2d7a5b0e4f81"), KindsFor(international: false), "brimdeck");
+    public static readonly Edition China = new(ProviderId.WorkBuddy, "https://www.workbuddy.cn", new("6b3f1d2e-8a4c-4f57-9c1e-2d7a5b0e4f81"), KindsFor(international: false), "orbit");
     public static readonly Edition International = new(ProviderId.WorkBuddyAi, "https://www.workbuddy.ai", new("c41e7a90-3d52-4b8f-a6e1-95f0b2d7c368"), KindsFor(international: true), "cli");
     public static readonly Edition CodeBuddy = new(ProviderId.CodeBuddy, "https://www.codebuddy.ai", new("44bb4b13-d96e-41d0-93a1-be4483060c3f"), KindsFor(international: true), "cli");
     public static readonly Edition CodeBuddyCn = new(ProviderId.CodeBuddyCn, "https://www.codebuddy.cn", new("c4570e62-10aa-4faf-84de-8d7b4cea73f7"), KindsFor(international: false), "cli");
@@ -422,7 +423,7 @@ public static class WorkBuddyUsage
     private static async Task<JsonDocument> SendAsync(HttpClient http, HttpRequestMessage request, CancellationToken ct, bool allowBadRequest = false)
     {
         request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
-        request.Headers.UserAgent.ParseAdd("BrimDeck/1.0");
+        request.Headers.UserAgent.ParseAdd("Orbit/1.0");
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(ct); deadline.CancelAfter(TimeSpan.FromSeconds(15));
         using var response = await http.SendAsync(request, deadline.Token);
         if (response.StatusCode == HttpStatusCode.Unauthorized) throw new RejectedException();

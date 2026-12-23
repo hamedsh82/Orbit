@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Windows;
@@ -38,7 +39,7 @@ internal static class ShellAppIcon
             });
             if (s_thread is null)
             {
-                s_thread = new Thread(RunWorker) { IsBackground = true, Name = "BrimDeck shell STA" };
+                s_thread = new Thread(RunWorker) { IsBackground = true, Name = "Orbit shell STA" };
                 s_thread.SetApartmentState(ApartmentState.STA);
                 s_thread.Start();
             }

@@ -1,3 +1,5 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
+// Modified for Solar Extras.
 using System.Diagnostics;
 using System.IO;
 using System.Net.Http;
@@ -360,7 +362,7 @@ internal sealed class MediaSessions : IDisposable
                 if (_sessionListDirty)
                 {
                     _sessionListDirty = false;
-                    var live = _manager?.GetSessions().ToArray() ?? [];
+                    var live = _manager?.GetSessions().Where(s => !s.SourceAppUserModelId.Contains("Orbit", StringComparison.OrdinalIgnoreCase)).ToArray() ?? [];
                     var synced = DateTimeOffset.UtcNow;
                     foreach (var removed in _sessions.Keys.Where(s => !live.Contains(s)).ToArray())
                     {
@@ -841,6 +843,18 @@ internal sealed class MediaSessions : IDisposable
         }
     }
 
+    internal async Task<bool> SolarPause(string id)
+    {
+        var song=Tracks.FirstOrDefault(t=>t.Id==id);
+        if(song==null || !_routes.TryGetValue(id,out var route))return false;
+        if(song.State!=MediaState.Playing)return song.State is MediaState.Paused or MediaState.Stopped;
+        if(route.System?.Session is {} player){
+            var info=player.GetPlaybackInfo();
+            if(info.PlaybackStatus!=GlobalSystemMediaTransportControlsSessionPlaybackStatus.Playing)return true;
+            if(info.Controls.IsPauseEnabled)return await player.TryPauseAsync().AsTask().WaitAsync(TimeSpan.FromSeconds(4));
+        }
+        return song.CanToggle && await CommandAsync(song,MediaCommand.PlayPause);
+    }
     public async Task<bool> CommandAsync(MediaTrack displayed, MediaCommand command)
     {
         string id = displayed.Id;

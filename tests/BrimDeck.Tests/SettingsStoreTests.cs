@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Text.Json;
 using BrimDeck.Core;
 
@@ -50,8 +51,8 @@ internal static class SettingsStoreTests
             && store.LoadWarning is not null);
         File.WriteAllText(store.FilePath, "broken json");
         var plain = store.Load();
-        check("Unreadable settings without those values take the ordinary defaults",
-            !plain.ClipboardKeepHistory && plain.ClipboardKeepFor == HistoryLength.Month && plain.NoticeHistory && plain.NoticeHistoryHours == 24);
+        check("Unreadable settings without those values keep Orbit history off by default",
+            !plain.ClipboardKeepHistory && plain.ClipboardKeepFor == HistoryLength.Month && !plain.NoticeHistory && plain.NoticeHistoryHours == 24);
         // Without a copy aside the file would be the only one, so Load refuses to start with defaults and leaves it as it is.
         var keepless = new SettingsStore(Path.Combine(root, "settings-keepless"));
         Directory.CreateDirectory(keepless.DirectoryPath);

@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using BrimDeck.Core;
@@ -31,16 +32,16 @@ internal static partial class AgentHookTests
                 && tool.Rows.Count(row => row.Questions == AgentAnswer.Choice) == (tool.HoldsQuestions ? 1 : 0)));
     }
 
-    // BRIMDECK_HOOK_BRIM, for development: the hooks run the brim.exe it names in place of the one beside BrimDeck.
+    // BRIMDECK_HOOK_BRIM, for development: the hooks run the orbit-cli.exe it names in place of the one beside BrimDeck.
     private static void HookProgram(Action<string, bool> check)
     {
-        const string beside = @"D:\Builds\BrimDeck-a\brim.exe", router = @"C:\Users\me\.local\bin\brim.exe";
-        static bool Exists(string path) => path.Equals(router, StringComparison.OrdinalIgnoreCase) || path == @"C:\tools\other.exe" || path == @"C:\tools\brim.exe";
-        check("Hook program: uses router when valid (including quoted/normalized) and falls back beside BrimDeck otherwise",
+        const string beside = @"D:\Builds\Orbit-a\orbit-cli.exe", router = @"C:\Users\me\.local\bin\orbit-cli.exe";
+        static bool Exists(string path) => path.Equals(router, StringComparison.OrdinalIgnoreCase) || path == @"C:\tools\other.exe" || path == @"C:\tools\orbit-cli.exe";
+        check("Hook program: uses router when valid (including quoted/normalized) and falls back beside Orbit otherwise",
             HookBrim.Choose(beside, null, Exists) == beside && HookBrim.Choose(beside, "  ", Exists) == beside
             && HookBrim.Choose(beside, router, Exists) == router && HookBrim.Choose(beside, " \"" + router + "\" ", Exists) == router
-            && HookBrim.Choose(beside, @"C:\tools\x\..\brim.exe", Exists) == @"C:\tools\brim.exe"
-            && HookBrim.Choose(beside, @"C:\missing\brim.exe", Exists) == beside && HookBrim.Choose(beside, "brim.exe", Exists) == beside
+            && HookBrim.Choose(beside, @"C:\tools\x\..\orbit-cli.exe", Exists) == @"C:\tools\orbit-cli.exe"
+            && HookBrim.Choose(beside, @"C:\missing\orbit-cli.exe", Exists) == beside && HookBrim.Choose(beside, "orbit-cli.exe", Exists) == beside
             && HookBrim.Choose(beside, @"C:\tools\other.exe", Exists) == beside);
     }
 
@@ -76,14 +77,14 @@ internal static partial class AgentHookTests
 
         var paths = new AgentPaths(@"C:\Users\me", @"C:\Users\me\AppData\Roaming", @"C:\Users\me\AppData\Local", name => name == "KIMI_CODE_HOME" ? @"D:\kimi" : null);
         var kimi = AgentHarnesses.Find("kimi")!;
-        const string brim = @"C:\Program Files\BrimDeck\brim.exe";
+        const string brim = @"C:\Program Files\Orbit\orbit-cli.exe";
         string config = "default_model = \"kimi\"\r\n\r\n[[hooks]]\r\nevent = \"Stop\"\r\ncommand = \"mine.exe\"\r\n\r\n[mcp]\r\nenabled = true\r\n";
         string installed = AgentHarnesses.Installed(kimi, config, brim)!;
         check("Kimi: installs, updates and removes [[hooks]] in config.toml while refusing top-level inline array",
             kimi.SettingsFile(paths) == @"D:\kimi\config.toml" && installed.StartsWith(config.TrimEnd(), StringComparison.Ordinal)
             && installed.Contains("event = \"PreToolUse\"\r\nmatcher = \"^AskUserQuestion$\"") && !installed.Contains("async")
             && AgentHarnesses.State(kimi, installed, brim) == HookState.Installed && AgentHarnesses.Installed(kimi, installed, brim) == installed
-            && AgentHarnesses.State(kimi, installed, @"D:\B\brim.exe") == HookState.Outdated
+            && AgentHarnesses.State(kimi, installed, @"D:\B\orbit-cli.exe") == HookState.Outdated
             && AgentHarnesses.Removed(kimi, installed) == config && AgentHarnesses.Removed(kimi, AgentHarnesses.Installed(kimi, null, brim)) == ""
             && AgentHarnesses.Installed(kimi, "hooks = []\n", brim) is null && AgentHarnesses.Installed(kimi, "[plugin]\nhooks = []\n", brim) is not null);
 
@@ -91,16 +92,16 @@ internal static partial class AgentHookTests
         var traeFile = JsonNode.Parse(AgentHarnesses.Installed(trae, null, brim)!)!;
         check("TRAE: writes per-edition hooks.json with version and PowerShell command line",
             trae.SettingsFile(paths) == @"C:\Users\me\.trae\hooks.json" && AgentHarnesses.Find("trae-cn")!.SettingsFile(paths) == @"C:\Users\me\.trae-cn\hooks.json"
-            && (int?)traeFile["version"] == 1 && (string?)traeFile["hooks"]!["Notification"]![0]!["hooks"]![0]!["command"] == "& 'C:\\Program Files\\BrimDeck\\brim.exe' hook trae"
+            && (int?)traeFile["version"] == 1 && (string?)traeFile["hooks"]!["Notification"]![0]!["hooks"]![0]!["command"] == "& 'C:\\Program Files\\Orbit\\orbit-cli.exe' hook trae"
             && traeFile["hooks"]!["PreToolUse"] is null && AgentHarnesses.State(trae, traeFile.ToJsonString(), brim) == HookState.Installed
-            && AgentHarnesses.CommandLine(AgentHarnesses.Find("trae-cn")!, @"C:\B\brim.exe") == "C:\\B\\brim.exe hook trae --name \"TRAE CN\" --id trae-cn");
+            && AgentHarnesses.CommandLine(AgentHarnesses.Find("trae-cn")!, @"C:\B\orbit-cli.exe") == "C:\\B\\orbit-cli.exe hook trae --name \"TRAE CN\" --id trae-cn");
     }
 
     // WorkBuddy and WorkBuddy AI, Command Code, MiMo Code, Cursor dedup, Codex memory filter, OpenCode form.
     private static void ProviderFormats(Action<string, bool> check)
     {
         var paths = new AgentPaths(@"C:\Users\me", @"C:\Users\me\AppData\Roaming", @"C:\Users\me\AppData\Local", _ => null);
-        const string brim = @"C:\B\brim.exe";
+        const string brim = @"C:\B\orbit-cli.exe";
         var cb = AgentHarnesses.Find("codebuddy")!;
         var installed = JsonNode.Parse(AgentHarnesses.Installed(cb, null, brim)!)!;
         AgentHookPlan CodeBuddy(string json) => AgentHook.Plan(cb.Format, cb.Id, cb.Name, Input(json), true);
@@ -111,7 +112,7 @@ internal static partial class AgentHookTests
             && cb.Rows[2] is { Approvals: AgentAnswer.None, Questions: AgentAnswer.None }
             && AgentHarnesses.Detected(cb, paths, p => p == Path.Combine(paths.Roaming, "CodeBuddy CN"))
             && !AgentHarnesses.Detected(cb, paths, _ => false)
-            && (string?)installed["hooks"]!["PermissionRequest"]![0]!["hooks"]![0]!["command"] == "C:/B/brim.exe hook codebuddy --name CodeBuddy --id codebuddy"
+            && (string?)installed["hooks"]!["PermissionRequest"]![0]!["hooks"]![0]!["command"] == "C:/B/orbit-cli.exe hook codebuddy --name CodeBuddy --id codebuddy"
             && AgentHarnesses.State(cb, installed.ToJsonString(), brim) == HookState.Installed);
         check("CodeBuddy holds CLI approvals, reports questions, silences cancelled turns and subagent stops",
             CodeBuddy("""{"session_id":"s","hook_event_name":"PermissionRequest","tool_name":"Read","tool_input":{"file_path":"ok.txt"}}""").Ask is { Holds: true, Title: "请求读取文件" }
@@ -134,7 +135,7 @@ internal static partial class AgentHookTests
             buddy.SettingsFile(paths) == @"C:\Users\me\.workbuddy\settings.json" && buddyHooks["PreToolUse"] is null && buddyHooks["PermissionRequest"] is not null
             && buddyAi.SettingsFile(paths) == @"C:\Users\me\.workbuddy-ai\settings.json" && buddyAi.Format == AgentHookFormats.CodeBuddy
             && AgentHarnesses.Detected(buddyAi, paths, p => p == @"C:\Users\me\.workbuddy-ai\projects") && !AgentHarnesses.Detected(buddy, paths, p => p == @"C:\Users\me\.workbuddy-ai\projects")
-            && (string?)buddyAiHooks["Stop"]![0]!["hooks"]![0]!["command"] == "C:/B/brim.exe hook codebuddy --name \"WorkBuddy AI\" --id workbuddy-ai"
+            && (string?)buddyAiHooks["Stop"]![0]!["hooks"]![0]!["command"] == "C:/B/orbit-cli.exe hook codebuddy --name \"WorkBuddy AI\" --id workbuddy-ai"
             && AgentHarnesses.State(buddyAi, buddyAiHooks.Root.ToJsonString(), brim) == HookState.Installed);
 
         var question = AgentHook.Plan(AgentHookFormats.CodeBuddy, "workbuddy-ai", "WorkBuddy AI", Input("""
@@ -152,16 +153,16 @@ internal static partial class AgentHookTests
             && JsonNode.Parse(asked.Reply(Chosen(AgentHook.Allow))!)!["hookSpecificOutput"]!["decision"]!["behavior"]!.ToString() == "allow");
 
         var command = AgentHarnesses.Find("commandcode")!;
-        string mod = AgentHarnesses.Installed(command, null, @"C:\B b\brim.exe")!;
+        string mod = AgentHarnesses.Installed(command, null, @"C:\B b\orbit-cli.exe")!;
         var mimo = AgentHarnesses.Find("mimo")!;
         string mimoPlugin = AgentHarnesses.Installed(mimo, null, brim)!;
         check("Command Code & MiMo Code: plugin/mod install, state detection, and unreadable protection",
-            command.SettingsFile(paths) == @"C:\Users\me\.commandcode\mods\brimdeck.ts"
-            && AgentHarnesses.State(command, mod, @"C:\B b\brim.exe") == HookState.Installed && AgentHarnesses.State(command, mod, brim) == HookState.Outdated
+            command.SettingsFile(paths) == @"C:\Users\me\.commandcode\mods\orbit.ts"
+            && AgentHarnesses.State(command, mod, @"C:\B b\orbit-cli.exe") == HookState.Installed && AgentHarnesses.State(command, mod, brim) == HookState.Outdated
             && AgentHarnesses.State(command, "export default () => {}", brim) == HookState.Unreadable && AgentHarnesses.Removed(command, mod) == ""
-            && mimo.SettingsFile(paths) == @"C:\Users\me\.config\mimocode\plugins\brimdeck.js" && mimoPlugin.Contains("export const BrimDeck", StringComparison.Ordinal)
+            && mimo.SettingsFile(paths) == @"C:\Users\me\.config\mimocode\plugins\orbit.js" && mimoPlugin.Contains("export const Orbit", StringComparison.Ordinal)
             && AgentHarnesses.State(mimo, mimoPlugin, brim) == HookState.Installed
-            && mimo.SettingsFile(new AgentPaths(@"C:\Users\me", "", "", name => name == "MIMOCODE_HOME" ? @"D:\mimo" : null)) == @"D:\mimo\config\plugins\brimdeck.js");
+            && mimo.SettingsFile(new AgentPaths(@"C:\Users\me", "", "", name => name == "MIMOCODE_HOME" ? @"D:\mimo" : null)) == @"D:\mimo\config\plugins\orbit.js");
 
         DeepSeekHarness(check, paths, brim);
 
@@ -188,28 +189,28 @@ internal static partial class AgentHookTests
     {
         var dsh = AgentHarnesses.Find("dsh")!;
         string plugin = AgentHarnesses.Installed(dsh, null, brim)!;
-        const string pluginPath = @"C:\Users\me\.dsh\brimdeck.mjs";
+        const string pluginPath = @"C:\Users\me\.dsh\orbit.mjs";
         const string user = "# mine\n- id: ui-chat\n  config:\n    transcriptView: standard\n";
         string? registered = DshPlugin.Registered(user, pluginPath);
         check("DeepSeek Harness: plugin speaks Claude Code's hooks under its own name, beside cordis.patch.yml of DSH_HOME",
             dsh.SettingsFile(paths) == pluginPath && dsh.Registration!.File(paths) == @"C:\Users\me\.dsh\cordis.patch.yml"
-            && dsh.SettingsFile(new AgentPaths(@"C:\Users\me", "", "", name => name == "DSH_HOME" ? @"D:\dsh" : null)) == @"D:\dsh\brimdeck.mjs"
+            && dsh.SettingsFile(new AgentPaths(@"C:\Users\me", "", "", name => name == "DSH_HOME" ? @"D:\dsh" : null)) == @"D:\dsh\orbit.mjs"
             && plugin.Contains("[\"hook\", \"claude\", \"--name\", \"DeepSeek Harness\", \"--id\", \"dsh\"]", StringComparison.Ordinal)
             && plugin.Contains("const BRIM = " + JsonSerializer.Serialize(brim), StringComparison.Ordinal)
             && plugin.Contains("const reportSpeed = false", StringComparison.Ordinal)
-            && AgentHarnesses.State(dsh, plugin, brim) == HookState.Installed && AgentHarnesses.State(dsh, plugin, @"D:\B\brim.exe") == HookState.Outdated
+            && AgentHarnesses.State(dsh, plugin, brim) == HookState.Installed && AgentHarnesses.State(dsh, plugin, @"D:\B\orbit-cli.exe") == HookState.Outdated
             && AgentHook.ApprovalHolds(AgentHookFormats.Claude, "dsh") && dsh.HoldsApprovals && dsh.HoldsQuestions);
         check("DeepSeek Harness: its row is added after the user's rows, replaces an empty list, and comes out whole",
-            registered is not null && registered == user + "\n" + DshPlugin.PatchMarker + "\n- insert:\n    - id: brimdeck\n      name: 'C:\\Users\\me\\.dsh\\brimdeck.mjs'\n"
+            registered is not null && registered == user + "\n" + DshPlugin.PatchMarker + "\n- insert:\n    - id: orbit\n      name: 'C:\\Users\\me\\.dsh\\orbit.mjs'\n"
             && DshPlugin.RegistrationState(registered, pluginPath) == HookState.Installed && DshPlugin.RegistrationState(registered, @"D:\x.mjs") == HookState.Outdated
             && DshPlugin.RegistrationState(user, pluginPath) == HookState.Missing && DshPlugin.RegistrationState(null, pluginPath) == HookState.Missing
             && DshPlugin.Registered(registered, pluginPath) == registered && DshPlugin.Unregistered(registered) == user && DshPlugin.Unregistered(user) == user
             && DshPlugin.Registered("[]\n", pluginPath) is { } fromEmpty && !fromEmpty.Contains("[]", StringComparison.Ordinal)
             && DshPlugin.Unregistered(DshPlugin.Registered(null, pluginPath)!) == "" && DshPlugin.Unregistered(DshPlugin.Registered("# note\n[]\n", pluginPath)!) == "# note\n[]\n"
             && DshPlugin.Registered("[{id: x}]\n", pluginPath) is null && DshPlugin.Registered(@"C:\it's", @"C:\it's") is null
-            && DshPlugin.Registered(null, @"C:\it's\brimdeck.mjs")!.Contains(@"name: 'C:\it''s\brimdeck.mjs'", StringComparison.Ordinal));
+            && DshPlugin.Registered(null, @"C:\it's\orbit.mjs")!.Contains(@"name: 'C:\it''s\orbit.mjs'", StringComparison.Ordinal));
 
-        string home = Path.Combine(Path.GetTempPath(), "brimdeck-dsh-" + Guid.NewGuid().ToString("N"));
+        string home = Path.Combine(Path.GetTempPath(), "orbit-dsh-" + Guid.NewGuid().ToString("N"));
         try
         {
             var here = new AgentPaths(home, home, home, _ => null);
@@ -280,7 +281,7 @@ internal static partial class AgentHookTests
     // BrimDeck would not take not at all, said why, while the report itself still goes.
     private static void AgentIconsSent(Action<string, bool> check)
     {
-        string folder = Path.Combine(Path.GetTempPath(), "brim-agent-icon-" + Guid.NewGuid().ToString("N"));
+        string folder = Path.Combine(Path.GetTempPath(), "orbit-cli-agent-icon-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(folder);
         try
         {
@@ -325,7 +326,7 @@ internal static partial class AgentHookTests
     {
         var stop = Claude("""{"hook_event_name":"Stop","session_id":"s1","cwd":"/home/me/app/","last_assistant_message":"All tests pass."}""");
         check("Hook plan: lifecycle events (start, prompt, stop, stopFailure, idle, end) and missing-field guard",
-            Claude("""{"hook_event_name":"SessionStart","session_id":"s1","cwd":"D:\\Projects\\BrimDeck","source":"startup"}""").Report is { Type: NoticeTypes.Agent, State: "started", Session: "s1", AppId: "claude", Context: "BrimDeck" }
+            Claude("""{"hook_event_name":"SessionStart","session_id":"s1","cwd":"D:\\Projects\\Orbit","source":"startup"}""").Report is { Type: NoticeTypes.Agent, State: "started", Session: "s1", AppId: "claude", Context: "Orbit" }
             && Claude("""{"hook_event_name":"UserPromptSubmit","session_id":"s1","prompt":"fix\nthe build"}""").Report is { State: "working", Title: "fix the build" }
             && stop is { Report: { State: "done", Body: "All tests pass.", Context: "app" }, Notice: { Category: "success", ReplaceId: "agent-done:claude:s1" }, Ask: null }
             && Claude("""{"hook_event_name":"StopFailure","session_id":"s","error":"rate_limit","last_assistant_message":"Rate limit"}""") is { Report.State: "failed", Notice: { Category: "error", Body: "Rate limit" } }
@@ -530,49 +531,49 @@ internal static partial class AgentHookTests
         var paths0 = new AgentPaths(@"C:\Users\me", @"C:\Users\me\AppData\Roaming", @"C:\Users\me\AppData\Local", _ => null);
 
         var agy = AgentHarnesses.Find("antigravity")!;
-        var named = JsonNode.Parse(AgentHarnesses.Installed(agy, """{"other":{"Stop":[{"type":"command","command":"x"}]}}""", @"C:\B\brim.exe")!)!;
+        var named = JsonNode.Parse(AgentHarnesses.Installed(agy, """{"other":{"Stop":[{"type":"command","command":"x"}]}}""", @"C:\B\orbit-cli.exe")!)!;
         var unnamed = JsonNode.Parse(AgentHarnesses.Removed(agy, named.ToJsonString())!)!.AsObject();
         check("Hook settings: Antigravity installs/removes its named hook block with ask_question matcher beside user hooks",
-            agy.SettingsFile(paths0) == @"C:\Users\me\.gemini\config\hooks.json" && named["other"] is not null && (bool?)named["brimdeck"]!["enabled"] == true
-            && (string?)named["brimdeck"]!["PreToolUse"]![0]!["matcher"] == "ask_question"
-            && AgentHarnesses.State(agy, named.ToJsonString(), @"C:\B\brim.exe") == HookState.Installed
+            agy.SettingsFile(paths0) == @"C:\Users\me\.gemini\config\hooks.json" && named["other"] is not null && (bool?)named["orbit"]!["enabled"] == true
+            && (string?)named["orbit"]!["PreToolUse"]![0]!["matcher"] == "ask_question"
+            && AgentHarnesses.State(agy, named.ToJsonString(), @"C:\B\orbit-cli.exe") == HookState.Installed
             && unnamed.Select(p => p.Key).SequenceEqual(["other"])
-            && JsonNode.Parse(AgentHarnesses.Removed(agy, """{"brimdeck":{"Stop":[{"command":"mine.exe"}]}}""")!)!["brimdeck"] is not null);
+            && JsonNode.Parse(AgentHarnesses.Removed(agy, """{"orbit":{"Stop":[{"command":"mine.exe"}]}}""")!)!["orbit"] is not null);
 
         var qoder = AgentHarnesses.Find("qoder")!;
-        var shell = JsonNode.Parse(AgentHarnesses.Installed(qoder, null, @"C:\B\brim.exe")!)!["hooks"]!;
+        var shell = JsonNode.Parse(AgentHarnesses.Installed(qoder, null, @"C:\B\orbit-cli.exe")!)!["hooks"]!;
         check("Hook settings: Claude-based tools use forward-slash command lines and PreToolUse AskUserQuestion matcher",
-            (string?)shell["Stop"]![0]!["hooks"]![0]!["command"] == "C:/B/brim.exe hook claude --name Qoder --id qoder" && shell["Stop"]![0]!["hooks"]![0]!["async"] is null
+            (string?)shell["Stop"]![0]!["hooks"]![0]!["command"] == "C:/B/orbit-cli.exe hook claude --name Qoder --id qoder" && shell["Stop"]![0]!["hooks"]![0]!["async"] is null
             && shell["PreToolUse"]![0]!["matcher"]!.ToString() == "AskUserQuestion" && qoder.SettingsFile(paths0) == @"C:\Users\me\.qoder\settings.json"
-            && AgentHarnesses.CommandLine(AgentHarnesses.Find("qoder-cn")!, @"C:\My Apps\brim.exe") == "\"C:/My Apps/brim.exe\" hook claude --name \"Qoder CN\" --id qoder-cn");
+            && AgentHarnesses.CommandLine(AgentHarnesses.Find("qoder-cn")!, @"C:\My Apps\orbit-cli.exe") == "\"C:/My Apps/orbit-cli.exe\" hook claude --name \"Qoder CN\" --id qoder-cn");
 
         var zcode = AgentHarnesses.Find("zcode")!;
-        var zfile = JsonNode.Parse(AgentHarnesses.Installed(zcode, """{"provider":{"a":1},"model":"m"}""", @"D:\Zcode tools\brim.exe")!)!;
+        var zfile = JsonNode.Parse(AgentHarnesses.Installed(zcode, """{"provider":{"a":1},"model":"m"}""", @"D:\Zcode tools\orbit-cli.exe")!)!;
         var zhooks = zfile["hooks"]!;
         var permission = zhooks["events"]!["PermissionRequest"]![0]!["hooks"]![0]!;
         var switchedOff = zfile.DeepClone(); switchedOff["hooks"]!["enabled"] = false;
         var zremoved = JsonNode.Parse(AgentHarnesses.Removed(zcode, zfile.ToJsonString())!)!.AsObject();
-        var zkept = JsonNode.Parse(AgentHarnesses.Removed(zcode, AgentHarnesses.Installed(zcode, """{"hooks":{"enabled":true,"events":{"Stop":[{"hooks":[{"type":"command","command":"mine"}]}]}}}""", "brim.exe"))!)!;
+        var zkept = JsonNode.Parse(AgentHarnesses.Removed(zcode, AgentHarnesses.Installed(zcode, """{"hooks":{"enabled":true,"events":{"Stop":[{"hooks":[{"type":"command","command":"mine"}]}]}}}""", "orbit-cli.exe"))!)!;
         check("Hook settings: ZCode installs/updates/removes process hooks under hooks.events while preserving user config",
             zcode.SettingsFile(paths0) == @"C:\Users\me\.zcode\cli\config.json" && (bool?)zhooks["enabled"] == true
-            && (string?)permission["type"] == "process" && (string?)permission["command"] == @"D:\Zcode tools\brim.exe"
+            && (string?)permission["type"] == "process" && (string?)permission["command"] == @"D:\Zcode tools\orbit-cli.exe"
             && (int?)permission["timeoutMs"] == AgentHarnesses.WaitingTimeoutSeconds * 1000
             && zhooks["events"]!.AsObject().All(p => p.Key is "SessionStart" or "UserPromptSubmit" or "PreToolUse" or "PermissionRequest" or "PostToolUse" or "PostToolUseFailure" or "Stop")
-            && AgentHarnesses.State(zcode, zfile.ToJsonString(), @"D:\Zcode tools\brim.exe") == HookState.Installed
-            && AgentHarnesses.State(zcode, switchedOff.ToJsonString(), @"D:\Zcode tools\brim.exe") == HookState.Outdated
+            && AgentHarnesses.State(zcode, zfile.ToJsonString(), @"D:\Zcode tools\orbit-cli.exe") == HookState.Installed
+            && AgentHarnesses.State(zcode, switchedOff.ToJsonString(), @"D:\Zcode tools\orbit-cli.exe") == HookState.Outdated
             && zremoved.Select(p => p.Key).Order().SequenceEqual(["model", "provider"])
             && (string?)zkept["hooks"]!["events"]!["Stop"]![0]!["hooks"]![0]!["command"] == "mine");
 
         var opencode = AgentHarnesses.Find("opencode")!;
-        var plugin = AgentHarnesses.Installed(opencode, null, @"C:\B b\brim.exe")!;
+        var plugin = AgentHarnesses.Installed(opencode, null, @"C:\B b\orbit-cli.exe")!;
         var openApproval = AgentHook.Plan(AgentHookFormats.OpenCode, "opencode", "OpenCode", Input("""{"hook_event_name":"PermissionRequest","session_id":"ses_1","cwd":"C:/w/app","tool_name":"bash","tool_input":{"command":"git push"},"permission_suggestions":["git push *"]}"""), true);
         var openQuestion = AgentHook.Plan(AgentHookFormats.OpenCode, "opencode", "OpenCode", Input("""
             {"hook_event_name":"PreToolUse","session_id":"ses_1","tool_name":"AskUserQuestion","tool_input":{"questions":[
             {"question":"Which?","header":"Pick","options":[{"label":"A"},{"label":"B"}],"multiSelect":true},{"question":"Name?","header":"Name","options":[]}]}}
             """), true);
         check("OpenCode: plugin lifecycle protects foreign files, and approval/question replies match OpenCode wire JSON",
-            opencode.SettingsFile(paths0) == @"C:\Users\me\.config\opencode\plugins\brimdeck.js" && plugin.Contains("export default", StringComparison.Ordinal)
-            && AgentHarnesses.State(opencode, plugin, @"C:\B b\brim.exe") == HookState.Installed && AgentHarnesses.State(opencode, plugin, @"D:\brim.exe") == HookState.Outdated
+            opencode.SettingsFile(paths0) == @"C:\Users\me\.config\opencode\plugins\orbit.js" && plugin.Contains("export default", StringComparison.Ordinal)
+            && AgentHarnesses.State(opencode, plugin, @"C:\B b\orbit-cli.exe") == HookState.Installed && AgentHarnesses.State(opencode, plugin, @"D:\orbit-cli.exe") == HookState.Outdated
             && AgentHarnesses.State(opencode, "export const Mine = 1", "b") == HookState.Unreadable && AgentHarnesses.Installed(opencode, "export const Mine = 1", "b") is null
             && AgentHarnesses.Removed(opencode, "export const Mine = 1") is null && AgentHarnesses.Removed(opencode, plugin) == ""
             && openApproval.Reply(Chosen(AgentHook.Allow)) == """{"reply":"once"}""" && openApproval.Reply(Chosen(AgentHook.AlwaysAllow)) == """{"reply":"always"}"""
@@ -582,7 +583,7 @@ internal static partial class AgentHookTests
         var claude = AgentHarnesses.Find("claude")!;
         var cursor = AgentHarnesses.Find("cursor")!;
         var codex = AgentHarnesses.Find("codex")!;
-        const string brim = @"C:\Program Files\BrimDeck\brim.exe";
+        const string brim = @"C:\Program Files\Orbit\orbit-cli.exe";
         string existing = """
             {
               "respectGitignore": true,
@@ -599,8 +600,8 @@ internal static partial class AgentHookTests
             && (int?)root["hooks"]!["PermissionRequest"]![0]!["hooks"]![0]!["timeout"] == AgentHarnesses.WaitingTimeoutSeconds
             && (bool?)root["hooks"]!["Stop"]![0]!["hooks"]![0]!["async"] == true
             && AgentHarnesses.State(claude, installed, brim) == HookState.Installed && AgentHarnesses.Installed(claude, installed, brim) == installed
-            && AgentHarnesses.State(claude, installed, @"D:\BrimDeck\brim.exe") == HookState.Outdated
-            && JsonNode.Parse(AgentHarnesses.Installed(claude, installed, @"D:\BrimDeck\brim.exe")!)!["hooks"]!["Stop"]!.AsArray().Count == 1
+            && AgentHarnesses.State(claude, installed, @"D:\Orbit\orbit-cli.exe") == HookState.Outdated
+            && JsonNode.Parse(AgentHarnesses.Installed(claude, installed, @"D:\Orbit\orbit-cli.exe")!)!["hooks"]!["Stop"]!.AsArray().Count == 1
             && removed["hooks"]!.AsObject().Select(p => p.Key).SequenceEqual(["PreToolUse"]) && (bool?)removed["respectGitignore"] == true
             && AgentHarnesses.Installed(claude, "{ not json", brim) is null && AgentHarnesses.State(claude, "{ not json", brim) == HookState.Unreadable);
 
@@ -610,8 +611,8 @@ internal static partial class AgentHookTests
         // Regression d15342d8: Codex SessionEnd must run synchronously with <=3s timeout, Interrupt async <=3s.
         check("Hook settings: Cursor flat list and Codex hook schema/timeouts (d15342d8) match each tool's contract",
             (int?)flat["version"] == 1 && flat["hooks"]!["postToolUse"]!.AsArray().Count == 2
-            && (string?)flat["hooks"]!["stop"]![0]!["command"] == "& 'C:\\Program Files\\BrimDeck\\brim.exe' hook cursor"
-            && (string?)codexHooks["PermissionRequest"]![0]!["hooks"]![0]!["command"] == "& 'C:\\Program Files\\BrimDeck\\brim.exe' hook codex"
+            && (string?)flat["hooks"]!["stop"]![0]!["command"] == "& 'C:\\Program Files\\Orbit\\orbit-cli.exe' hook cursor"
+            && (string?)codexHooks["PermissionRequest"]![0]!["hooks"]![0]!["command"] == "& 'C:\\Program Files\\Orbit\\orbit-cli.exe' hook codex"
             && (string?)codexHooks["PreToolUse"]![0]!["matcher"] == "request_user_input"
             && CodexHandler("SessionEnd")["async"] is null && (int?)CodexHandler("SessionEnd")["timeout"] == 3
             && (bool?)CodexHandler("Interrupt")["async"] == true && (int?)CodexHandler("Interrupt")["timeout"] == 3
@@ -619,10 +620,10 @@ internal static partial class AgentHookTests
             && CodexHandler("PermissionRequest")["async"] is null && (int?)CodexHandler("PermissionRequest")["timeout"] == AgentHarnesses.WaitingTimeoutSeconds);
 
         var paths = new AgentPaths(@"C:\Users\me", @"C:\Users\me\AppData\Roaming", @"C:\Users\me\AppData\Local", name => name == "CODEX_HOME" ? @"D:\codex" : null);
-        check("Hook settings: Ours identifies only BrimDeck hooks and paths follow environment overrides",
-            AgentHarnesses.Ours(JsonNode.Parse("""{"command":"C:\\B\\brim.exe","args":["hook","claude"]}"""))
-            && AgentHarnesses.Ours(JsonNode.Parse("""{"command":"& 'C:\\B b\\brim.exe' hook cursor"}"""))
-            && !AgentHarnesses.Ours(JsonNode.Parse("""{"command":"C:\\B\\brim.exe","args":["notify","send"]}"""))
+        check("Hook settings: Ours identifies only Orbit hooks and paths follow environment overrides",
+            AgentHarnesses.Ours(JsonNode.Parse("""{"command":"C:\\B\\orbit-cli.exe","args":["hook","claude"]}"""))
+            && AgentHarnesses.Ours(JsonNode.Parse("""{"command":"& 'C:\\B b\\orbit-cli.exe' hook cursor"}"""))
+            && !AgentHarnesses.Ours(JsonNode.Parse("""{"command":"C:\\B\\orbit-cli.exe","args":["notify","send"]}"""))
             && !AgentHarnesses.Ours(JsonNode.Parse("""{"command":"brim-helper.exe hook"}"""))
             && claude.SettingsFile(paths) == @"C:\Users\me\.claude\settings.json" && codex.SettingsFile(paths) == @"D:\codex\hooks.json"
             && AgentHarnesses.Detected(cursor, paths, p => p == @"C:\Users\me\AppData\Local\Programs\cursor\Cursor.exe")

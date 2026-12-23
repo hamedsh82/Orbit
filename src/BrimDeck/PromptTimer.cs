@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Windows.Threading;
 
 namespace BrimDeck;
@@ -81,7 +82,7 @@ internal static class PromptClock
                 _wake = CreateEvent(IntPtr.Zero, false, false, null);
                 _timer = CreateWaitableTimerEx(IntPtr.Zero, null, 2 /* CREATE_WAITABLE_TIMER_HIGH_RESOLUTION */, 0x1F0003);
                 if (_timer == IntPtr.Zero) _timer = CreateWaitableTimerEx(IntPtr.Zero, null, 0, 0x1F0003);
-                _thread = new Thread(Run) { IsBackground = true, Name = "BrimDeck clock" };
+                _thread = new Thread(Run) { IsBackground = true, Name = "Orbit clock" };
                 _thread.Start();
             }
         }

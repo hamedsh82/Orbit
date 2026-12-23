@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Net;
 using System.Text.Json;
 using BrimDeck.Core;
@@ -114,10 +115,10 @@ static class WorkBuddyUsageTests
             parsed.Plan == "体验版" && parsed.Metrics[0] is { Total: 500, Used: 80, ExpiresAt: null } && parsed.Metrics[0].ResetAt == reset
             && parsed.Metrics[1].ExpiresAt == expires && WorkBuddyUsage.Parse(pkgDoc.RootElement).Metrics.Single() is { Total: 500, Used: 200 }
             && WorkBuddyUsage.CycleEnd("2026-11-30 23:59:59") == new DateTimeOffset(2026, 11, 30, 23, 59, 59, TimeSpan.FromHours(8)) && WorkBuddyUsage.CycleEnd("") is null
-            && WorkBuddyUsage.LoginUrlMatches(WorkBuddyUsage.China, "https://www.workbuddy.cn/login?platform=brimdeck&state=abc", "abc")
+            && WorkBuddyUsage.LoginUrlMatches(WorkBuddyUsage.China, "https://www.workbuddy.cn/login?platform=orbit&state=abc", "abc")
             && !WorkBuddyUsage.LoginUrlMatches(WorkBuddyUsage.China, "https://www.workbuddy.cn/login?state=other", "abc")
-            && WorkBuddyUsage.LoginUrlMatches(WorkBuddyUsage.International, "https://www.workbuddy.ai/login?platform=brimdeck&state=abc", "abc")
-            && !WorkBuddyUsage.LoginUrlMatches(WorkBuddyUsage.International, "https://www.workbuddy.cn/login?platform=brimdeck&state=abc", "abc")
+            && WorkBuddyUsage.LoginUrlMatches(WorkBuddyUsage.International, "https://www.workbuddy.ai/login?platform=orbit&state=abc", "abc")
+            && !WorkBuddyUsage.LoginUrlMatches(WorkBuddyUsage.International, "https://www.workbuddy.cn/login?platform=orbit&state=abc", "abc")
             && WorkBuddyUsage.Session.Parse(new WorkBuddyUsage.Session("a", "r", "u", "www.workbuddy.cn").Serialize()) is { AccessToken: "a", Uid: "u" }
             && WorkBuddyUsage.Session.Parse("{broken") is null);
 
@@ -291,7 +292,7 @@ static class WorkBuddyUsageTests
             && wbStart.Offset == TimeSpan.FromHours(8) && wbStart.ToString("yyyy-MM-dd HH:mm:ss") == StartOf(-12)
             && reading.Metrics.Single(m => m.Label == "购买积分") is { ResetAt: null, Start: null } packs && packs.ExpiresAt == DateTimeOffset.FromUnixTimeMilliseconds(Valid(40))
             && await Renewal("bad-refresh") == "rejected" && await Renewal("forbidden-refresh") == "rejected" && await Renewal("bad-request-refresh") == "failed 400"
-            && started.SequenceEqual(["www.workbuddy.ai/v2/plugin/auth/state?platform=cli", "www.workbuddy.cn/v2/plugin/auth/state?platform=brimdeck"])
+            && started.SequenceEqual(["www.workbuddy.ai/v2/plugin/auth/state?platform=cli", "www.workbuddy.cn/v2/plugin/auth/state?platform=orbit"])
             && intlReading.Metrics.Single(m => m.Label == "套餐积分") is { Total: 100, Used: 40, ResetAt: not null }
             && intlReading.Metrics.Single(m => m.Label == "奖励积分").ExpiresAt == DateTimeOffset.FromUnixTimeMilliseconds(validIntl.ToUnixTimeMilliseconds()));
     }

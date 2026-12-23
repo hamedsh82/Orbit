@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Runtime.CompilerServices;
 using System.Windows;
 using System.Windows.Controls;
@@ -396,7 +397,7 @@ internal class ClipStack : StackPanel
     protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e) { base.OnPropertyChanged(e); PixelClip.Changed(this, e); }
 }
 
-internal class ClipBorder : Border
+internal class ClipBorder : SolarBorder
 {
     protected override Geometry? GetLayoutClip(Size layoutSlotSize) => PixelClip.Take(this, base.GetLayoutClip(layoutSlotSize));
     protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e) { base.OnPropertyChanged(e); PixelClip.Changed(this, e); }

@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using BrimDeck.Core;
 using BrimDeck.Core.Notices;
 
@@ -75,7 +76,7 @@ internal static class NoticeFlashTests
     {
         var wechat = ChatFlashApps.All.First(app => app.Id == "wechat");
         var defaults = new DeckSettings(); defaults.Normalize();
-        string folder = Path.Combine(Path.GetTempPath(), "BrimDeck-FlashTests-" + Guid.NewGuid().ToString("N"));
+        string folder = Path.Combine(Path.GetTempPath(), "Orbit-FlashTests-" + Guid.NewGuid().ToString("N"));
         try
         {
             var store = new SettingsStore(folder);

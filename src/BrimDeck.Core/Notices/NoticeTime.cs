@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Globalization;
 using System.Text.RegularExpressions;
 using BrimDeck.Protocol;
@@ -154,7 +155,7 @@ public static class NoticeClock
 
     // What BrimDeck itself can do with a notice it keeps time for. Keys start with "brimdeck:" so they never mix with a WSL
     // application's own actions.
-    public const string CancelAction = "brimdeck:cancel", StopAction = "brimdeck:stop", SnoozeAction = "brimdeck:snooze";
+    public const string CancelAction = "orbit:cancel", StopAction = "orbit:stop", SnoozeAction = "orbit:snooze";
     public static IReadOnlyList<NoticeAction> Actions(NoticeTiming? timing, DateTimeOffset now)
     {
         if (timing is not { Native: true, Stopped: false } t) return [];

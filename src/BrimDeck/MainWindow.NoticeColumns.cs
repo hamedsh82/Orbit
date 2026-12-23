@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
@@ -142,7 +143,7 @@ public partial class MainWindow
         // selected fill under the pointer, the pressed fill pressed, and no ring (the accent ring is the keyboard's alone). The fills
         // are see-through, as the other buttons', so that the panel's grain, glow and glass show through; the hairline stops at the
         // button (ToggleGapLine). No tip: the arrow says it.
-        var face = new Border { Width = ToggleSize, Height = ToggleSize, CornerRadius = new CornerRadius(PanelTheme.Corner(ToggleSize / 2)), Child = icon };
+        var face = new SolarBorder { Width = ToggleSize, Height = ToggleSize, CornerRadius = new CornerRadius(PanelTheme.Corner(ToggleSize / 2)), Child = icon };
         var button = new Button
         {
             Content = face, Cursor = Cursors.Hand, Template = NoticeButtonTemplate, FocusVisualStyle = (Style)Application.Current.FindResource("PanelKeyboardFocus"),

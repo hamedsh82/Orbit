@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 namespace BrimDeck.Core;
 
 // Runs the price refresh beside the usage read instead of in front of it: Start returns at once, a refresh still under way is
@@ -15,7 +16,7 @@ public sealed class BackgroundPrices(Func<CancellationToken, Task<bool>> refresh
             bool changed;
             try { changed = await refresh(cancellation).ConfigureAwait(false); }
             catch (OperationCanceledException) { return; }
-            catch (Exception ex) { System.Diagnostics.Trace.WriteLine("BrimDeck prices: " + ex.GetType().Name); return; }
+            catch (Exception ex) { System.Diagnostics.Trace.WriteLine("Orbit prices: " + ex.GetType().Name); return; }
             if (changed) landed();
         }, CancellationToken.None);
     }

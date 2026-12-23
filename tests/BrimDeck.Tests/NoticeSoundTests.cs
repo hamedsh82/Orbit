@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Text.Json;
 using BrimDeck.Core;
 using BrimDeck.Core.Notices;
@@ -36,7 +37,7 @@ internal static class NoticeSoundTests
                        "file:flash/C:\\a.wav", "file:flash/sub/a.wav", "file:flash/a.exe", "file:flash/a.wav:stream", "file:flash/" + new string('a', 130) + ".wav" }
                 .All(sound => NoticeSounds.Imported(sound) is null && NoticeSounds.Of(sound, NoticeLevel.Glow) == NoticeSounds.DefaultShort));
 
-        string folder = Path.Combine(Path.GetTempPath(), "BrimDeck-Sounds-" + Guid.NewGuid().ToString("N"));
+        string folder = Path.Combine(Path.GetTempPath(), "Orbit-Sounds-" + Guid.NewGuid().ToString("N"));
         try
         {
             bool none = NoticeSounds.Files(folder).Count == 0;

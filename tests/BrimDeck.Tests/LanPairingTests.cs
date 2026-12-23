@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Net;
 using System.Net.Sockets;
 using System.Security.Authentication;
@@ -53,12 +54,12 @@ static class LanPairingTests
 
         byte[] secret = [.. Enumerable.Range(0, 32).Select(i => (byte)(i * 7))];
         Guid link = LanClipboardLink.LinkId(secret);
-        byte[] moved = LanDiscovery.Response(nonce, link, 50123, "BrimDeck", link: true);
+        byte[] moved = LanDiscovery.Response(nonce, link, 50123, "Orbit", link: true);
         var movedPeer = IPAddress.Parse("192.168.42.77");
         check("LAN reconnects paired devices at new IPs via stable LinkId, rejects mismatched pair/kind replies, and computes subnet broadcast",
             LanDiscovery.ParseResponse(moved, nonce, movedPeer, source, link) is { Port: 50123 } found && found.Address.Equals(movedPeer)
             && link == LanClipboardLink.LinkId((byte[])secret.Clone()) && link != LanClipboardLink.LinkId(new byte[32]) && link != Guid.Empty
-            && LanDiscovery.ParseResponse(LanDiscovery.Response(nonce, Guid.NewGuid(), 50123, "BrimDeck", link: true), nonce, movedPeer, source, link) is null
+            && LanDiscovery.ParseResponse(LanDiscovery.Response(nonce, Guid.NewGuid(), 50123, "Orbit", link: true), nonce, movedPeer, source, link) is null
             && LanDiscovery.ParseResponse(moved, nonce, movedPeer, source) is null
             && LanDiscovery.ParseResponse(response, nonce, peer, source, session) is null
             && LanNetwork.BroadcastAddress(source with { PrefixLength = 26 })?.Equals(IPAddress.Parse("192.168.42.63")) == true);

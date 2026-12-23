@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Text.Json;
 
 namespace BrimDeck.Core.Agents;
@@ -18,11 +19,11 @@ namespace BrimDeck.Core.Agents;
 // - A subagent runs in a session of its own (its header's origin "subagent"); its turns are none of the user's, and are left out.
 public static class DshPlugin
 {
-    public const string FileName = "brimdeck.mjs";
+    public const string FileName = "orbit.mjs";
     // The first line of the plugin: how BrimDeck knows the file is its own, to update or delete it.
-    public const string Marker = "// BrimDeck plugin for DeepSeek Harness";
+    public const string Marker = "// Orbit plugin for DeepSeek Harness";
     // The comment over BrimDeck's row in cordis.patch.yml, by which BrimDeck finds the row again.
-    public const string PatchMarker = "# BrimDeck: loads brimdeck.mjs, which shows these sessions on the BrimDeck island. Turning DeepSeek Harness off in BrimDeck removes these lines.";
+    public const string PatchMarker = "# Orbit: loads orbit.mjs, which shows these sessions on the Orbit island. Turning DeepSeek Harness off in Orbit removes these lines.";
     public const string PatchFile = "cordis.patch.yml";
 
     public static readonly AgentPlugin Plugin = new(Marker, Text);
@@ -37,7 +38,7 @@ public static class DshPlugin
     // ----- The home patch layer: a top-level YAML list of patch rows -----
 
     // BrimDeck's row, which inserts the plugin by its path (single-quoted: a backslash is itself, a quote is doubled).
-    private static string[] Row(string plugin) => [PatchMarker, "- insert:", "    - id: brimdeck", "      name: '" + plugin.Replace("'", "''") + "'"];
+    private static string[] Row(string plugin) => [PatchMarker, "- insert:", "    - id: orbit", "      name: '" + plugin.Replace("'", "''") + "'"];
 
     // The text with BrimDeck's row for the plugin at this path, any earlier one replaced; null when the file is not a block list
     // BrimDeck can add a row to. An empty list ("[]") gives way to the row; DeepSeek Harness fails to start on a file that is empty
@@ -165,7 +166,7 @@ public static class DshPlugin
           }
         }
 
-        export const name = "brimdeck"
+        export const name = "orbit"
 
         export function apply(ctx) {
           // Tool calls by their id: the tool and its arguments.

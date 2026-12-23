@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Security.Cryptography;
 using Blake3.Managed;
 using Grpc.Core;
@@ -168,7 +169,7 @@ internal sealed class WeTypeFileInbox(Task<string> destination, IProgress<WeType
                             directory ??= await destination.WaitAsync(ct);
                             ct.ThrowIfCancellationRequested();
                             if (!Directory.Exists(directory)) throw new DirectoryNotFoundException();
-                            string staging = Path.Combine(directory, ".brimdeck-" + Guid.NewGuid().ToString("N") + ".part");
+                            string staging = Path.Combine(directory, ".orbit-" + Guid.NewGuid().ToString("N") + ".part");
                             var stream = new FileStream(staging, FileMode.CreateNew, FileAccess.ReadWrite, FileShare.None, 65536, true);
                             lock (gate)
                             {
@@ -307,7 +308,7 @@ internal sealed class WeTypeFileInbox(Task<string> destination, IProgress<WeType
     // Another name for content already saved. The copy keeps the downloaded-file mark.
     private static string CommitCopy(string directory, string savedPath, string name)
     {
-        string staging = Path.Combine(directory, ".brimdeck-" + Guid.NewGuid().ToString("N") + ".part");
+        string staging = Path.Combine(directory, ".orbit-" + Guid.NewGuid().ToString("N") + ".part");
         File.Copy(savedPath, staging);
         try
         {

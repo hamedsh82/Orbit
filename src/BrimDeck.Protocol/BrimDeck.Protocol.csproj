@@ -1,4 +1,12 @@
+<!-- Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3. -->
 <Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Product>Orbit</Product>
+    <Company>hamedsh82</Company>
+    <Version>1.0.0</Version>
+    <AssemblyName>Orbit.Protocol</AssemblyName>
+    <RootNamespace>BrimDeck.Protocol</RootNamespace>
+  </PropertyGroup>
 
   <!-- The notice protocol shared by BrimDeck, its command-line sender (BrimDeck.Notify) and the WSL agent. It has no
        dependencies and is trimming-safe, since the WSL agent ships trimmed. -->

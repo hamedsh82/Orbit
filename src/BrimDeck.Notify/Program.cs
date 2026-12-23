@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.ComponentModel;
 using System.Diagnostics;
 using System.IO.Pipes;
@@ -16,8 +17,8 @@ namespace BrimDeck.Notify;
 // time; "run" exits with the program's own code.
 internal static class Program
 {
-    private static readonly bool Brim = typeof(Program).Assembly.GetName().Name == "brim";
-    private static string Name => Brim ? "brim" : "brim-notify";
+    private static readonly bool Brim = typeof(Program).Assembly.GetName().Name == "orbit-cli";
+    private static string Name => Brim ? "orbit-cli" : "orbit-cli-notify";
     // After the reply, how long past the notice's own time the result is waited for before the link counts as lost.
     private static readonly TimeSpan ResultSlack = TimeSpan.FromSeconds(20);
 
@@ -36,8 +37,8 @@ internal static class Program
             var command = Brim ? BrimCommandLine.Parse(args, Environment.GetEnvironmentVariable(BrimCommandLine.SourceVariable)) : NotifyCommandLine.Parse(args);
             if (command.Kind == NotifyCommandKind.Stdio) return await RelayAsync(Console.OpenStandardInput(), Console.OpenStandardOutput());
             return await NotifyCli.RunAsync(command, new NotifySender(Version, SendAsync, Start,
-                Unreachable: "BrimDeck is not running, or notices are switched off in its settings.",
-                NotReceiving: "BrimDeck is not receiving notices (not running, or notices are off).")
+                Unreachable: "Orbit is not running, or notices are switched off in its settings.",
+                NotReceiving: "Orbit is not receiving notices (not running, or notices are off).")
             {
                 Name = Name, Usage = Brim ? BrimCommandLine.Usage : NotifyCommandLine.Usage, SendWaiting = SendWaitingAsync, SendQuick = SendQuickAsync
             });

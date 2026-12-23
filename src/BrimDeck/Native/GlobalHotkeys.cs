@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Runtime.InteropServices;
 using System.Windows.Interop;
 using BrimDeck.Core;
@@ -33,7 +34,7 @@ internal sealed class GlobalHotkeys : IDisposable
 
     public GlobalHotkeys()
     {
-        _source = new HwndSource(new HwndSourceParameters("BrimDeck.Hotkeys") { ParentWindow = new IntPtr(-3), WindowStyle = 0, Width = 0, Height = 0 }); // HWND_MESSAGE
+        _source = new HwndSource(new HwndSourceParameters("Orbit.Hotkeys") { ParentWindow = new IntPtr(-3), WindowStyle = 0, Width = 0, Height = 0 }); // HWND_MESSAGE
         _source.AddHook(Hook);
         DeviceUse.Changed += FollowDeviceUse;
         FollowDeviceUse();

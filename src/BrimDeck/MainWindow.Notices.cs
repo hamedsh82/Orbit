@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
@@ -1836,9 +1837,9 @@ public partial class MainWindow
         var track = new Grid { Height = 3, VerticalAlignment = VerticalAlignment.Center };
         track.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(done, GridUnitType.Star), MinWidth = 3 });
         track.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1 - done, GridUnitType.Star) });
-        var rail = new Border { Background = UI.Brush(UI.Track), CornerRadius = new CornerRadius(1.5) }; Grid.SetColumnSpan(rail, 2);
+        var rail = new SolarBorder { Background = UI.Brush(UI.Track), CornerRadius = new CornerRadius(1.5) }; Grid.SetColumnSpan(rail, 2);
         track.Children.Add(rail);
-        track.Children.Add(new Border { Background = new SolidColorBrush(accent), CornerRadius = new CornerRadius(1.5) });
+        track.Children.Add(new SolarBorder { Background = new SolidColorBrush(accent), CornerRadius = new CornerRadius(1.5) });
         row.Children.Add(track);
         AutomationProperties.SetName(row, Loc.T($"进度 {done:P0}", $"Progress {done:P0}"));
         return row;
@@ -2090,7 +2091,7 @@ public partial class MainWindow
     {
         string rest = fill ?? (primary ? UI.Primary : UI.Fill);
         bool solid = primary || fill is not null;
-        var face = new Border { CornerRadius = new CornerRadius(PanelTheme.Corner(16)), Background = UI.Brush(rest), Padding = new Thickness(16, 0, 16, 0), Height = 32 };
+        var face = new SolarBorder { CornerRadius = new CornerRadius(PanelTheme.Corner(16)), Background = UI.Brush(rest), Padding = new Thickness(16, 0, 16, 0), Height = 32 };
         var label = AgendaDraw.Label(text, 12.5, solid ? PanelTheme.Hex("surface") : UI.Primary, FontWeights.SemiBold);
         label.HorizontalAlignment = HorizontalAlignment.Center;
         face.Child = label;
@@ -2378,7 +2379,7 @@ public partial class MainWindow
 
     private static Button IconToggle(string glyph, string name, Action click)
     {
-        var face = new Border { CornerRadius = new CornerRadius(6), Width = 24, Height = 20, Background = UI.Brush("Transparent") };
+        var face = new SolarBorder { CornerRadius = new CornerRadius(6), Width = 24, Height = 20, Background = UI.Brush("Transparent") };
         face.Child = new BrowserLabel { Text = glyph, FontFamily = NoticeIconFont, FontSize = 12, Foreground = UI.Brush(UI.Secondary), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
         var button = new Button { Content = face, Cursor = Cursors.Hand, ToolTip = name, FocusVisualStyle = (Style)Application.Current.FindResource("PanelKeyboardFocus"), Template = NoticeButtonTemplate };
         Feel(button, (over, down) => face.Background = UI.Brush(down ? PanelTheme.Hex("pressed") : over ? PanelTheme.Hex("hover") : "Transparent"));
@@ -2394,7 +2395,7 @@ public partial class MainWindow
     {
         var empty = new StackPanel { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, MaxWidth = EmptyWidth, Margin = new Thickness(0, 0, 0, 14) };
         var bell = new Grid { Width = 36, Height = 36, HorizontalAlignment = HorizontalAlignment.Center };
-        bell.Children.Add(new Border { CornerRadius = new CornerRadius(10), Background = UI.Brush(UI.Fill) });
+        bell.Children.Add(new SolarBorder { CornerRadius = new CornerRadius(10), Background = UI.Brush(UI.Fill) });
         // The notices tab's bell (MainWindow.xaml, NoticesBell), drawn at 20 DIP.
         var glyph = new Viewbox
         {
@@ -2507,7 +2508,7 @@ public partial class MainWindow
         // for, as the delete of its menu does. The title leaves it room (NoticeRowTexts.EndRoom), also where the time sits under it.
         var binGlyph = MenuGlyph(BinIcon, UI.Secondary); binGlyph.Margin = new Thickness(0); binGlyph.HorizontalAlignment = HorizontalAlignment.Center;
         binGlyph.LayoutTransform = new ScaleTransform(13 / 16.0, 13 / 16.0);
-        var bin = new Border { Width = 22, Height = 22, CornerRadius = new CornerRadius(PanelTheme.Corner(6)), Child = binGlyph, Cursor = Cursors.Hand,
+        var bin = new SolarBorder { Width = 22, Height = 22, CornerRadius = new CornerRadius(PanelTheme.Corner(6)), Child = binGlyph, Cursor = Cursors.Hand,
             HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, (NoticeLines.RowTitleLine - 22) / 2, -3, 0),
             Visibility = Visibility.Collapsed };
         Grid.SetColumnSpan(bin, 2); grid.Children.Add(bin);
@@ -2701,7 +2702,7 @@ public partial class MainWindow
                     face.Clip = StreamedGeometry.From(new CombinedGeometry(GeometryCombineMode.Exclude, new RectangleGeometry(new Rect(-4, -4, size + 8, size + 8)),
                         new RectangleGeometry(new Rect(size - 20, size - 20, 24, 24), 8, 8)));
                 }
-                var badge = new Border { Width = 24, Height = 24, CornerRadius = new CornerRadius(8), Background = clear ? null : UI.Brush(PanelTheme.Hex("surface")), Padding = new Thickness(2),
+                var badge = new SolarBorder { Width = 24, Height = 24, CornerRadius = new CornerRadius(8), Background = clear ? null : UI.Brush(PanelTheme.Hex("surface")), Padding = new Thickness(2),
                     HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(0, 0, -4, -4), Child = small };
                 plate.Children.Add(badge);
             }
@@ -2723,7 +2724,7 @@ public partial class MainWindow
     // A small flat button of the panel's kind.
     private static Button PageButton(string text, Action click)
     {
-        var face = new Border { CornerRadius = new CornerRadius(6), Background = UI.Brush(UI.Fill), Padding = new Thickness(9, 0, 9, 0), Height = 22, Margin = new Thickness(4, 0, 0, 0) };
+        var face = new SolarBorder { CornerRadius = new CornerRadius(6), Background = UI.Brush(UI.Fill), Padding = new Thickness(9, 0, 9, 0), Height = 22, Margin = new Thickness(4, 0, 0, 0) };
         face.Child = UI.InkCentered(text, 11.5, 22, UI.Secondary);
         var button = new Button { Content = face, Cursor = Cursors.Hand, FocusVisualStyle = (Style)Application.Current.FindResource("PanelKeyboardFocus"), Template = NoticeButtonTemplate };
         Feel(button, (over, down) => face.Background = UI.Brush(down ? PanelTheme.Hex("pressed") : over ? UI.FillSelected : UI.Fill));

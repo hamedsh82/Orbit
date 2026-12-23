@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
@@ -65,8 +66,8 @@ internal static class DataStartup
             };
         string title = saving ? Loc.T("无法保存数据位置配置", "Could not save the data location")
             : Loc.T("无法读取数据位置", "Could not read the data location");
-        string text = Loc.T($"BrimDeck 暂时无法启动。{reason}\n\n{path}\n\n数据位置未更改。解决问题后请重试，或选择“取消”退出。",
-            $"BrimDeck cannot start. {reason}\n\n{path}\n\nThe data location is unchanged. Fix the problem and retry, or cancel to exit.");
+        string text = Loc.T($"Orbit 暂时无法启动。{reason}\n\n{path}\n\n数据位置未更改。解决问题后请重试，或选择“取消”退出。",
+            $"Orbit cannot start. {reason}\n\n{path}\n\nThe data location is unchanged. Fix the problem and retry, or cancel to exit.");
         return MessageBox.Show(text, title, MessageBoxButton.RetryCancel, MessageBoxImage.Warning) == MessageBoxResult.Retry;
     }
 
@@ -89,7 +90,7 @@ internal static class DataStartup
             $"{SettingsWindow.PartName(p.Key)}\n{p.Value}\n{FolderProblem(p.Error!)} {SettingsWindow.PartPaused(p.Key)}"));
         MessageBox.Show(Loc.T($"部分数据位置暂时无法访问，原路径已保留。\n\n{details}\n\n可在“设置 → 关于 → 数据存储”中检查这些位置。",
             $"Some data folders are unavailable. Their paths have been kept.\n\n{details}\n\nCheck them in Settings → About → Data storage."),
-            "BrimDeck", MessageBoxButton.OK, MessageBoxImage.Warning);
+            "Orbit", MessageBoxButton.OK, MessageBoxImage.Warning);
     }
 
 }
@@ -106,13 +107,13 @@ internal sealed class DataUnavailableDialog : ControlDialog
         string drive = Path.GetPathRoot(root) ?? "";
         bool noDrive = drive.Length > 0 && !Directory.Exists(drive);
         Add(noDrive
-            ? Loc.T($"BrimDeck 的数据保存在 {root}，但现在找不到 {drive.TrimEnd('\\').TrimEnd(':')} 盘，可能是移动硬盘没有接入或网络位置没有连接。为避免在别处生成一份空白数据，BrimDeck 暂不启动。",
-                $"BrimDeck keeps its data in {root}, but drive {drive.TrimEnd('\\')} cannot be found now. A removable drive may be unplugged, or a network location disconnected. BrimDeck does not start, so that no empty data is made elsewhere.")
-            : Loc.T($"BrimDeck 的数据保存在 {root}，但现在找不到这个文件夹。为避免在别处生成一份空白数据，BrimDeck 暂不启动。",
-                $"BrimDeck keeps its data in {root}, but this folder cannot be found now. BrimDeck does not start, so that no empty data is made elsewhere."), 14, 13, Palette.Primary);
+            ? Loc.T($"Orbit 的数据保存在 {root}，但现在找不到 {drive.TrimEnd('\\').TrimEnd(':')} 盘，可能是移动硬盘没有接入或网络位置没有连接。为避免在别处生成一份空白数据，Orbit 暂不启动。",
+                $"Orbit keeps its data in {root}, but drive {drive.TrimEnd('\\')} cannot be found now. A removable drive may be unplugged, or a network location disconnected. Orbit does not start, so that no empty data is made elsewhere.")
+            : Loc.T($"Orbit 的数据保存在 {root}，但现在找不到这个文件夹。为避免在别处生成一份空白数据，Orbit 暂不启动。",
+                $"Orbit keeps its data in {root}, but this folder cannot be found now. Orbit does not start, so that no empty data is made elsewhere."), 14, 13, Palette.Primary);
         var notice = new Border { CornerRadius = new CornerRadius(8), Padding = new Thickness(14, 12, 14, 12), Margin = new Thickness(0, 16, 0, 0), Background = UI.Brush(Palette.Inset) };
-        notice.Child = Text(Loc.T($"选择“改回默认位置”后，BrimDeck 使用 {DataHome.Default} 中的数据；那里没有数据时，从初始设置开始。{root} 中的数据不会改动，可以之后在“关于”页重新选择它。",
-            $"With \"Use the default place\", BrimDeck uses the data in {DataHome.Default}, starting from the initial settings if there is none. The data in {root} is left as it is; you can choose it again later on the About page."), 12, Palette.Secondary);
+        notice.Child = Text(Loc.T($"选择“改回默认位置”后，Orbit 使用 {DataHome.Default} 中的数据；那里没有数据时，从初始设置开始。{root} 中的数据不会改动，可以之后在“关于”页重新选择它。",
+            $"With \"Use the default place\", Orbit uses the data in {DataHome.Default}, starting from the initial settings if there is none. The data in {root} is left as it is; you can choose it again later on the About page."), 12, Palette.Secondary);
         Body.Children.Add(notice);
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 22, 0, 0) };
         Button Make(string text, Answer answer, bool primary)

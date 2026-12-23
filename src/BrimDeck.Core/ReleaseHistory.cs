@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Text.RegularExpressions;
 
 namespace BrimDeck.Core;
@@ -8,7 +9,7 @@ public sealed record ReleaseEntry(string Version, ReleaseNotes Notes);
 // offline and matches the installed version. Notes edited on GitHub after a release reach the app with the next version.
 public static partial class ReleaseHistory
 {
-    private const string Prefix = "BrimDeck.Core.Releases.";
+    private const string Prefix = "Orbit.Core.Releases.";
     private static readonly Lazy<IReadOnlyList<ReleaseEntry>> BundledEntries = new(LoadBundled);
     public static IReadOnlyList<ReleaseEntry> Bundled => BundledEntries.Value;
 

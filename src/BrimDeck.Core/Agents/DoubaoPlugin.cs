@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.IO.Compression;
 using System.Text;
 using System.Text.Json;
@@ -22,15 +23,15 @@ public sealed record DoubaoPlugin(string Id, string Name, string Program, string
     // The same client found again: started from a shortcut with its own data folder, it may keep its plugins elsewhere.
     public DoubaoPlugin Again(AgentPaths paths) => Clients(paths).FirstOrDefault(client => client.Id == Id) ?? this;
 
-    public const string FileName = "brimdeck-status.zip";
-    private const string Command = "brim.exe hook claude --id doubao --name Doubao";
+    public const string FileName = "orbit-status.zip";
+    private const string Command = "orbit-cli.exe hook claude --id doubao --name Doubao";
     private const string HookPath = "com.doubao/hooks/hooks.json";
     private const string Manifest = """
         {
-          "name": "brimdeck-status",
+          "name": "orbit-status",
           "version": "1.1.0",
-          "description": "在 BrimDeck 中显示豆包工作模式的会话状态：每轮的提示词和最后一条回复交给本机 BrimDeck。Shows Doubao Work mode sessions in BrimDeck: each turn’s prompt and last reply go to BrimDeck on this PC.",
-          "extensions": { "com.doubao": { "displayName": { "zh": "BrimDeck 会话状态", "en": "BrimDeck session status" } } }
+          "description": "在 Orbit 中显示豆包工作模式的会话状态：每轮的提示词和最后一条回复交给本机 Orbit。Shows Doubao Work mode sessions in Orbit: each turn’s prompt and last reply go to Orbit on this PC.",
+          "extensions": { "com.doubao": { "displayName": { "zh": "Orbit 会话状态", "en": "Orbit session status" } } }
         }
         """;
 
@@ -94,9 +95,9 @@ public sealed record DoubaoPlugin(string Id, string Name, string Program, string
                 {
                     using var doc = JsonDocument.Parse(File.ReadAllBytes(path));
                     var manifest = doc.RootElement;
-                    if (manifest.Get("name").Text() != "brimdeck-status") continue;
+                    if (manifest.Get("name").Text() != "orbit-status") continue;
                     // Uploading a namesake replaces it account-wide. Only update our own plugin.
-                    if (manifest.Get("extensions").Get("com.doubao").Get("displayName").Get("zh").Text() != "BrimDeck 会话状态")
+                    if (manifest.Get("extensions").Get("com.doubao").Get("displayName").Get("zh").Text() != "Orbit 会话状态")
                         return HookState.Unreadable;
                     // A newer plugin can have been synced by a different PC. Never offer a downgrade.
                     if (Version.TryParse(manifest.Get("version").Text(), out var version) &&

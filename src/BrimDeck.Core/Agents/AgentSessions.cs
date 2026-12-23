@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Text.Json.Serialization;
 using BrimDeck.Protocol;
 
@@ -547,7 +548,7 @@ public sealed class AgentSessions
     // A turn that starts takes the report's TurnId, else an id of BrimDeck's own.
     private static IReadOnlyList<AgentTurn> Turned(AgentSession? before, AgentSession session, AgentState state, bool fresh, string? turnId, DateTimeOffset now)
     {
-        string id = string.IsNullOrWhiteSpace(turnId) ? "brimdeck-" + Guid.NewGuid().ToString("N")[..12] : turnId.Trim();
+        string id = string.IsNullOrWhiteSpace(turnId) ? "orbit-" + Guid.NewGuid().ToString("N")[..12] : turnId.Trim();
         var turns = before?.Turns ?? [];
         var open = turns.Count > 0 && turns[^1].End == AgentTurnEnd.Running ? turns[^1] : null;
         List<AgentTurn>? next = null;

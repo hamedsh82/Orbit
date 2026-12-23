@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Net;
 using System.Net.NetworkInformation;
 using System.Net.Security;
@@ -19,12 +20,12 @@ internal sealed class WeTypeTransferCertificate : IDisposable
     public string AuthorityPem { get; }
     public X509Certificate2 Client { get; }
     public X509Certificate2? Server { get; }
-    public string ServerName { get; } = "brimdeck-" + Guid.NewGuid().ToString("N") + ".local";
+    public string ServerName { get; } = "orbit-" + Guid.NewGuid().ToString("N") + ".local";
 
     public WeTypeTransferCertificate(bool server = false)
     {
         using var rootKey = ECDsa.Create(ECCurve.NamedCurves.nistP256);
-        var rootRequest = new CertificateRequest("CN=BrimDeck transfer CA", rootKey, HashAlgorithmName.SHA256);
+        var rootRequest = new CertificateRequest("CN=Orbit transfer CA", rootKey, HashAlgorithmName.SHA256);
         rootRequest.CertificateExtensions.Add(new X509BasicConstraintsExtension(true, true, 0, true));
         rootRequest.CertificateExtensions.Add(new X509KeyUsageExtension(X509KeyUsageFlags.KeyCertSign, true));
         var start = DateTimeOffset.UtcNow.AddMinutes(-10);
@@ -33,7 +34,7 @@ internal sealed class WeTypeTransferCertificate : IDisposable
         AuthorityPem = root.ExportCertificatePem();
 
         using var clientKey = ECDsa.Create(ECCurve.NamedCurves.nistP256);
-        var request = new CertificateRequest("CN=BrimDeck", clientKey, HashAlgorithmName.SHA256);
+        var request = new CertificateRequest("CN=Orbit", clientKey, HashAlgorithmName.SHA256);
         request.CertificateExtensions.Add(new X509EnhancedKeyUsageExtension(new OidCollection { new("1.3.6.1.5.5.7.3.2") }, false));
         using var leaf = request.Create(root, start, end, RandomNumberGenerator.GetBytes(16));
         using var withKey = leaf.CopyWithPrivateKey(clientKey);

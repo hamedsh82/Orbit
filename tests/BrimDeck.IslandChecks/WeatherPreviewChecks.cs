@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.IO;
 using System.Reflection;
 using System.Runtime.CompilerServices;
@@ -15,7 +16,7 @@ internal static class WeatherPreviewChecks
     internal static int Run(string? pngOut = null)
     {
         string original = WeatherFiles.Root;
-        string root = Path.Combine(Path.GetTempPath(), $"BrimDeck-weather-preview-{Guid.NewGuid():N}");
+        string root = Path.Combine(Path.GetTempPath(), $"Orbit-weather-preview-{Guid.NewGuid():N}");
         string folder = Path.Combine(root, "weather");
         string file = Path.Combine(folder, "compact-current.json");
         WeatherFiles.UseRoot(root);

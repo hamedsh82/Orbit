@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using static TestSqlite;
 using System.Text;
 using BrimDeck.Core;
@@ -165,11 +166,11 @@ internal static class DesktopAgentLogTests
         }
 
         var cn = AgentHarnesses.Find("qwenworkcn")!;
-        var file = AgentHarnesses.Installed(cn, "{}", @"C:\Tools\brim.exe")!;
+        var file = AgentHarnesses.Installed(cn, "{}", @"C:\Tools\orbit-cli.exe")!;
         check("QwenWork CN installs user hooks without claiming to arbitrate permissions",
-            AgentHarnesses.State(cn, file, @"C:\Tools\brim.exe") == HookState.Installed &&
+            AgentHarnesses.State(cn, file, @"C:\Tools\orbit-cli.exe") == HookState.Installed &&
             !file.Contains("PermissionRequest") && file.Contains("AskUserQuestion") &&
-            !AgentHarnesses.Removed(cn, file)!.Contains("brim.exe") && cn.Rows.Single().Questions == AgentAnswer.Notice);
+            !AgentHarnesses.Removed(cn, file)!.Contains("orbit-cli.exe") && cn.Rows.Single().Questions == AgentAnswer.Notice);
         static AgentHookPlan Qwen(string input) => AgentHook.Plan("claude", "qwenworkcn", "千问办公",
             System.Text.Json.JsonSerializer.Deserialize<System.Text.Json.JsonElement>(input), true);
         check("QwenWork CN strips hidden instructions on first submit",
@@ -185,7 +186,7 @@ internal static class DesktopAgentLogTests
         string hooks = script.ReadToEnd();
         check("Doubao personal plugin contains only the manifest and two non-interactive desktop hooks",
             zip.Entries.Count == 2 && zip.GetEntry("plugin.json") != null && hooks.Contains("UserPromptSubmit") &&
-            hooks.Contains("Stop") && hooks.Split("brim.exe hook claude --id doubao --name Doubao").Length == 3 && !hooks.Contains("PreToolUse"));
+            hooks.Contains("Stop") && hooks.Split("orbit-cli.exe hook claude --id doubao --name Doubao").Length == 3 && !hooks.Contains("PreToolUse"));
         check("Shared Doubao plugin labels the correct desktop client",
             AgentHook.Plan("claude", "doubao", "Doubao", System.Text.Json.JsonSerializer.Deserialize<System.Text.Json.JsonElement>(
                 """{"session_id":"1","hook_event_name":"UserPromptSubmit","cwd":"C:\\Users\\me\\DoubaoWork\\chats\\new-chat"}"""), true).Report?.AppId == "doubaowork");
@@ -270,7 +271,7 @@ internal static class DesktopAgentLogTests
         {
             var plugin = Directory.CreateDirectory(Path.Combine(Folder(app), "509581868546"));
             File.WriteAllText(Path.Combine(plugin.FullName, "plugin.json"),
-                """{"name":"brimdeck-status","extensions":{"com.doubao":{"displayName":{"zh":"BrimDeck 会话状态"}}}}""");
+                """{"name":"orbit-status","extensions":{"com.doubao":{"displayName":{"zh":"Orbit 会话状态"}}}}""");
             Directory.CreateDirectory(Path.Combine(plugin.FullName, "com.doubao", "hooks"));
             File.WriteAllText(Path.Combine(plugin.FullName, "com.doubao", "hooks", "hooks.json"), "{}");
         }
@@ -293,15 +294,15 @@ internal static class DesktopAgentLogTests
         }
         string file = Path.Combine(folder, "com.doubao", "hooks", "hooks.json");
         string current = File.ReadAllText(file);
-        File.WriteAllText(file, current.Replace("brim.exe hook", "brim hook"));
+        File.WriteAllText(file, current.Replace("orbit-cli.exe hook", "orbit-cli hook"));
         bool old = DoubaoPlugin.AccountState(paths) == HookState.Outdated;
         File.WriteAllText(file, "  " + current + "\r\n");
         check("Doubao verifies the two commands in place even if the plugin folder did not change",
             old && DoubaoPlugin.AccountState(paths) == HookState.Installed);
         File.WriteAllText(Path.Combine(folder, "plugin.json"),
-            """{"name":"brimdeck-status","version":"99.0.0","extensions":{"com.doubao":{"displayName":{"zh":"BrimDeck 会话状态"}}}}""");
+            """{"name":"orbit-status","version":"99.0.0","extensions":{"com.doubao":{"displayName":{"zh":"Orbit 会话状态"}}}}""");
         check("A later plugin synced from another PC is not downgraded", DoubaoPlugin.AccountState(paths) == HookState.Installed);
-        File.WriteAllText(Path.Combine(folder, "plugin.json"), """{"name":"brimdeck-status"}""");
+        File.WriteAllText(Path.Combine(folder, "plugin.json"), """{"name":"orbit-status"}""");
         check("A namesake Doubao plugin is not offered for automatic replacement", DoubaoPlugin.AccountState(paths) == HookState.Unreadable);
     }
 
@@ -309,7 +310,7 @@ internal static class DesktopAgentLogTests
     {
         string home = Path.Combine(root, "plugin updates");
         var paths = new AgentPaths(home, home, home, _ => null);
-        string brim = Path.Combine(home, "brim.exe");
+        string brim = Path.Combine(home, "orbit-cli.exe");
         foreach (var tool in AgentHarnesses.All.Where(h => h.Plugin != null))
         {
             string file = tool.SettingsFile(paths);
@@ -319,7 +320,7 @@ internal static class DesktopAgentLogTests
             const string own = "# user config\n- id: ui-chat\n  config:\n    transcriptView: standard\n";
             if (tool.Registration is { } registration)
                 File.WriteAllText(registration.File(paths), registration.Installed(own, Path.Combine(home, "old.mjs")));
-            check($"{tool.Name} updates a changed plugin without moving brim.exe and retains user configuration",
+            check($"{tool.Name} updates a changed plugin without moving orbit-cli.exe and retains user configuration",
                 AgentHookFiles.State(tool, paths, brim) == HookState.Outdated &&
                 AgentHookFiles.Install(tool, paths, brim) == null && File.ReadAllText(file) == expected &&
                 AgentHookFiles.State(tool, paths, brim) == HookState.Installed &&

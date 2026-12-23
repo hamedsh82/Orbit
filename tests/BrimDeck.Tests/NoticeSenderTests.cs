@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using BrimDeck.Core;
 using BrimDeck.Core.Notices;
 using BrimDeck.Protocol;
@@ -44,7 +45,7 @@ internal static class NoticeSenderTests
         var pipe = NoticeIntake.FromPipe(new NoticeMessage { Title = "x", Distro = @"..\server" });
         check("Instances: scopes CLI eventId per source, ignores blank ids, and rejects invalid distro labels",
             b.Receipt == NoticeReceipt.Accepted && blank1.InstanceKey != blank2.InstanceKey && hub.Notices.Count == 4
-            && pipe.Distro is null && pipe.AppKey == "cli:brim-notify");
+            && pipe.Distro is null && pipe.AppKey == "cli:orbit-cli-notify");
 
         var wsl = new NoticeHub();
         wsl.Receive(Wsl("Thunderbird", "1", "昨天的邮件"), T0);

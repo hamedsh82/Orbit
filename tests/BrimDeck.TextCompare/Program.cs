@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Windows;
@@ -188,7 +189,7 @@ internal sealed class CompareWindow : Window
 
     private void Build()
     {
-        Title = _light ? "BrimDeck 文字画法对比（浅色主题，白底黑字）" : Translucent ? $"BrimDeck 文字画法对比（背景透明度 {_transparency}%）" : "BrimDeck 文字画法对比（背景不透明）";
+        Title = _light ? "Orbit 文字画法对比（浅色主题，白底黑字）" : Translucent ? $"Orbit 文字画法对比（背景透明度 {_transparency}%）" : "Orbit 文字画法对比（背景不透明）";
         var muted = new SolidColorBrush(_light ? Color.FromRgb(0x6B, 0x6B, 0x78) : Color.FromRgb(0x9A, 0xA0, 0xAC));
         var strong = new SolidColorBrush(_light ? Color.FromRgb(0x1D, 0x1D, 0x1F) : Color.FromRgb(0xE6, 0xE8, 0xEF));
         var surface = Surface; surface.A = (byte)Math.Round(255 * (1 - _transparency / 100d));
@@ -305,7 +306,7 @@ internal sealed class CompareWindow : Window
     private FrameworkElement NoticeDetail(Way way)
     {
         var stack = new StackPanel();
-        stack.Children.Add(T(way, "Claude Code · BrimDeck", 12, Secondary, Fonts.Panel));
+        stack.Children.Add(T(way, "Claude Code · Orbit", 12, Secondary, Fonts.Panel));
         var title = T(way, "之前有一个AI提交了它的优化，就是特别…", 19, Primary, Fonts.Panel, FontWeights.SemiBold);
         title.Margin = new Thickness(0, 2, 0, 8); stack.Children.Add(title);
         stack.Children.Add(T(way, "指令", 12, Secondary, Fonts.Panel));
@@ -320,7 +321,7 @@ internal sealed class CompareWindow : Window
     {
         var stack = new StackPanel();
         stack.Children.Add(T(way, "外观与语言", 11, "#62626F", Fonts.Panel));
-        foreach (var title in new[] { "语言", "缩放", "背景透明度", "退出 BrimDeck" })
+        foreach (var title in new[] { "语言", "缩放", "背景透明度", "退出 Orbit" })
         {
             var line = T(way, title, 13, "#202027", Fonts.Panel, FontWeights.SemiBold);
             line.Margin = new Thickness(0, 9, 0, 0);

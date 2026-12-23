@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.IO;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
@@ -109,7 +110,7 @@ internal static class PickerGlyphs
             _dispatcher = dispatcher;
             while (_threads.Count < Workers)
             {
-                var thread = new Thread(Run) { IsBackground = true, Name = "BrimDeck picker glyphs " + _threads.Count, Priority = ThreadPriority.BelowNormal };
+                var thread = new Thread(Run) { IsBackground = true, Name = "Orbit picker glyphs " + _threads.Count, Priority = ThreadPriority.BelowNormal };
                 _threads.Add(thread);
                 thread.Start();
             }

@@ -1,3 +1,4 @@
+<!-- Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3. -->
 <Application x:Class="BrimDeck.App" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:BrimDeck" xmlns:sys="clr-namespace:System;assembly=System.Runtime" ShutdownMode="OnExplicitShutdown">
   <Application.Resources>
@@ -208,7 +209,7 @@
         </ControlTemplate>
       </Setter.Value></Setter>
     </Style>
-    <Style x:Key="BrimDeckToolTip" TargetType="ToolTip">
+    <Style x:Key="OrbitToolTip" TargetType="ToolTip">
       <Setter Property="FontFamily" Value="{DynamicResource FontPanel}"/>
       <Setter Property="FontSize" Value="11.5"/>
       <Setter Property="Foreground" Value="{DynamicResource PanelPrimary}"/>
@@ -227,7 +228,7 @@
         </ControlTemplate>
       </Setter.Value></Setter>
     </Style>
-    <Style TargetType="ToolTip" BasedOn="{StaticResource BrimDeckToolTip}"/>
+    <Style TargetType="ToolTip" BasedOn="{StaticResource OrbitToolTip}"/>
     <!-- Tray menu: compact, no icon column, follows the system's app theme like the shell's own tray menus.
          The dark palette is the default here; TrayIcon.CreateMenu swaps in the light palette when apps use the light theme. -->
     <SolidColorBrush x:Key="MenuSurface" Color="#2C2C2C"/>

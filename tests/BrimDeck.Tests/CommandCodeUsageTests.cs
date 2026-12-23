@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Net;
 using System.Text.Json;
 using BrimDeck.Core;
@@ -30,7 +31,7 @@ static class CommandCodeUsageTests
 
         // Session JSONL records & local cached model catalog pricing.
         var recHome = Path.Combine(root, "commandcode-records");
-        var project = Path.Combine(recHome, "projects", "d-projects-brim-deck"); Directory.CreateDirectory(project);
+        var project = Path.Combine(recHome, "projects", "d-projects-orbit-cli-deck"); Directory.CreateDirectory(project);
         var now = DateTimeOffset.Now; var time = now.AddMinutes(-1).ToString("O");
         string Reply(string id, string messageId, long input, long output, long read, long write, long hour, double? cost) => JsonSerializer.Serialize(new
         {

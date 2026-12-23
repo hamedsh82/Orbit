@@ -1,3 +1,6 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
+// Modified for Solar Extras.
+// Modified for BrimDeck Solar (Jalali display).
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
@@ -253,7 +256,8 @@ public static class ClockDates
     public static string Text(DateTime date, ClockDateFormat format, ClockWeekday weekday, bool english)
     {
         var invariant = System.Globalization.CultureInfo.InvariantCulture;
-        string day = format switch
+        var dateOnly = DateOnly.FromDateTime(date);
+        string day = Solar.Supported(dateOnly) ? Solar.Clock(dateOnly, format) : format switch
         {
             ClockDateFormat.MonthDayDash => date.ToString("MM-dd", invariant),
             ClockDateFormat.MonthDayWords => english ? date.ToString("MMM d", invariant) : $"{date.Month}月{date.Day}日",
@@ -1026,6 +1030,10 @@ public sealed class DeckSettings
     // AgendaDoneTodos: where a day's ticked to-dos show. AgendaFromNotices: a notice that names a time offers to add it as an
     // event; off, the time is not looked for, and the notice can still be added by hand. AgendaRemindOthers: the events of
     // calendars another program keeps in the planner's folder (a sync tool) remind too; off, only BrimDeck's own events remind.
+    public SolarOptions SolarExtras { get; set; } = new();
+    public bool SolarCalendar { get; set; } = true;
+    public AgendaWeekStart SolarWeekStart { get; set; } = AgendaWeekStart.Saturday;
+    [JsonIgnore] public AgendaWeekStart DisplayWeekStart => Solar.Enabled ? SolarWeekStart : AgendaWeekStart;
     public AgendaWeekStart AgendaWeekStart { get; set; }
     public int AgendaEventMinutes { get; set; } = AgendaCalendar.DefaultEventLength;
     public int? AgendaRemindTimed { get; set; } = AgendaReminders.DefaultTimed;
@@ -1450,6 +1458,8 @@ public sealed class DeckSettings
         if (!Enum.IsDefined(AgendaStripMode)) AgendaStripMode = AgendaStripMode.Auto;
         if (!Enum.IsDefined(AgendaStripEventForm)) AgendaStripEventForm = AgendaStripEventForm.Title;
         if (!Enum.IsDefined(AgendaStripTodoForm)) AgendaStripTodoForm = AgendaStripTodoForm.Count;
+        SolarExtras ??= new();
+        if (!Enum.IsDefined(SolarWeekStart)) SolarWeekStart = AgendaWeekStart.Saturday;
         if (!Enum.IsDefined(AgendaWeekStart)) AgendaWeekStart = AgendaWeekStart.Monday;
         if (!AgendaCalendar.EventLengths.Contains(AgendaEventMinutes)) AgendaEventMinutes = AgendaCalendar.DefaultEventLength;
         // A reminder out of range for its kind of event is none, as an event's own is (AgendaReminders.Normalize).
@@ -1710,7 +1720,12 @@ public sealed class SettingsStore(string directory, string? appVersion = null)
     private DeckSettings FirstStart()
     {
         IsFirstStart = true;
-        var settings = new DeckSettings { Language = Loc.SystemLanguage() };
+        using var defaults = typeof(SettingsStore).Assembly.GetManifestResourceStream("Orbit.Defaults.json")
+            ?? throw new InvalidDataException("Missing Orbit defaults");
+        var settings = JsonSerializer.Deserialize<DeckSettings>(defaults)
+            ?? throw new InvalidDataException("Invalid Orbit defaults");
+        // Do not probe a new user's existing provider accounts until they opt in.
+        foreach (var app in settings.Apps) app.Enabled = false;
         settings.Normalize();
         return settings;
     }
@@ -1745,10 +1760,10 @@ public sealed class SettingsStore(string directory, string? appVersion = null)
                 var own = snapshots.Where(pair => pair.Value is JsonObject && ApplicationVersion.Parse(pair.Key) <= running)
                     .OrderByDescending(pair => ApplicationVersion.Parse(pair.Key)).Select(pair => (JsonObject)pair.Value!.DeepClone()).FirstOrDefault();
                 _loadWarning = own is null
-                    ? () => Loc.T($"设置文件由 BrimDeck {saved.ToString(3)} 保存。当前版本 {_appVersion} 读取其中能识别的设置，之后的修改只保存给 {_appVersion}，不影响 {saved.ToString(3)} 的设置。",
-                        $"The settings file was saved by BrimDeck {saved.ToString(3)}. Version {_appVersion} reads the settings it recognizes; later changes are saved for {_appVersion} only and leave the settings of {saved.ToString(3)} unchanged.")
-                    : () => Loc.T($"设置文件由 BrimDeck {saved.ToString(3)} 保存。当前版本 {_appVersion} 使用自己上次保存的设置，修改不影响 {saved.ToString(3)} 的设置。",
-                        $"The settings file was saved by BrimDeck {saved.ToString(3)}. Version {_appVersion} uses the settings it saved last; changes leave the settings of {saved.ToString(3)} unchanged.");
+                    ? () => Loc.T($"设置文件由 Orbit {saved.ToString(3)} 保存。当前版本 {_appVersion} 读取其中能识别的设置，之后的修改只保存给 {_appVersion}，不影响 {saved.ToString(3)} 的设置。",
+                        $"The settings file was saved by Orbit {saved.ToString(3)}. Version {_appVersion} reads the settings it recognizes; later changes are saved for {_appVersion} only and leave the settings of {saved.ToString(3)} unchanged.")
+                    : () => Loc.T($"设置文件由 Orbit {saved.ToString(3)} 保存。当前版本 {_appVersion} 使用自己上次保存的设置，修改不影响 {saved.ToString(3)} 的设置。",
+                        $"The settings file was saved by Orbit {saved.ToString(3)}. Version {_appVersion} uses the settings it saved last; changes leave the settings of {saved.ToString(3)} unchanged.");
                 return SettingsMigrations.Read(own ?? root, running, out _);
             }
             _snapshots = snapshots;

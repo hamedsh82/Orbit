@@ -39,3 +39,21 @@ output/
 
 # Local development notes: architecture, design decisions, plans, release steps
 dev-docs/
+
+# Orbit - machine-local build products and private application data
+*_wpftmp.csproj
+*.pfx
+*.p12
+*.db
+*.db-wal
+*.db-shm
+*.lrc
+*.mp3
+*.flac
+*.m4a
+*.wav
+*.log
+.env
+.env.*
+/settings.json
+/orbit-dist/

@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Diagnostics;
 using System.IO;
 using System.Runtime.CompilerServices;
@@ -39,7 +40,7 @@ namespace BrimDeck.Native;
 // Want is called on the UI thread, Sample on the sampler's; the events arrive on a thread of their own.
 internal sealed class FrameRates : IDisposable
 {
-    private const string SessionPrefix = "BrimDeck Frames";
+    private const string SessionPrefix = "Orbit Frames";
     private static readonly string Session = $"{SessionPrefix} {Environment.ProcessId}";
     private double _restarted = double.NegativeInfinity;
     private static readonly Guid Dxgi = new("CA11C036-0102-4A2D-A6AD-F03CFED5D3C9"), D3D9 = new("783ACA0A-790E-4D7F-8451-AA850511C6B9"),
@@ -366,7 +367,7 @@ internal sealed class FrameRates : IDisposable
         }
         finally { Marshal.FreeHGlobal(logfile); }
         ulong trace = _trace;
-        _reader = new Thread(() => ProcessTrace([trace], 1, IntPtr.Zero, IntPtr.Zero)) { IsBackground = true, Name = "BrimDeck frame events" };
+        _reader = new Thread(() => ProcessTrace([trace], 1, IntPtr.Zero, IntPtr.Zero)) { IsBackground = true, Name = "Orbit frame events" };
         _reader.Start();
         lock (_flushLock) _flushProps = Properties();
         _flusher = new Timer(_ => FlushTrace(), null, FlushEvery, FlushEvery);

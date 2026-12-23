@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Globalization;
 using System.Runtime.CompilerServices;
 using System.Windows;
@@ -19,22 +20,22 @@ internal static class MusicVisuals
         var Look = look ?? PanelTheme.Main;
         var data = name switch
         {
-            "play" => "M 7,3.5 Q 5,2.5 5,5 V 19 Q 5,21.5 7,20.5 L 20,13 Q 22,12 20,11 Z",
-            "pause" => "M 5,3 H 9 Q 10,3 10,4 V 20 Q 10,21 9,21 H 5 Q 4,21 4,20 V 4 Q 4,3 5,3 Z M 15,3 H 19 Q 20,3 20,4 V 20 Q 20,21 19,21 H 15 Q 14,21 14,20 V 4 Q 14,3 15,3 Z",
-            "previous" => "M 3,4 H 5 V 20 H 3 Z M 20,4 Q 21,3.4 21,5 V 19 Q 21,20.6 20,20 L 7,13 Q 5.5,12 7,11 Z",
-            "next" => "M 19,4 H 21 V 20 H 19 Z M 4,4 Q 3,3.4 3,5 V 19 Q 3,20.6 4,20 L 17,13 Q 18.5,12 17,11 Z",
+            "play" => "M 5,4.2 Q 5,1.35 7.5,2.8 L 21,10.55 Q 23.45,12 21,13.45 L 7.5,21.2 Q 5,22.65 5,19.8 Z",
+            "pause" => "M 6,2 H 9 Q 10.5,2 10.5,3.5 V 20.5 Q 10.5,22 9,22 H 6 Q 4.5,22 4.5,20.5 V 3.5 Q 4.5,2 6,2 Z M 15,2 H 18 Q 19.5,2 19.5,3.5 V 20.5 Q 19.5,22 18,22 H 15 Q 13.5,22 13.5,20.5 V 3.5 Q 13.5,2 15,2 Z",
+            "previous" => "F1 M 23.4,6.7 Q 23.4,4.95 21.9,5.8 L 12.4,11.25 Q 11.1,12 12.4,12.75 L 21.9,18.2 Q 23.4,19.05 23.4,17.3 Z M 12.3,6.7 Q 12.3,4.95 10.8,5.8 L 1.3,11.25 Q 0,12 1.3,12.75 L 10.8,18.2 Q 12.3,19.05 12.3,17.3 Z",
+            "next" => "F1 M .6,6.7 Q .6,4.95 2.1,5.8 L 11.6,11.25 Q 12.9,12 11.6,12.75 L 2.1,18.2 Q .6,19.05 .6,17.3 Z M 11.7,6.7 Q 11.7,4.95 13.2,5.8 L 22.7,11.25 Q 24,12 22.7,12.75 L 13.2,18.2 Q 11.7,19.05 11.7,17.3 Z",
             "translate" => "M 4,7.5 H 15 M 9.5,5 V 7.5 M 13,7.5 Q 11.5,14.25 4.5,17.25 M 6.5,10.5 Q 8,13.5 11,15 M 12.5,21.5 L 17.25,11.5 L 22,21.5 M 14.2,18 H 20.3",
             "shuffle" => "M 3,6 H 6 C 10,6 14,18 18,18 H 21 M 17,14 L 21,18 L 17,22 M 3,18 H 6 C 10,18 14,6 18,6 H 21 M 17,2 L 21,6 L 17,10",
             "repeat" => "M 4,10 V 8 Q 4,5 7,5 H 20 M 16,1 L 20,5 L 16,9 M 20,14 V 16 Q 20,19 17,19 H 4 M 8,15 L 4,19 L 8,23",
             "sequential" => "M 3,5.1 H 16 V 3 L 21,6 L 16,9 V 6.9 H 3 Z M 3,17.1 H 16 V 15 L 21,18 L 16,21 V 18.9 H 3 Z",
             // Lucide's heart-pulse (ISC License), for NetEase's heart mode.
             "heartbeat" => "M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5 M3.22 13H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27",
-            "like" or "liked" => "M 12,20.5 C 12,20.5 3,15 3,8.8 C 3,6 5.2,3.8 7.9,3.8 C 9.6,3.8 11.1,4.7 12,6.1 C 12.9,4.7 14.4,3.8 16.1,3.8 C 18.8,3.8 21,6 21,8.8 C 21,15 12,20.5 12,20.5 Z",
+            "like" or "liked" => "M12 20.25 C11.55 20.25 3 14.66 3 8.86 C3 5.94 5.16 3.9 7.93 3.9 C9.7 3.9 11.14 4.77 12 6.24 C12.86 4.77 14.30 3.9 16.07 3.9 C18.84 3.9 21 5.94 21 8.86 C21 14.66 12.45 20.25 12 20.25 Z",
             _ => "M 9,18 V 5.5 L 20,3.3 V 16 M 9,18 A 3,3 0 1 1 3,18 A 3,3 0 1 1 9,18 M 20,16 A 3,3 0 1 1 14,16 A 3,3 0 1 1 20,16"
         };
         bool filled = name is "play" or "pause" or "previous" or "next" or "sequential" or "liked";
         var path = new Path { Data = Geometry.Parse(data), Fill = filled ? brush ?? UI.Brush(Look.Primary) : null,
-            Stroke = filled ? null : brush ?? UI.Brush(Look.Secondary), StrokeThickness = name == "translate" ? 2 : 1.8, StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round, StrokeLineJoin = PenLineJoin.Round };
+            Stroke = filled ? null : brush ?? UI.Brush(Look.Secondary), StrokeThickness = name == "translate" ? 2 : name == "like" ? 1.55 : 1.8, StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round, StrokeLineJoin = PenLineJoin.Round };
         // The heart shapes are asymmetric. Centre the painted bounds, including the outline, in the 24-unit canvas.
         if (name is "like" or "liked" or "heartbeat")
         {
@@ -74,24 +75,35 @@ internal static class MusicVisuals
         }
         return Icon("translate", size, UI.Brush(PanelTheme.ToColor(ink)), look);
     }
-    // The four speakers, parsed once and frozen: the icon is drawn again whenever the level crosses a third or the look changes.
-    private static readonly Geometry[] SpeakerShapes = [.. new[]
+    // A compact solid cone with a separate, fine round-ended wave stroke.
+    private static Geometry FrozenSpeaker(string path)
     {
-        " M 14.5,10 L 18.5,14 M 18.5,10 L 14.5,14",
-        " M 13.5,9.5 Q 15,12 13.5,14.5",
-        " M 13.5,9.5 Q 15,12 13.5,14.5 M 16.5,7.5 Q 18.5,12 16.5,16.5",
-        " M 13.5,9.5 Q 15,12 13.5,14.5 M 16.5,7.5 Q 18.5,12 16.5,16.5 M 19.5,5.5 Q 22,12 19.5,18.5"
-    }.Select(waves => { var shape = Geometry.Parse("M 3,9 H 6.5 L 11,5 V 19 L 6.5,15 H 3 Z" + waves); shape.Freeze(); return shape; })];
-    // The player's own volume: a speaker whose right side carries one more wave for each level of three, and a cross when it
-    // is silent: none up to 30%, one up to 70%, then all three.
+        var g = Geometry.Parse(path);
+        g.Freeze();
+        return g;
+    }
+    private static readonly Geometry SpeakerBody = FrozenSpeaker(
+        "M 2.4,10 Q 2.4,8.5 3.9,8.5 H 6.4 L 10.6,4.9 Q 12.35,3.55 12.35,5.75 V 18.25 Q 12.35,20.45 10.6,19.1 L 6.4,15.5 H 3.9 Q 2.4,15.5 2.4,14 Z");
+    private const string NearWave = "M 15.15,9.5 Q 17.1,12 15.15,14.5 ";
+    private const string MidWave = "M 17.65,7.45 Q 21,12 17.65,16.55 ";
+    private static readonly Geometry[] SpeakerWaves =
+    [
+        FrozenSpeaker("M 16,9.6 L 20.8,14.4 M 16,14.4 L 20.8,9.6"),
+        FrozenSpeaker(NearWave),
+        FrozenSpeaker(NearWave + MidWave),
+        FrozenSpeaker(NearWave + MidWave + "M 20,5.4 Q 24.7,12 20,18.6")
+    ];
+
     internal static FrameworkElement VolumeIcon(double level, double size, Brush brush, PanelLook look)
     {
-        var path = new Path
+        var canvas = new Canvas { Width = 24, Height = 24 };
+        canvas.Children.Add(new Path { Data = SpeakerBody, Fill = brush });
+        canvas.Children.Add(new Path
         {
-            Data = SpeakerShapes[level <= .001 ? 0 : level < .30 ? 1 : level < .70 ? 2 : 3], Stroke = brush, StrokeThickness = 2,
-            StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round, StrokeLineJoin = PenLineJoin.Round
-        };
-        var canvas = new Canvas { Width = 24, Height = 24 }; canvas.Children.Add(path);
+            Data = SpeakerWaves[level <= .001 ? 0 : level < .30 ? 1 : level < .70 ? 2 : 3],
+            Stroke = brush, StrokeThickness = look.HighContrast ? 1.9 : 1.55,
+            StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round
+        });
         return new Viewbox { Width = size, Height = size, Child = canvas };
     }
     // `under` is the artwork already on screen when the cover changes: it stays beneath the new picture so the page never
@@ -99,18 +111,20 @@ internal static class MusicVisuals
     internal static Border Cover(BitmapSource? image, double size, double radius, bool outlined = false, PanelLook? look = null, BitmapSource? under = null)
     {
         var Look = look ?? PanelTheme.Main;
-        double corner = Look.Corner(radius);
+        double corner = Look.Corner(Math.Min(size*.36,Math.Max(size*.255,radius*1.35)));
         var content = new ClipGrid { Background = UI.Brush(Look.Hex("coverPlaceholder")) };
         bool keepsUnder = under is not null && image is not null && !ReferenceEquals(under, image);
         if (keepsUnder) content.Children.Add(new ClipImage { Source = under, Stretch = Stretch.UniformToFill });
         Image? foreground = null;
         if (image is not null) { foreground = new ClipImage { Source = image, Stretch = Stretch.UniformToFill }; content.Children.Add(foreground); }
         else content.Children.Add(Icon("music", size * .34, look: Look));
-        if (outlined) content.Children.Add(new Rectangle { Stroke = UI.Brush(Look.Hex("coverOutline")), StrokeThickness = 1, RadiusX = corner, RadiusY = corner, Margin = new Thickness(.5), IsHitTestVisible = false });
-        var clip = new RectangleGeometry(new Rect(0, 0, size, size), corner, corner);
-        if (corner == 0) PixelClip.SetWindow(content, clip);
-        else content.Clip = clip;
-        var border = new Border { Width = size, Height = size, CornerRadius = new CornerRadius(corner), Child = content };
+        var corners = new CornerRadius(corner);
+        if (outlined) content.Children.Add(new System.Windows.Shapes.Path {
+            Data = IslandBorder.BuildOutline(size,size,0,corners,.5,bend:.5), Stroke = UI.Brush(Look.Hex("coverOutline")),
+            StrokeThickness = 1, IsHitTestVisible = false });
+        if (corner == 0) PixelClip.SetWindow(content, new RectangleGeometry(new Rect(0,0,size,size)));
+        else content.Clip = IslandBorder.BuildOutline(size,size,0,corners,bend:.5);
+        var border = new SolarBorder { Width = size, Height = size, CornerRadius = new CornerRadius(corner), Child = content };
         if (keepsUnder) border.Tag = foreground;
         return border;
     }

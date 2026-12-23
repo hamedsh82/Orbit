@@ -1,3 +1,6 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
+// Modified for Solar Extras.
+// Modified for BrimDeck Solar (Jalali display).
 using System.Globalization;
 using System.Windows;
 using System.Windows.Automation;
@@ -75,7 +78,7 @@ internal sealed partial class PlannerPage : ClipGrid
         if (!_started)
         {
             _started = true;
-            _day = Today; _month = new DateOnly(_day.Year, _day.Month, 1);
+            _day = Today; _month = Solar.First(_day);
             _view = settings.AgendaView; _blocks = settings.AgendaBlocks;
         }
         _width = width; _height = height;
@@ -83,7 +86,7 @@ internal sealed partial class PlannerPage : ClipGrid
         double cell = _layout == AgendaLayout.Wide ? AgendaCalendar.CellHeightFor(height) : AgendaCalendar.CellHeight;
         bool cellChanged = cell != _cell;
         _cell = cell;
-        string look = string.Join('|', Look.Generation, Loc.Language, SystemParameters.HighContrast);
+        string look = string.Join('|', Look.Generation, Loc.Language, SystemParameters.HighContrast, AgendaCenter.Habits.SolarExtras);
         if (look != _lookKey) { _lookKey = look; Restyle(); }
         // A resize keeps the frame and the contents: the cells' height redraws the month alone, the width only sets the columns.
         string frame = string.Join('|', _layout, look);
@@ -105,7 +108,7 @@ internal sealed partial class PlannerPage : ClipGrid
     {
         var habits = AgendaCenter.Habits;
         return string.Join('|', Book.Revision, _day, _month, _view, _blocks, Today, Center.ReadState, Center.SaveFailed, _marked,
-            _editorFor, _editingTodo, _addDayPicked, _addDay, _noteTyping, habits.AgendaWeekStart, habits.AgendaDoneTodos);
+            _editorFor, _editingTodo, _addDayPicked, _addDay, _noteTyping, habits.DisplayWeekStart, habits.AgendaDoneTodos, habits.SolarExtras);
     }
 
     // What the page shows besides its frame; a change of any of it draws the page's contents again.
@@ -137,6 +140,8 @@ internal sealed partial class PlannerPage : ClipGrid
         _shownKey = key;
         if (_view != AgendaView.Note) SaveNote();
         ShowHeads();
+        if(_iranLine is {} line)
+            line.Show(_day,Today,AgendaCenter.Habits.SolarExtras,UI.Brush(Look.Primary));
         ShowStatus();
         ShowBody(baseKey, now);
         ShowFooter();
@@ -198,7 +203,11 @@ internal sealed partial class PlannerPage : ClipGrid
         var grid = new Grid();
         foreach (var height in new[] { GridLength.Auto, GridLength.Auto, GridLength.Auto, new GridLength(1, GridUnitType.Star), GridLength.Auto })
             grid.RowDefinitions.Add(new RowDefinition { Height = height });
-        grid.Children.Add(head);
+        var top=new StackPanel();
+        top.Children.Add(head);
+        _iranLine=new SolarBadges();
+        top.Children.Add(_iranLine);
+        grid.Children.Add(top);
         if (week is not null) { Grid.SetRow(week, 1); grid.Children.Add(week); }
         _status.Margin = new Thickness(0, gap, 0, 0);
         Grid.SetRow(_status, 2); grid.Children.Add(_status);
@@ -227,13 +236,14 @@ internal sealed partial class PlannerPage : ClipGrid
 
     // ---- The heads ----
 
+    private SolarBadges? _iranLine;
     private void ShowHeads()
     {
         var today = Today;
         switch (_layout)
         {
             case AgendaLayout.Wide:
-                Head(_monthHead, Title(AgendaText.Month(_month.Year, _month.Month)), null, _month != new DateOnly(today.Year, today.Month, 1), Loc.T("上个月", "Previous month"), Loc.T("下个月", "Next month"), -1, false);
+                Head(_monthHead, MonthTitle(_month), null, _day != today || _month != Solar.First(today), Loc.T("上个月", "Previous month"), Loc.T("下个月", "Next month"), -1, false);
                 Head(_dayHead, DayTitle(), Switches(), false, null, null, 0, false);
                 ShowCalendar();
                 break;
@@ -242,13 +252,12 @@ internal sealed partial class PlannerPage : ClipGrid
                 var label = AgendaDraw.Label(Loc.T("完成", "Done"), 11.5, Look.Primary, FontWeights.SemiBold);
                 var done = AgendaDraw.Face(Look, label, Loc.T("完成", "Done"), EndNote, 20, 6, new Thickness(8, 0, 8, 0), Look.Fill);
                 AgendaDraw.Fit(done, label, 20);
-                Head(_monthHead, DayTitle(), done, false, null, null, 0, false);
+                Head(_monthHead, DayTitle(), done, _day != today, null, null, 0, false);
                 _week.Visibility = Visibility.Collapsed;
                 break;
             case AgendaLayout.Narrow:
                 _week.Visibility = Visibility.Visible;
-                var first = AgendaCenter.Habits.AgendaWeekStart;
-                Head(_monthHead, Title(AgendaText.Month(_day.Year, _day.Month)), null, AgendaCalendar.WeekStart(_day, first) != AgendaCalendar.WeekStart(today, first), Loc.T("上一周", "Previous week"), Loc.T("下一周", "Next week"), -7, true);
+                Head(_monthHead, MonthTitle(_day), null, _day != today, Loc.T("上一周", "Previous week"), Loc.T("下一周", "Next week"), -7, true);
                 ShowCalendar();
                 break;
             default:
@@ -258,6 +267,13 @@ internal sealed partial class PlannerPage : ClipGrid
     }
 
     // A head's title, centred in the head's height by its letters as drawn (InkCentredText), as the switches' words beside it are.
+    private FrameworkElement MonthTitle(DateOnly day)
+    {
+        var title = Title(Solar.Heading(day));
+        if (!Solar.Enabled) return title;
+        return new Viewbox { Child = title, Stretch = Stretch.Uniform, StretchDirection = System.Windows.Controls.StretchDirection.DownOnly,
+            HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Center, ToolTip = Solar.Heading(day) };
+    }
     private InkCentredText Title(string text) => AgendaDraw.Label(text, 15, Look.Primary, FontWeights.SemiBold);
 
     // The day's title and how far it is from today: "11月22日 周日  今天", one line that ends in an ellipsis where the head is short of room.
@@ -368,7 +384,7 @@ internal sealed partial class PlannerPage : ClipGrid
     {
         if (days) { Choose(_day.AddDays(direction)); return; }
         if (weeks) { Choose(_day.AddDays(7 * direction)); return; }
-        _month = _month.AddMonths(direction);
+        _month = Solar.Move(_month, direction);
         Show();
     }
 
@@ -377,12 +393,12 @@ internal sealed partial class PlannerPage : ClipGrid
     // Chooses a day: the month turns to it; what was typed for the day left is kept first.
     private void Choose(DateOnly day)
     {
-        if (day == _day && _month.Month == day.Month && _month.Year == day.Year) return;
+        if (day == _day && _month == Solar.First(day)) return;
         SaveNote();
         CommitTodo();
         DropEditor();
         _day = day;
-        _month = new DateOnly(day.Year, day.Month, 1);
+        _month = Solar.First(day);
         _addDayPicked = false;
         _eventOffset = _todoOffset = 0; _blockMinute = null;
         Show();
@@ -416,7 +432,7 @@ internal sealed partial class PlannerPage : ClipGrid
     {
         if (!_started) { _started = true; _blocks = _deck.PanelSettings.AgendaBlocks; }
         SaveNote(); CommitTodo(); DropEditor();
-        _day = reveal.Day; _month = new DateOnly(reveal.Day.Year, reveal.Day.Month, 1);
+        _day = reveal.Day; _month = Solar.First(reveal.Day);
         _addDayPicked = false;
         _view = reveal.View;
         var settings = _deck.PanelSettings;
@@ -445,7 +461,7 @@ internal sealed partial class PlannerPage : ClipGrid
     // A new layout, theme or language builds a new frame, which clears _calendarDrawn.
     private void ShowCalendar()
     {
-        var first = AgendaCenter.Habits.AgendaWeekStart;
+        var first = AgendaCenter.Habits.DisplayWeekStart;
         var today = Today;
         var key = (Book.Revision, Month: _month, Day: _day, Today: today, First: first, Cell: _cell);
         if (_calendarDrawn == key) return;
@@ -483,12 +499,12 @@ internal sealed partial class PlannerPage : ClipGrid
             var weekKey = (weekStart, Loc.Language, Look.Generation);
             if (_weekdaysDrawn != weekKey) { FillWeekdays(_weekdays, weekStart); _weekdaysDrawn = weekKey; }
         }
-        var first = AgendaCalendar.FirstShown(_month.Year, _month.Month, weekStart);
+        var first = AgendaCalendar.WeekStart(_month, weekStart);
         // Always six weeks, the month's days padded with the days before and after it, so every month fills the column alike.
         var marks = Book.Marks(first, 42);
         for (int i = 0; i < 42; i++)
         {
-            var cell = DayCell(marks[i], marks[i].Day.Month == _month.Month, _cell, week: false);
+            var cell = DayCell(marks[i], Solar.First(marks[i].Day) == _month, _cell, week: false);
             Grid.SetRow(cell, i / 7); Grid.SetColumn(cell, i % 7);
             _monthGrid.Children.Add(cell);
         }
@@ -523,14 +539,18 @@ internal sealed partial class PlannerPage : ClipGrid
             stack.Children.Add(name);
             stack.Margin = new Thickness(0, 3 - DayInset.Top, 0, 0);
         }
-        var figure = AgendaDraw.Words(day.Day.ToString(CultureInfo.InvariantCulture), 12.5, 17, today ? Look.Accent : inMonth ? Look.Primary : Look.Tertiary, today ? FontWeights.Bold : null);
+        var options=AgendaCenter.Habits.SolarExtras;
+        bool solar=Solar.Supported(day) && options.Enabled;
+        string? solarColor=solar && options.Holidays && IranDates.For(day).Holiday!=""?"#FF515C":
+            solar && options.Friday && day.DayOfWeek==DayOfWeek.Friday?"#F68B78":null;
+        var figure = AgendaDraw.Words(Solar.Read(day).Day.ToString(CultureInfo.InvariantCulture), 12.5, 17, solarColor ?? (today ? Look.Accent : inMonth ? Look.Primary : Look.Tertiary), today ? FontWeights.Bold : null);
         figure.TextAlignment = TextAlignment.Center;
         stack.Children.Add(figure);
         var marks = new StackPanel { Orientation = Orientation.Horizontal, Height = 5, Margin = new Thickness(0, 2, 0, 0), HorizontalAlignment = HorizontalAlignment.Center };
         void Add(FrameworkElement shape) { if (marks.Children.Count > 0) shape.Margin = new Thickness(3, 0, 0, 0); marks.Children.Add(shape); }
         if (mark.DayEvents) Add(new Ellipse { Width = 5, Height = 5, Fill = UI.Brush(Look.Accent) });
         if (mark.OpenTodos) Add(new Ellipse { Width = 5, Height = 5, Stroke = UI.Brush(AgendaDraw.Tint(Look.Primary, .8)), StrokeThickness = 1.2 });
-        if (mark.Note) Add(new Border { Width = 6, Height = 1.5, CornerRadius = new CornerRadius(1), Background = UI.Brush(AgendaDraw.Tint(Look.Primary, .7)), VerticalAlignment = VerticalAlignment.Center });
+        if (mark.Note) Add(new SolarBorder { Width = 6, Height = 1.5, CornerRadius = new CornerRadius(1), Background = UI.Brush(AgendaDraw.Tint(Look.Primary, .7)), VerticalAlignment = VerticalAlignment.Center });
         stack.Children.Add(marks);
         var cell = new Grid();
         cell.Children.Add(stack);
@@ -538,11 +558,13 @@ internal sealed partial class PlannerPage : ClipGrid
         // The chosen day's fill and the hover's keep DayInset from the cell's edges, so two fills side by side or one under the other
         // never touch, and a week's wide cell keeps its fill to MaxDayFill.
         bool selected = chosen, isOver = false, isDown = false;
-        var face = new Border { CornerRadius = new CornerRadius(Look.Corner(8)), Padding = new Thickness(0), Child = cell, Background = selected ? UI.Brush(Look.FillSelected) : Brushes.Transparent };
+        var face = new SolarBorder { CornerRadius = new CornerRadius(Look.Corner(8)), Padding = new Thickness(0), Child = cell, Background = selected ? UI.Brush(Look.FillSelected) : Brushes.Transparent };
         void Paint() => face.Background = isDown ? UI.Brush(Look.Hex("pressed")) : selected ? UI.Brush(Look.FillSelected) : isOver ? UI.Brush(Look.Hex("hover")) : Brushes.Transparent;
         var button = AgendaDraw.Bare(face, name2, () => Choose(day), (over, down) => { isOver = over; isDown = down; Paint(); });
         button.IsEnabledChanged += (_, _) => button.Opacity = button.IsEnabled ? 1 : .4;
         button.Margin = DayInset;
+        var info=IranDates.Describe(day,Today,options with { Nowruz=false,NextHoliday=false });
+        if(info.Length>0)button.ToolTip=info;
         if (week) button.MaxWidth = MaxDayFill;
         var slot = new Grid { Children = { button } };
         void Resize(double rowHeight)
@@ -555,7 +577,7 @@ internal sealed partial class PlannerPage : ClipGrid
         _calendarCells[day] = new CalendarCell(on => { selected = on; Paint(); }, Resize);
         // A longer event's line runs along the cells' feet outside the fills, unbroken from one day to the next.
         if (mark.InSpan)
-            slot.Children.Add(new Border
+            slot.Children.Add(new SolarBorder
             {
                 Height = 2, VerticalAlignment = VerticalAlignment.Bottom, Background = UI.Brush(Look.Accent), IsHitTestVisible = false,
                 Margin = new Thickness(mark.SpanStart ? 9 : 0, 0, mark.SpanEnd ? 9 : 0, 0), CornerRadius = new CornerRadius(mark.SpanStart ? 1 : 0, mark.SpanEnd ? 1 : 0, mark.SpanEnd ? 1 : 0, mark.SpanStart ? 1 : 0)

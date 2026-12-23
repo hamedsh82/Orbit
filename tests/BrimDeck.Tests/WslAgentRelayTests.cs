@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Diagnostics;
 using System.Net.Sockets;
 using System.Text;
@@ -71,7 +72,7 @@ internal static class WslAgentRelayTests
             return (await NoticeFrames.ExchangeAsync(stream, message, TimeSpan.FromSeconds(5))).Reply;
         }, _ => (null, 1, false), "unreachable", "not receiving")
         {
-            Name = "brim",
+            Name = "orbit-cli",
             Input = hookInput is null ? null : () => new MemoryStream(Encoding.UTF8.GetBytes(hookInput))
         };
 
@@ -106,8 +107,8 @@ internal static class WslAgentRelayTests
     {
         await using var agent = new Agent(Accept);
         var report = await Brim(agent.Sender(), "agent", "report", "--tool", "WSL Script", "--session", "r1", "--state", "working", "--title", "via socket");
-        check("WSL agent: brim agent report through the agent's socket is delivered (exit 0, nothing refused)", report.Code == 0 && report.Errors.Length == 0);
-        check("WSL agent: the report reaches BrimDeck's side as an agent message with its tool, session and state",
+        check("WSL agent: orbit-cli agent report through the agent's socket is delivered (exit 0, nothing refused)", report.Code == 0 && report.Errors.Length == 0);
+        check("WSL agent: the report reaches Orbit's side as an agent message with its tool, session and state",
             agent.Relayed is [{ Type: NoticeTypes.Agent, Session: "r1", State: "working", Title: "via socket" } relayed] && !string.IsNullOrEmpty(relayed.AppId));
         var status = await Brim(agent.Sender(), "status");
         check("WSL agent: status is still answered by the agent itself", status.Code == 0 && status.Printed.Contains("agent server") && agent.Relayed.Count == 1);
@@ -133,7 +134,7 @@ internal static class WslAgentRelayTests
         var prompt = await Brim(agent.Sender("{\"hook_event_name\":\"UserPromptSubmit\",\"session_id\":\"cc-w\",\"cwd\":\"/home/u/demo\",\"transcript_path\":\"/home/u/cc-w.jsonl\",\"prompt\":\"中文 prompt 🚀\"}"), "hook", "claude");
         AgentSession? session;
         lock (sessions) session = sessions.Find("claude", "cc-w");
-        check("WSL agent: Claude Code's hooks through the agent give BrimDeck the session, working on its prompt, in its project",
+        check("WSL agent: Claude Code's hooks through the agent give Orbit the session, working on its prompt, in its project",
             start.Code == 0 && prompt.Code == 0 && session is { State: AgentState.Working, Prompt: "中文 prompt 🚀", Project: "demo" });
         var end = await Brim(agent.Sender("{\"hook_event_name\":\"SessionEnd\",\"session_id\":\"cc-w\",\"cwd\":\"/home/u/demo\",\"reason\":\"exit\"}"), "hook", "claude");
         lock (sessions) session = sessions.Find("claude", "cc-w");
@@ -155,7 +156,7 @@ internal static class WslAgentRelayTests
         var report = await Brim(agent.Sender(), "agent", "report", "--tool", "X", "--session", "o1", "--state", "working");
         check("WSL agent: an older agent that refuses agent messages leaves the hook to exit 0 at once with nothing printed",
             hook.Code == 0 && hook.Printed.Trim().Length == 0 && hook.Ms < 5000);
-        check("WSL agent: brim agent report through an older agent says it was refused (exit 2)", report.Code == NotifyCli.Refused && report.Errors.Contains("unknown-type"));
+        check("WSL agent: orbit-cli agent report through an older agent says it was refused (exit 2)", report.Code == NotifyCli.Refused && report.Errors.Contains("unknown-type"));
     }
 
     // The ask a hook sends to be answered: captured as brim hook makes it.
@@ -171,7 +172,7 @@ internal static class WslAgentRelayTests
         Console.SetOut(new StringWriter());
         try { NotifyCli.RunAsync(BrimCommandLine.Parse(["hook", format]), sender).Wait(TimeSpan.FromSeconds(10)); }
         finally { Console.SetOut(output); }
-        return ask ?? throw new InvalidOperationException("FAIL: brim hook " + format + " sent no ask");
+        return ask ?? throw new InvalidOperationException("FAIL: orbit-cli hook " + format + " sent no ask");
     }
 
     private static string Permission(string session) => "{\"hook_event_name\":\"PermissionRequest\",\"session_id\":\"" + session + "\",\"cwd\":\"/home/u/demo\",\"transcript_path\":\"/home/u/" + session
@@ -221,7 +222,7 @@ internal static class WslAgentRelayTests
             NoticeIntake.RefusalFromAgent(report, true, distroOn: false) == "distro-off" && NoticeIntake.RefusalFromAgent(new NoticeMessage { Type = NoticeTypes.Agent, Origin = "cli", EventId = "a2", AppId = "claude" }, true, true) is not null);
         check("WSL agent: a notice is still refused with notices off, before the distribution is looked at",
             NoticeIntake.RefusalFromAgent(notice, false, false) == "notices-off" && NoticeIntake.RefusalFromAgent(notice, true, false) == "distro-off");
-        check("WSL agent: a refused report is answered, so brim hears why at once instead of waiting for the agent's no-reply",
+        check("WSL agent: a refused report is answered, so orbit-cli hears why at once instead of waiting for the agent's no-reply",
             NoticeIntake.AnswersFromAgent(report) && NoticeIntake.AnswersFromAgent(notice) && !NoticeIntake.AnswersFromAgent(new NoticeMessage { Type = NoticeTypes.Agent, Origin = "dbus", EventId = "x" }));
         // Bridge-layer frame reader (ReadAgentFramesAsync) must answer malformed CLI agent messages with bad-agent immediately
         // instead of dropping silently and letting the Linux relay wait 8s for no-reply, while still forwarding subsequent valid frames.

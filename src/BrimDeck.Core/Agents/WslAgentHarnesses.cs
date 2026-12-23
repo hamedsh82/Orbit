@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Text.Json.Serialization;
 
 namespace BrimDeck.Core.Agents;
@@ -6,8 +7,8 @@ namespace BrimDeck.Core.Agents;
 public sealed record WslAgentEntry(string HarnessId, string Distro, string Home)
 {
     [JsonIgnore] public string Key => $"wsl:{Distro}:{Home}:{HarnessId}";
-    [JsonIgnore] public string BrimPath => Home.TrimEnd('/') + "/.local/bin/brim";
-    [JsonIgnore] public string AgentPath => Home.TrimEnd('/') + "/.local/share/brimdeck/brimdeck-agent";
+    [JsonIgnore] public string BrimPath => Home.TrimEnd('/') + "/.local/bin/orbit-cli";
+    [JsonIgnore] public string AgentPath => Home.TrimEnd('/') + "/.local/share/orbit/orbit-agent";
 
     public string UncHome(string? wslRoot = null)
     {
@@ -35,8 +36,8 @@ public sealed record WslAgentEntry(string HarnessId, string Distro, string Home)
     {
         fileExists ??= File.Exists;
         string home = UncHome(wslRoot);
-        return fileExists(Path.Combine(home, ".local", "bin", "brim"))
-            && fileExists(Path.Combine(home, ".local", "share", "brimdeck", "brimdeck-agent"));
+        return fileExists(Path.Combine(home, ".local", "bin", "orbit-cli"))
+            && fileExists(Path.Combine(home, ".local", "share", "orbit", "orbit-agent"));
     }
 }
 

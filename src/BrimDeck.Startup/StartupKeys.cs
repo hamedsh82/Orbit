@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.IO;
 using Microsoft.Win32;
 
@@ -13,8 +14,8 @@ namespace BrimDeck.Startup;
 //   not run by itself.
 internal static class StartupKeys
 {
-    public const string ServiceName = "BrimDeckStartup", ExeName = "BrimDeck.Startup.exe", FolderName = "BrimDeck Startup";
-    public const string UsersKey = @"SOFTWARE\BrimDeck\Startup\Users", UserKey = @"Software\BrimDeck\Startup", PathValue = "Path";
+    public const string ServiceName = "OrbitStartup", ExeName = "Orbit.Startup.exe", FolderName = "Orbit Startup";
+    public const string UsersKey = @"SOFTWARE\Orbit\Startup\Users", UserKey = @"Software\Orbit\Startup", PathValue = "Path";
     // BrimDeck started with it ends quietly when it already runs in the session.
     public const string AutostartSwitch = "--autostart";
 
@@ -41,5 +42,5 @@ internal static class StartupKeys
     }
 
     public static bool Usable(string path) => Path.IsPathFullyQualified(path) && File.Exists(path)
-        && string.Equals(Path.GetFileName(path), "BrimDeck.exe", StringComparison.OrdinalIgnoreCase);
+        && string.Equals(Path.GetFileName(path), "Orbit.exe", StringComparison.OrdinalIgnoreCase);
 }

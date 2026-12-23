@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.ComponentModel;
 using System.Runtime.InteropServices;
 using System.Windows.Interop;
@@ -37,7 +38,7 @@ internal static class DisplayPower
         if (NoticeQuiet.SessionLocked() == true && Watch.Lock(true)) dispatcher.BeginInvoke(Raise);
         try
         {
-            _window = new HwndSource(new HwndSourceParameters("BrimDeck display") { WindowStyle = unchecked((int)0x80000000), ExtendedWindowStyle = 0x80 | 0x08000000, Width = 0, Height = 0 });
+            _window = new HwndSource(new HwndSourceParameters("Orbit display") { WindowStyle = unchecked((int)0x80000000), ExtendedWindowStyle = 0x80 | 0x08000000, Width = 0, Height = 0 });
             _window.AddHook(PowerMessage);
             Register();
         }

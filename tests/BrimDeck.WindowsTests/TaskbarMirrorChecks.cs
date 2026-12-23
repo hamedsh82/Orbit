@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Interop;
@@ -25,7 +26,7 @@ internal static class TaskbarMirrorChecks
             if (!mirror.Available) { Console.WriteLine("EXCLUDED: window bands unavailable."); return; }
             // Only manipulate a lens created by this thread, even with BrimDeck running alongside the tests.
             nint lens = 0;
-            while ((lens = FindWindowEx(0, lens, "BrimDeckTaskbarMirror", null)) != 0)
+            while ((lens = FindWindowEx(0, lens, "OrbitTaskbarMirror", null)) != 0)
                 if (GetWindowThreadProcessId(lens, out _) == GetCurrentThreadId()) break;
             check("mirror: visible over the covered part", lens != 0 && IsWindowVisible(lens));
             if (lens == 0) return;

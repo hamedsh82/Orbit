@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using BrimDeck.Core;
 
 // Theme hover-mark motion configuration, validation warnings, color resolution, gating,
@@ -43,7 +44,7 @@ internal static class ThemeMotionTests
         check("A press-only theme with zero strength subscribes to no motion",
             !Custom("""{ "motion": { "press": "sink", "pressStrength": 0 } }""").Motion.AnyInteraction);
         var actions = ThemeMotion.Default with { Press = PressFx.Shade, Focus = FocusFx.Ring };
-        check("Press and focus follow BrimDeck animations and high contrast independently of Windows animation effects",
+        check("Press and focus follow Orbit animations and high contrast independently of Windows animation effects",
             MotionGate.Interaction(MotionConditions.Allowed(true, false), actions)
             && !MotionGate.Interaction(MotionConditions.Allowed(false, false), actions)
             && !MotionGate.Interaction(MotionConditions.Allowed(true, true), actions));
@@ -63,7 +64,7 @@ internal static class ThemeMotionTests
         var nightCopy = PanelThemes.Parse(PanelThemes.FillTemplate("copy", Palette("github-dark"), "github-dark", nightSource));
         var daySource = PanelThemes.Parse("""{ "id": "own", "motion": { "hover": "lift", "hoverStrength": 0.2, "press": "shade", "pressStrength": 0.25, "focus": "ring", "pace": 1.3, "color": "#336699", "secondary": "rim" } }""");
         var dayStart = PanelThemes.Build("own", daySource);
-        var copyFolder = Directory.CreateTempSubdirectory("brimdeck-motion-copy").FullName;
+        var copyFolder = Directory.CreateTempSubdirectory("orbit-motion-copy").FullName;
         try
         {
             var ownInfo = new PanelThemeInfo("own", PanelThemeKind.Custom, daySource, Path.Combine(copyFolder, "own.json"), null);
@@ -77,7 +78,7 @@ internal static class ThemeMotionTests
 
         string Problem(string json)
         {
-            var folder = Directory.CreateTempSubdirectory("brimdeck-motion").FullName;
+            var folder = Directory.CreateTempSubdirectory("orbit-motion").FullName;
             try { File.WriteAllText(Path.Combine(folder, "t.json"), json); return PanelThemes.LoadFolder(folder).Single().Error ?? ""; }
             finally { Directory.Delete(folder, true); }
         }

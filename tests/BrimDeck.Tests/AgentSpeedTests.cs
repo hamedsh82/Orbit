@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using BrimDeck.Core.Agents;
@@ -148,7 +149,7 @@ internal static class AgentSpeedTests
             set && kept.Turns[^1] is { End: AgentTurnEnd.Done, Speed: { } done } && done == speed && saved.Turns[^1].Speed == speed && older.Speed is null);
 
         // Codex's transcript is found by the session's id in the folder of the day it began.
-        var home = Path.Combine(Path.GetTempPath(), "BrimDeck-CodexRollouts-" + Guid.NewGuid().ToString("N"));
+        var home = Path.Combine(Path.GetTempPath(), "Orbit-CodexRollouts-" + Guid.NewGuid().ToString("N"));
         try
         {
             const string id = "01a27f22-3001-74b1-808f-6a531692794a";
@@ -193,12 +194,12 @@ internal static class AgentSpeedTests
             && AgentSpeed.FromWire(new AgentSpeed(5, 0, 7, 300, 4000, 2).ToWire()) == new AgentSpeed(5, 0, 7, 300, 4000, 2));
 
         var sessions = new AgentSessions();
-        check("TurnSpeed: a speed for a session BrimDeck does not know goes nowhere", sessions.Speed(Agent(null, speed: wire)) == TurnSpeedResult.NoSession);
+        check("TurnSpeed: a speed for a session Orbit does not know goes nowhere", sessions.Speed(Agent(null, speed: wire)) == TurnSpeedResult.NoSession);
         sessions.Apply(Agent("working", title: "first", turn: "t1"), t0);
         sessions.Apply(Agent("done"), t0.AddMinutes(1));
         sessions.Apply(Agent("working", title: "second"), t0.AddMinutes(2));
         var turns = sessions.Find("mytool", "s1")!.Turns;
-        check("TurnSpeed: a turn keeps the TurnId of the report that started it, else gets one of BrimDeck's own",
+        check("TurnSpeed: a turn keeps the TurnId of the report that started it, else gets one of Orbit's own",
             turns.Count == 2 && turns[0].Id == "t1" && turns[1].Id is { Length: > 0 } own && own != "t1");
 
         // By TurnId, a turn before the last; without it, the last; a state alone is left as it was.
@@ -213,7 +214,7 @@ internal static class AgentSpeedTests
 
         // BrimDeck's own reading of the records is weaker than what a hook or a script reports, and gives way to it.
         var read = new NoticeTurnSpeed { Output = 999, Ms = 9000 };
-        check("TurnSpeed: what BrimDeck reads from the records does not replace a reported speed",
+        check("TurnSpeed: what Orbit reads from the records does not replace a reported speed",
             sessions.Speed(Agent(null, turn: "t1", speed: read, source: AgentSourceKinds.Transcript)) == TurnSpeedResult.Kept
             && sessions.Find("mytool", "s1")!.Turns[0].Speed is { Output: 1200 });
         sessions.Apply(Agent("working", title: "third", turn: "t3"), t0.AddMinutes(4));
@@ -232,13 +233,13 @@ internal static class AgentSpeedTests
         var plain = Hook("""{"hook_event_name":"PostToolUse","session_id":"h1","tool_name":"Bash","tool_input":{"command":"ls"}}""");
         var bad = Hook("""{"hook_event_name":"PostToolUse","session_id":"h1","tool_name":"Bash","tool_input":{"command":"ls"},"turn_speed":{"output_tokens":"1840","gen_ms":19200}}""");
         var noGen = Hook("""{"hook_event_name":"PostToolUse","session_id":"h1","tool_name":"Bash","tool_input":{"command":"ls"},"turn_speed":{"output_tokens":5}}""");
-        check("brim hook: turn_speed in an event's input goes with its report; none, or one not whole numbers, gives no speed",
+        check("orbit-cli hook: turn_speed in an event's input goes with its report; none, or one not whole numbers, gives no speed",
             stop.Report is { State: "done", TurnId: null, TurnSpeed: { Output: 1840, Ms: 19200, Responses: 3, CacheRead: 800, Input: null } }
             && plain.Report is { TurnSpeed: null } && bad.Report is { TurnSpeed: null } && noGen.Report is { TurnSpeed: null });
         var hooked = new AgentSessions();
         hooked.Apply(Hook("""{"hook_event_name":"UserPromptSubmit","session_id":"h1","prompt":"go"}""").Report!, t0);
         hooked.Apply(stop.Report!, t0.AddMinutes(1));
-        check("brim hook: the speed a hook gives shows on the turn the event ends, from the hook",
+        check("orbit-cli hook: the speed a hook gives shows on the turn the event ends, from the hook",
             hooked.Find("my-agent", "h1")!.Turns[^1] is { End: AgentTurnEnd.Done, Speed: { Output: 1840, Millis: 19200 }, SpeedSource: AgentSourceKinds.Hook }
             && !AgentSpeedFeeds.Supports("my-agent"));
 
@@ -246,10 +247,10 @@ internal static class AgentSpeedTests
         static NotifyCommand Brim(params string[] args) => BrimCommandLine.Parse(args);
         var alone = Brim("agent", "report", "--tool", "My Tool", "--session", "s1", "--turn", "t1", "--output-tokens", "1200", "--gen-ms", "12000", "--responses", "3", "--cache-read", "800");
         var both = Brim("agent", "report", "--tool", "My Tool", "--session", "s1", "--state", "done", "--output-tokens", "5", "--gen-ms", "100");
-        check("brim agent report: --output-tokens and --gen-ms report a turn's speed, with or without --state",
+        check("orbit-cli agent report: --output-tokens and --gen-ms report a turn's speed, with or without --state",
             alone is { Kind: NotifyCommandKind.Send, Message: { State: null, TurnId: "t1", TurnSpeed: { Output: 1200, Ms: 12000, Responses: 3, CacheRead: 800, Input: null } } }
             && both is { Kind: NotifyCommandKind.Send, Message: { State: "done", TurnSpeed.Output: 5 } } && NoticeProtocol.Validate(alone.Message!) is null);
-        check("brim agent report: a speed needs both --output-tokens and --gen-ms, the counts need them, and a report needs a state or a speed",
+        check("orbit-cli agent report: a speed needs both --output-tokens and --gen-ms, the counts need them, and a report needs a state or a speed",
             Brim("agent", "report", "--tool", "T", "--session", "s", "--output-tokens", "5").Kind == NotifyCommandKind.Error
             && Brim("agent", "report", "--tool", "T", "--session", "s", "--gen-ms", "5").Kind == NotifyCommandKind.Error
             && Brim("agent", "report", "--tool", "T", "--session", "s", "--state", "working", "--responses", "2").Kind == NotifyCommandKind.Error
@@ -263,7 +264,7 @@ internal static class AgentSpeedTests
     // sends each speed that changed as a report of the session's last turn (WslSpeedWatcher).
     private static void Wsl(Action<string, bool> check)
     {
-        var folder = Path.Combine(Path.GetTempPath(), "BrimDeck-WslSpeed-" + Guid.NewGuid().ToString("N"));
+        var folder = Path.Combine(Path.GetTempPath(), "Orbit-WslSpeed-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(folder);
         try
         {

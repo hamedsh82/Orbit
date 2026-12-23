@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Diagnostics;
 using System.Net;
 using System.Net.Sockets;
@@ -36,7 +37,7 @@ await CloudyConnectionTests.RunAsync(Check);
 KugouConnectionTests.Run(Check);
 using var self = Process.GetCurrentProcess();
 var owner = new NeteaseProcess(self.Id, self.StartTime.ToUniversalTime().Ticks, self.MainModule!.FileName, null, 0);
-var root = Path.Combine(Path.GetTempPath(), "BrimDeck-MediaTests-" + Guid.NewGuid().ToString("N"));
+var root = Path.Combine(Path.GetTempPath(), "Orbit-MediaTests-" + Guid.NewGuid().ToString("N"));
 Directory.CreateDirectory(root);
 try
 {

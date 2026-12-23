@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 namespace BrimDeck.Core.Agents;
 
 // The brim.exe the coding agents' hooks run: the one beside BrimDeck.exe, unless the environment variable BRIMDECK_HOOK_BRIM
@@ -7,13 +8,13 @@ namespace BrimDeck.Core.Agents;
 // brim.exe (BrimDeck tells its own hooks by that name) or names no file is passed over.
 public static class HookBrim
 {
-    public const string Variable = "BRIMDECK_HOOK_BRIM";
+    public const string Variable = "ORBIT_HOOK_BRIM";
 
     public static string Choose(string beside, string? variable, Func<string, bool> exists)
     {
         string named = (variable ?? "").Trim().Trim('"').Trim();
         if (named.Length == 0 || !Path.IsPathFullyQualified(named)) return beside;
         named = Path.GetFullPath(named);
-        return Path.GetFileName(named).Equals("brim.exe", StringComparison.OrdinalIgnoreCase) && exists(named) ? named : beside;
+        return Path.GetFileName(named).Equals("orbit-cli.exe", StringComparison.OrdinalIgnoreCase) && exists(named) ? named : beside;
     }
 }

@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Buffers.Binary;
 using System.ComponentModel;
 using System.IO;
@@ -66,7 +67,7 @@ internal sealed class ClipboardWatch : IDisposable
         public Hub()
         {
             // HWND_MESSAGE: a window that only receives messages.
-            _window = new HwndSource(new HwndSourceParameters("BrimDeck.ClipboardWatch") { ParentWindow = new IntPtr(-3), WindowStyle = 0, Width = 0, Height = 0 });
+            _window = new HwndSource(new HwndSourceParameters("Orbit.ClipboardWatch") { ParentWindow = new IntPtr(-3), WindowStyle = 0, Width = 0, Height = 0 });
             _window.AddHook(Hook);
             if (!AddClipboardFormatListener(_window.Handle)) { int error = Marshal.GetLastWin32Error(); _window.Dispose(); throw new Win32Exception(error); }
             _seen = GetClipboardSequenceNumber();

@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Globalization;
 using System.Net;
 using System.Net.Http.Headers;
@@ -55,7 +56,7 @@ public static class VolcengineArkUsage
     private const string BillingService = "billing", BillingVersion = "2022-01-01";
     // ListSeatInfos takes at most 100 seats a page; the seat usage actions take at most 1000 SeatIDs a request.
     private const int SeatPageSize = 100, MaxSeatPages = 50, SeatBatchSize = 1000, BillingRunning = 2;
-    private const string UserAgent = "BrimDeck/1.0";
+    private const string UserAgent = "Orbit/1.0";
 
     // Signing credentials; never shown or logged.
     public sealed record Credentials(string AccessKeyId, string SecretAccessKey, string SessionToken = "")
@@ -137,7 +138,7 @@ public static class VolcengineArkUsage
             {
                 ["client_id"] = ClientId,
                 ["scope"] = Scope,
-                ["device_info"] = "BrimDeck"
+                ["device_info"] = "Orbit"
             })
         };
         request.Headers.UserAgent.ParseAdd(UserAgent);

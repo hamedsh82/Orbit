@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Net.Sockets;
@@ -25,12 +26,12 @@ internal static class Program
                 idle = TimeSpan.FromMinutes(n);
             return await AgentHost.RunAsync(idle);
         }
-        bool brim = args is ["brim", ..];
-        s_name = brim ? "brim" : "brim-notify";
+        bool brim = args is ["orbit-cli", ..];
+        s_name = brim ? "orbit-cli" : "orbit-cli-notify";
         var command = brim ? BrimCommandLine.Parse(args[1..], Environment.GetEnvironmentVariable(BrimCommandLine.SourceVariable)) : NotifyCommandLine.Parse(args is ["notify", .. var rest] ? rest : args);
         return await NotifyCli.RunAsync(command, new NotifySender(Version, SendAsync, Start,
-            Unreachable: "BrimDeck could not be reached (is it running, with this distribution switched on under notices?).",
-            NotReceiving: "BrimDeck is not receiving notices from this distribution.")
+            Unreachable: "Orbit could not be reached (is it running, with this distribution switched on under notices?).",
+            NotReceiving: "Orbit is not receiving notices from this distribution.")
         {
             Name = s_name, Usage = brim ? BrimCommandLine.Usage : NotifyCommandLine.Usage, SendWaiting = SendWaitingAsync,
             SendQuick = message => SendAsync(message, quick: true)
@@ -38,7 +39,7 @@ internal static class Program
     }
 
     // The command's name in what it prints: brim, or brim-notify.
-    private static string s_name = "brim-notify";
+    private static string s_name = "orbit-cli-notify";
 
     internal static string Version => typeof(Program).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion.Split('+')[0] ?? "0";
 
@@ -49,7 +50,7 @@ internal static class Program
         var start = new ProcessStartInfo(path) { UseShellExecute = false };
         foreach (var argument in program.Skip(1)) start.ArgumentList.Add(argument);
         try { return (Process.Start(start), 127, false); }
-        catch (Win32Exception ex) { Console.Error.WriteLine("brim-notify: could not start " + program[0] + ": " + ex.Message); return (null, 127, false); }
+        catch (Win32Exception ex) { Console.Error.WriteLine("orbit-cli-notify: could not start " + program[0] + ": " + ex.Message); return (null, 127, false); }
     }
 
     // Through the running agent's socket; without it, through BrimDeck.Notify.exe on Windows (WSL interop), whose path BrimDeck
@@ -185,7 +186,7 @@ internal static class AgentPaths
 {
     // Without HOME there is no data folder: a shared place like /tmp could hold another user's bridge.json.
     public static string? Home => Environment.GetEnvironmentVariable("HOME") is { Length: > 0 } home && Path.IsPathRooted(home) ? home : null;
-    public static string? BridgeConfig => Home is { } home ? Path.Combine(home, ".local", "share", "brimdeck", "bridge.json") : null;
+    public static string? BridgeConfig => Home is { } home ? Path.Combine(home, ".local", "share", "orbit", "bridge.json") : null;
 
     // The CLI socket lives in the user's runtime directory, which only the user can enter. Without such a directory there is
     // no socket: a shared place like /tmp could be taken over by another user first, and brim-notify then reaches Windows
@@ -202,7 +203,7 @@ internal static class AgentPaths
             if (uid == Native.Unknown || Native.OwnerOf(runtime) != uid) return null;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return null; }
-        return Path.Combine(runtime, "brimdeck-notify.sock");
+        return Path.Combine(runtime, "orbit-notify.sock");
     }
 }
 

@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using BrimDeck.Core;
 using BrimDeck.Core.Notices;
 
@@ -49,12 +50,12 @@ internal static class NoticeFilterTests
     private static void Matching(Action<string, bool> check)
     {
         var notice = Windows("ByteDance.Trae", "TRAE", "任务完成 · 运行命令", "两步都完成了：命令 echo hello");
-        notice.Context = "D:\\Projects\\BrimDeck";
+        notice.Context = "D:\\Projects\\Orbit";
         var code = Windows("Microsoft.YourPhone", "手机连接", "短信", "您的验证码是 482193，5 分钟内有效");
         var (_, hiddenBody, _, _) = NoticeSearch.Words(code, true);
         check("Search: splits/dedups terms, matches all terms across fields, and excludes hidden verification codes",
             NoticeSearch.Terms("  trae  Build\ttrae ").SequenceEqual(["trae", "Build"]) && NoticeSearch.Terms("   ").Count == 0
-            && NoticeSearch.Matches(notice, ["运行命令", "ECHO", "trae", "brimdeck"], false) && !NoticeSearch.Matches(notice, ["trae", "invoice"], false)
+            && NoticeSearch.Matches(notice, ["运行命令", "ECHO", "trae", "orbit"], false) && !NoticeSearch.Matches(notice, ["trae", "invoice"], false)
             && !NoticeSearch.Matches(code, ["482193"], true) && NoticeSearch.Matches(code, ["482193"], false)
             && !hiddenBody.Contains("482193") && hiddenBody.Contains('•'));
     }
@@ -69,14 +70,14 @@ internal static class NoticeFilterTests
         string longBody = "你好，感谢注册我们的服务，请先完成邮箱验证再继续使用。欢迎使用 TRAE，你的账号已经开通，可以开始了";
         var deep = NoticeSearch.Hit("字节跳动", longBody, "Mail", "", trae, Chars(20));
         var app = NoticeSearch.Hit("任务完成 · 运行命令并提问", "两步都完成了：命令 echo hello", "TRAE", "", trae, Wide);
-        var context = NoticeSearch.Hit("已完成", "测试通过", "Claude Code", "D:\\Projects\\BrimDeck", ["brimdeck"], Wide);
+        var context = NoticeSearch.Hit("已完成", "测试通过", "Claude Code", "D:\\Projects\\Orbit", ["orbit"], Wide);
         var untitled = NoticeSearch.Hit("", "", "Backup Tool", "", ["backup"], Wide);
         var cut = NoticeSearch.Hit("x", new string('字', 400) + " trae", "App", "", trae, Wide, max: 160);
         check("Search hits: marks title/deep snippet/app/context/untitled previews, caps length, and merges overlapping marks",
             titled.TitleMarks.SequenceEqual([new TextMark(0, 4)]) && titled.PreviewMarks.Count == 0
             && deep.Preview.StartsWith(NoticeSearch.Ellipsis) && deep.Preview.Substring(deep.PreviewMarks[0].Start, 4) == "TRAE"
             && app.Preview == "TRAE · 两步都完成了：命令 echo hello" && app.PreviewMarks.SequenceEqual([new TextMark(0, 4)])
-            && context.Preview.StartsWith("D:\\Projects\\BrimDeck · ") && context.PreviewMarks.Count == 1
+            && context.Preview.StartsWith("D:\\Projects\\Orbit · ") && context.PreviewMarks.Count == 1
             && untitled is { Title: "Backup Tool", Preview: "Backup Tool", TitleMarks.Count: 1, PreviewMarks.Count: 1 }
             && cut.Preview.Length <= 160
             && NoticeSearch.Marks("Trae trae TRAE", ["tra", "rae"]).SequenceEqual([new TextMark(0, 4), new TextMark(5, 4), new TextMark(10, 4)]));

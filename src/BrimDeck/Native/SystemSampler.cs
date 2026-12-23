@@ -1,4 +1,5 @@
-﻿using System.Diagnostics;
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
+using System.Diagnostics;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Windows.Threading;
@@ -179,7 +180,7 @@ internal sealed class SystemSampler : IDisposable
                     lock (_lifetime)
                         if (--_readers == 0 && _disposed) ReleaseShared();
                 }
-            }) { IsBackground = true, Name = "BrimDeck system monitor", Priority = ThreadPriority.BelowNormal };
+            }) { IsBackground = true, Name = "Orbit system monitor", Priority = ThreadPriority.BelowNormal };
             // The shell's icon lookup (ProcessIcons) needs a single-threaded apartment.
             thread.SetApartmentState(ApartmentState.STA);
             thread.Start();

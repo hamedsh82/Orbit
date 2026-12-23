@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Globalization;
 using System.Windows;
 using System.Windows.Automation;
@@ -293,7 +294,7 @@ internal sealed partial class WeatherView
             }
 
             bool warnOpen = _dotMode == DotRightMode.Warning;
-            var warnPill = new Border
+            var warnPill = new SolarBorder
             {
                 HorizontalAlignment = HorizontalAlignment.Left,
                 VerticalAlignment = VerticalAlignment.Top,
@@ -609,7 +610,7 @@ internal sealed partial class WeatherView
         bool stale = Outdated(s);
         bool showClock = WeatherDotSky.ShouldShowCityClock(now, DateTimeOffset.Now.Offset);
         var liveLed = new Ellipse { Width = 6, Height = 6, Fill = stale ? palette.StaleLed : palette.LiveLed };
-        var liveHalo = new Border
+        var liveHalo = new SolarBorder
         {
             Width = 10,
             Height = 10,

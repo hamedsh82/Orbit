@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Collections.Concurrent;
 using System.IO;
 using System.Runtime.InteropServices;
@@ -15,7 +16,7 @@ namespace BrimDeck;
 
 internal sealed class ClipboardSyncAccounts
 {
-    public string DeviceName { get; set; } = "BrimDeck " + Environment.MachineName;
+    public string DeviceName { get; set; } = "Orbit " + Environment.MachineName;
     public WeTypeIdentity WeType { get; set; } = new();
     public DoubaoIdentity? Doubao { get; set; }
     public LanClipboardPeer? Lan { get; set; }

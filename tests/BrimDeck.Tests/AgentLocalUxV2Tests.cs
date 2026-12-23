@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using BrimDeck.Core;
 using BrimDeck.Core.Agents;
 using BrimDeck.Core.Agents.LocalState;
@@ -8,7 +9,7 @@ internal static class AgentLocalUxV2Tests
     public static void Run(Action<string, bool> check)
     {
         LocalStateEdgeCases(check);
-        string temp = Path.Combine(Path.GetTempPath(), "BrimDeck-AgentExtension-" + Guid.NewGuid().ToString("N"));
+        string temp = Path.Combine(Path.GetTempPath(), "Orbit-AgentExtension-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(temp);
         try
         {
@@ -111,7 +112,7 @@ internal static class AgentLocalUxV2Tests
 
     private static void LocalStateEdgeCases(Action<string, bool> check)
     {
-        string temp = Path.Combine(Path.GetTempPath(), "BrimDeck-AgentA3-Edge-" + Guid.NewGuid().ToString("N"));
+        string temp = Path.Combine(Path.GetTempPath(), "Orbit-AgentA3-Edge-" + Guid.NewGuid().ToString("N"));
         try
         {
             var baseNow = DateTimeOffset.UtcNow;

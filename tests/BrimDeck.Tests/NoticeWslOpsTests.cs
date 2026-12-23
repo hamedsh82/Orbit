@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Diagnostics;
 using BrimDeck.Core.Notices;
 using BrimDeck.Protocol;
@@ -47,14 +48,14 @@ internal static class NoticeWslOpsTests
             && WslPlatform.Select("x86_64 ld-linux-aarch64.so.1 ld-musl-aarch64.so.1").Rid is null
             && WslPlatform.Select(null) == (null, "", "") && WslPlatform.Select("") == (null, "", ""));
 
-        string app = Path.Combine("C:", "BrimDeck");
-        string Of(string rid) => Path.Combine(app, "wsl", rid, "brimdeck-agent");
-        string legacy = Path.Combine(app, "wsl", "brimdeck-agent");
+        string app = Path.Combine("C:", "Orbit");
+        string Of(string rid) => Path.Combine(app, "wsl", rid, "orbit-agent");
+        string legacy = Path.Combine(app, "wsl", "orbit-agent");
         var all = WslPlatform.Rids.Select(Of).ToHashSet();
         var x64Only = new HashSet<string> { Of("linux-x64") };
         var old = new HashSet<string> { legacy };
         var both = new HashSet<string> { legacy, Of("linux-x64") };
-        check("W15: finds packaged RID builds and restricts legacy wsl\\brimdeck-agent fallback to linux-x64",
+        check("W15: finds packaged RID builds and restricts legacy wsl\\orbit-agent fallback to linux-x64",
             WslPlatform.Rids.All(rid => WslPlatform.Find(app, rid, all.Contains) == Of(rid))
             && WslPlatform.Find(app, "linux-musl-arm64", x64Only.Contains) is null
             && WslPlatform.Find(app, "linux-x64", old.Contains) == legacy
@@ -216,7 +217,7 @@ internal static class NoticeWslOpsTests
         }, T0);
         uint actionId = (uint)reply.Bus[0].Body[0];
         var expired = sessionServer.Expire(T0.AddSeconds(3));
-        check("Batch1-2: expiry also sends Close(reason=1) to BrimDeck and drops pending actions",
+        check("Batch1-2: expiry also sends Close(reason=1) to Orbit and drops pending actions",
             expired.Bus is [{ Member: "NotificationClosed" }]
             && expired.ToBrimDeck is [{ Type: NoticeTypes.Close, Origin: "dbus", Session: "server-x", Reason: 1 } close] && close.NativeId == actionId.ToString()
             && sessionServer.ActionInvoked(actionId, "open").Count == 0);
@@ -282,7 +283,7 @@ internal static class NoticeWslOpsTests
         [
             new(1, 0, 0, "systemd"), new(2, 1, 0, "init-systemd(Ub"), new(9, 2, 0, "init"), new(40, 2, 0, "SessionLeader"), new(41, 40, 0, "Relay(500)"),
             new(100, 1, User, "systemd"), new(101, 100, User, "(sd-pam)"), new(102, 100, User, "dbus-daemon"), new(103, 100, User, "dbus-broker-lau"),
-            new(104, 103, User, "dbus-broker"), new(Self, 41, User, "brimdeck-agent"), new(501, Self, User, "stat"), new(502, 501, User, "sh"),
+            new(104, 103, User, "dbus-broker"), new(Self, 41, User, "orbit-agent"), new(501, Self, User, "stat"), new(502, 501, User, "sh"),
             new(600, 1, 0, "cron"), new(601, 1, 1001, "bash")
         ];
         var parsed = WslIdle.Parse(42, "Name:\tdbus-daemon\nUmask:\t0022\nState:\tS (sleeping)\nPid:\t42\nPPid:\t7\nUid:\t1000\t1001\t1000\t1000\n");
@@ -290,7 +291,7 @@ internal static class NoticeWslOpsTests
             !WslIdle.Busy(plumbing, Self, User)
             && WslIdle.Busy([.. plumbing, new(700, 41, User, "bash")], Self, User)
             && WslIdle.Busy([.. plumbing, new(701, 1, User, "python3")], Self, User)
-            && WslIdle.Busy([.. plumbing, new(702, 700, User, "brimdeck-agent")], Self, User)
+            && WslIdle.Busy([.. plumbing, new(702, 700, User, "orbit-agent")], Self, User)
             && WslIdle.Busy([new(5, 6, User, "a"), new(6, 5, User, "b")], Self, User)
             && parsed == new LinuxProcess(42, 7, 1000, "dbus-daemon") && WslIdle.Parse(43, "Name:\tx\n") is null);
     }
@@ -386,7 +387,7 @@ internal static class NoticeWslOpsTests
         var outcome = hub.Receive(NoticeIntake.FromAgent(message, "Ubuntu", agentIsServer: true, T0), T0);
         hub.Receive(NoticeIntake.FromAgent(new NoticeMessage { Origin = "dbus", Session = "s", NativeId = "8", Title = "Kept", AppName = "app" }, "Ubuntu", true, T0), T0);
 
-        var folder = Path.Combine(Path.GetTempPath(), "brimdeck-wsl2-" + Guid.NewGuid().ToString("N"));
+        var folder = Path.Combine(Path.GetTempPath(), "orbit-wsl2-" + Guid.NewGuid().ToString("N"));
         try
         {
             var history = new NoticeHistory(folder, new NoticeHistory.PlainProtector());

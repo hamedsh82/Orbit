@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Buffers.Binary;
 using BrimDeck.Protocol;
 using BrimDeck.Protocol.DBus;
@@ -65,7 +66,7 @@ internal static class NoticeProtocolTests
         var send = NotifyCommandLine.Parse(["构建完成", "测试已通过", "-s", "make", "--priority", "HIGH", "--progress=40", "-r", "build-1"]);
         var run = NotifyCommandLine.Parse(["run", "--title", "测试", "--", "dotnet", "test", "--no-build"]);
         var bare = NotifyCommandLine.Parse(["run", "make", "-j8"]);
-        check("brim-notify CLI: parses send, negative body, dash values, run/status/stdio/help, and rejects bad options",
+        check("orbit-cli-notify CLI: parses send, negative body, dash values, run/status/stdio/help, and rejects bad options",
             send is { Kind: NotifyCommandKind.Send, Message: { Title: "构建完成", Body: "测试已通过", AppName: "make", Priority: "high", Progress: .4, ReplaceId: "build-1", Origin: "cli" } }
             && NotifyCommandLine.Parse(["Temp", "-5"]).Message?.Body == "-5"
             && NotifyCommandLine.Parse(["-t", "-x-", "-b", "--y"]).Message is { Title: "-x-", Body: "--y" }

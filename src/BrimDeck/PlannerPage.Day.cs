@@ -1,3 +1,5 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
+// Modified for BrimDeck Solar (Jalali display).
 using System.Globalization;
 using System.Windows;
 using System.Windows.Automation;
@@ -275,7 +277,7 @@ internal sealed partial class PlannerPage
             start.TextAlignment = TextAlignment.Right; end.TextAlignment = TextAlignment.Right;
             grid.Children.Add(new StackPanel { Children = { start, end } });
         }
-        var bar = new Border { Width = 2, CornerRadius = new CornerRadius(1), Background = UI.Brush(past ? Look.Track : Look.Accent) };
+        var bar = new SolarBorder { Width = 2, CornerRadius = new CornerRadius(1), Background = UI.Brush(past ? Look.Track : Look.Accent) };
         Grid.SetColumn(bar, 2); grid.Children.Add(bar);
         var text = new StackPanel();
         text.Children.Add(AgendaDraw.Words(item.Title, 12.5, 17, past ? Look.Secondary : Look.Primary, past ? null : FontWeights.SemiBold));
@@ -289,7 +291,7 @@ internal sealed partial class PlannerPage
         Grid.SetColumn(text, 4); grid.Children.Add(text);
 
         string rest = marked ? AgendaDraw.Tint(Look.Accent, .16) : editing ? Look.Fill : "#00000000";
-        var row = new Border { Padding = new Thickness(RowInset, 5, RowInset, 5), CornerRadius = new CornerRadius(Look.Corner(8)), Background = UI.Brush(rest), Child = grid, Cursor = Cursors.Hand };
+        var row = new SolarBorder { Padding = new Thickness(RowInset, 5, RowInset, 5), CornerRadius = new CornerRadius(Look.Corner(8)), Background = UI.Brush(rest), Child = grid, Cursor = Cursors.Hand };
         Hover(row, rest);
         row.MouseLeftButtonUp += (_, e) => { e.Handled = true; OpenEvent(item, row); };
         AutomationProperties.SetName(row, item.Title + " " + (segment.AllDay ? Loc.T("全天", "All day") : AgendaText.Times(segment)));
@@ -381,7 +383,7 @@ internal sealed partial class PlannerPage
                 string words = segment.MultiDay ? $"{item.Title} · {AgendaText.DayOf(segment)}" : item.Title;
                 var label = AgendaDraw.Words(words, 11.5, 18, Look.Primary);
                 label.VerticalAlignment = VerticalAlignment.Center;
-                var chip = new Border
+                var chip = new SolarBorder
                 {
                     Height = 20, CornerRadius = new CornerRadius(Look.Corner(6)), Padding = new Thickness(8, 0, 8, 0), MaxWidth = 280, Margin = new Thickness(0, 0, 6, 0),
                     Background = UI.Brush(AgendaDraw.Tint(Look.Accent, marked ? .32 : .2)), BorderBrush = UI.Brush(Look.Accent), BorderThickness = new Thickness(2, 0, 0, 0), Child = label, Cursor = Cursors.Hand
@@ -672,7 +674,7 @@ internal sealed partial class PlannerPage
         _view = AgendaView.Events;
         var settings = _deck.PanelSettings;
         if (settings.AgendaView != _view) { settings.AgendaView = _view; _deck.AgendaSettingsEdited(); }
-        _day = made.FirstDay; _month = new DateOnly(_day.Year, _day.Month, 1);
+        _day = made.FirstDay; _month = Solar.First(_day);
         _addDayPicked = false;
         _eventOffset = _todoOffset = 0; _blockMinute = null;
         _marked = made.Id; _markedDay = _day;
@@ -850,7 +852,7 @@ internal sealed partial class PlannerPage
         grid.Children.Add(over);
 
         string rest = marked ? AgendaDraw.Tint(Look.Accent, .16) : "#00000000";
-        row = new Border { Padding = new Thickness(RowInset, 4, RowInset, 4), CornerRadius = new CornerRadius(Look.Corner(8)), Background = UI.Brush(rest), Child = grid };
+        row = new SolarBorder { Padding = new Thickness(RowInset, 4, RowInset, 4), CornerRadius = new CornerRadius(Look.Corner(8)), Background = UI.Brush(rest), Child = grid };
         Feedback.SetOwnHover(row, true);
         void Paint(bool over)
         {
@@ -996,7 +998,7 @@ internal sealed partial class PlannerPage
             var field = new Grid { Children = { input, hint } };
             Grid.SetColumn(field, 1); grid.Children.Add(field);
             Grid.SetColumn(_addChip, 2); grid.Children.Add(_addChip);
-            var bar = new Border { MinHeight = 28, CornerRadius = new CornerRadius(Look.Corner(8)), Background = UI.Brush(Look.Fill), Padding = new Thickness(RowInset - 1.5, 0, 6.5, 0), Child = grid,
+            var bar = new SolarBorder { MinHeight = 28, CornerRadius = new CornerRadius(Look.Corner(8)), Background = UI.Brush(Look.Fill), Padding = new Thickness(RowInset - 1.5, 0, 6.5, 0), Child = grid,
                 BorderThickness = new Thickness(1.5), BorderBrush = Brushes.Transparent, Cursor = Cursors.IBeam };
             input.GotKeyboardFocus += (_, _) => bar.BorderBrush = UI.Brush(Look.Accent);
             input.LostKeyboardFocus += (_, _) => bar.BorderBrush = Brushes.Transparent;

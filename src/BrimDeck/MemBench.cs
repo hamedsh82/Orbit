@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 #if MEM_BENCH
 using System.Diagnostics;
 using System.IO;
@@ -32,12 +33,12 @@ internal static class MemBench
     internal static void Install(App app)
     {
         AllocTrace.Start();
-        var log = Environment.GetEnvironmentVariable("BRIMDECK_MEM_BENCH_LOG");
+        var log = Environment.GetEnvironmentVariable("ORBIT_MEM_BENCH_LOG");
         if (string.IsNullOrWhiteSpace(log)) return;
         _app = app;
         _logPath = log;
-        _msg = RegisterWindowMessage("BrimDeck.MemBench.Cmd");
-        _hwnd = new HwndSource(new HwndSourceParameters("BrimDeck.MemBench")
+        _msg = RegisterWindowMessage("Orbit.MemBench.Cmd");
+        _hwnd = new HwndSource(new HwndSourceParameters("Orbit.MemBench")
         {
             WindowStyle = unchecked((int)0x80000000),
             ExtendedWindowStyle = 0x80 | 0x08000000,

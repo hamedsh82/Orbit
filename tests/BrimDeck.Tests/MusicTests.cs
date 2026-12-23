@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Net;
 using BrimDeck.Core;
 
@@ -461,7 +462,7 @@ internal static class MusicTests
         public int Calls, Lrclib; public bool Identified = true, Authorization;
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
-            Calls++; Identified &= request.Headers.UserAgent.ToString().Contains("BrimDeck"); Authorization |= request.Headers.Authorization is not null;
+            Calls++; Identified &= request.Headers.UserAgent.ToString().Contains("Orbit"); Authorization |= request.Headers.Authorization is not null;
             if (request.RequestUri!.Host != "lrclib.net") return Task.FromResult(new HttpResponseMessage(HttpStatusCode.NotFound));
             Lrclib++;
             return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("{\"trackName\":\"测试曲目\",\"artistName\":\"测试歌手\",\"duration\":200,\"syncedLyrics\":\"[00:01]歌词\"}") });

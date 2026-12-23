@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Windows;
 using System.Windows.Media;
 
@@ -29,7 +30,7 @@ public partial class MainWindow
     // WPF's frame without it was shown, the line was gone for a frame in about one change in ten (frame captures of the page).
     // The user chose to give the processor time back (47.7 against 32.4 % of a core with a song playing, 2026-12-14) rather
     // than have the lyrics flicker.
-    internal static readonly bool PanelLayerOn = Environment.GetEnvironmentVariable("BRIMDECK_PANEL_LAYER") == "1";
+    internal static readonly bool PanelLayerOn = Environment.GetEnvironmentVariable("ORBIT_PANEL_LAYER") == "1";
     internal bool RowLayerExpanded => _expanded;
 
 #if MEM_BENCH

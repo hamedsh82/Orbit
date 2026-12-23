@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.IO;
 
 namespace BrimDeck;
@@ -26,7 +27,7 @@ internal static class EmojiPictures
         {
             if (_index is not null) return _index;
             _index = [];
-            _blob = typeof(EmojiPictures).Assembly.GetManifestResourceStream("BrimDeck.EmojiPng.bin") as UnmanagedMemoryStream;
+            _blob = typeof(EmojiPictures).Assembly.GetManifestResourceStream("Orbit.EmojiPng.bin") as UnmanagedMemoryStream;
             if (_blob is null) return _index;
             byte* start = _blob.PositionPointer, p = start, end = start + _blob.Length;
             if (_blob.Length < 12 || p[0] != 'B' || p[1] != 'D' || p[2] != 'E' || p[3] != 'P') return _index;

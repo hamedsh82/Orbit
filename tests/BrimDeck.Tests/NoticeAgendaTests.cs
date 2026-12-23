@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using BrimDeck.Core;
 using BrimDeck.Core.Agenda;
 using BrimDeck.Core.Notices;
@@ -71,7 +72,7 @@ internal static class NoticeAgendaTests
 
         var untitled = Made("", "周四下午三点开周会");
         var longTitle = NoticeAgenda.EventText(Made(new string('长', 60), ""), read.Times[0]);
-        var mail = new Notice { AppKey = "brimdeck:mail", AppName = "邮箱", Origin = NoticeOrigin.Internal, Title = "王敏", Body = "下周二 14:00 版本规划会\n议程：通知识别。", CreatedAt = Sunday, ReceivedAt = Sunday, Timing = new NoticeTiming { Kind = NoticeTimeKind.Mail } };
+        var mail = new Notice { AppKey = "orbit:mail", AppName = "邮箱", Origin = NoticeOrigin.Internal, Title = "王敏", Body = "下周二 14:00 版本规划会\n议程：通知识别。", CreatedAt = Sunday, ReceivedAt = Sunday, Timing = new NoticeTiming { Kind = NoticeTimeKind.Mail } };
         check("Notice agenda: extracts EventText and TodoText for standard apps and mail",
             NoticeAgenda.EventText(meeting, read.Times[0]) == new NoticeEventText("周会改到周四下午三点", "王敏：会议室改到 5 楼，请确认能否参加。", false)
             && NoticeAgenda.EventText(untitled, NoticeAgenda.Read(untitled, China).Times[0]) is { Title: "周四下午三点开周会", Body: null, Confirm: false }

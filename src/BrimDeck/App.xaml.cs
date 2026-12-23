@@ -1,3 +1,6 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
+// Modified for Solar Extras.
+// Modified for BrimDeck Solar (Jalali display).
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Windows;
@@ -59,6 +62,7 @@ public partial class App : Application
     private bool _arrangePending;
     // Every panel shows the one set of players, and their lyrics are looked up once.
     internal MediaSessions? Media { get; private set; }
+    internal LocalPlayer? Local {get; private set;}
     // The players as they were when the music was switched off, kept until the settings have rested a while (RequestRelease).
     private MediaSessions? _restingMedia;
     internal event Action? MediaChanged;
@@ -123,21 +127,21 @@ public partial class App : Application
             new RoutedEventHandler((sender, _) => PanelTheme.Text((System.Windows.Controls.ContextMenu)sender, ((System.Windows.Controls.ContextMenu)sender).PlacementTarget)));
         Resources[SystemParameters.VerticalScrollBarWidthKey] = 7.0;
         var suffix = Environment.UserName;
-        var eventName = "Local\\BrimDeck.Settings." + suffix;
+        var eventName = "Local\\Orbit.Settings." + suffix;
         // Started by the startup service (开机自启动 › 高优先级), which also starts BrimDeck in sessions where it may run already.
         bool autostart = e.Args.Contains(BrimDeck.Startup.StartupKeys.AutostartSwitch);
-        _mutex = new Mutex(true, "Local\\BrimDeck.Instance." + suffix, out var first);
+        _mutex = new Mutex(true, "Local\\Orbit.Instance." + suffix, out var first);
         if (DataMover.StartupBlocked(out var error))
         {
             // Release before showing the message so the helper can reopen the app.
             _mutex.Dispose(); _mutex = null;
             Loc.Use(Loc.SystemLanguage());
             string message = error is null
-                ? Loc.T("BrimDeck 正在迁移数据，完成后会自动打开。请查看迁移窗口中的进度。",
-                    "BrimDeck is moving your data and will reopen when finished. See the move window for progress.")
-                : Loc.T($"无法检查数据迁移状态，BrimDeck 暂时无法启动。\n\n{error.Message}",
-                    $"BrimDeck cannot start because it could not check the data move status.\n\n{error.Message}");
-            MessageBox.Show(message, "BrimDeck", MessageBoxButton.OK, error is null ? MessageBoxImage.Information : MessageBoxImage.Warning);
+                ? Loc.T("Orbit 正在迁移数据，完成后会自动打开。请查看迁移窗口中的进度。",
+                    "Orbit is moving your data and will reopen when finished. See the move window for progress.")
+                : Loc.T($"无法检查数据迁移状态，Orbit 暂时无法启动。\n\n{error.Message}",
+                    $"Orbit cannot start because it could not check the data move status.\n\n{error.Message}");
+            MessageBox.Show(message, "Orbit", MessageBoxButton.OK, error is null ? MessageBoxImage.Information : MessageBoxImage.Warning);
             Shutdown(); return;
         }
         if (!first)
@@ -146,7 +150,7 @@ public partial class App : Application
             try { using var existing = EventWaitHandle.OpenExisting(eventName); existing.Set(); } catch (WaitHandleCannotBeOpenedException) { }
             Shutdown(); return;
         }
-        SetCurrentProcessExplicitAppUserModelID("BrimDeck.Desktop");
+        SetCurrentProcessExplicitAppUserModelID("Orbit.Desktop");
         ProcessSpeed.UseAboveNormalPriority();
         // Where the data is (About › 数据存储). A data folder that cannot be reached is asked about before anything is read, so
         // that no empty data is started somewhere else.
@@ -157,6 +161,7 @@ public partial class App : Application
         Secrets = new ProviderSecrets(folder);
         WeatherSecrets.Use(Secrets);
         if (!LoadSettings(folder)) { Shutdown(); return; }
+        Solar.Enabled = Settings.SolarCalendar;
         // Before the first window: WPF's layered overlay windows (AllowsTransparency=True) cannot present via a hardware
         // swapchain — D3D9 renders offscreen, reads pixels back to CPU RAM, and calls UpdateLayeredWindow, while keeping
         // 80-150 MB of GPU driver DLLs/heaps resident and burning GPU+CPU on every animation frame. Blocking d3d9.dll keeps
@@ -225,12 +230,15 @@ public partial class App : Application
         ClipboardSync = new ClipboardSyncService(this, folder); ClipboardSync.Apply();
         // The row's motion follows the memory mode from the first row built (ApplyMemoryMode applies the rest of the mode later).
         RowFrames.Use(MemoryPlan);
+        Step(() => Local = new LocalPlayer(this));
         Deck = new MainWindow(this); MainWindow = Deck;
         FramePump.Install(Dispatcher); FramePump.Use();
         Displays = Native.Displays.Current(); AssignDisplays();
         // From here each step is on its own (Step): the app keeps running after an error at the start, and one step failing
         // used to skip every later one, which left a panel with no tray icon, no saving and no answer to a second start.
         Step(Deck.Show);
+        Step(() => Extras = new SolarHub(this));
+        Step(() => Local?.Start());
         Step(Notices.ApplySettings);
         Step(Agents.ApplyDesktopSettings);
         // The planner's reminders are notices: given once the notices take them in.
@@ -259,6 +267,7 @@ public partial class App : Application
         });
         _save.Tick += (_, _) => FlushSettings();
         Step(ApplyTray);
+        Step(UpdateDeviceDemand);
         // Run as administrator, BrimDeck takes files dragged from the shell through a helper with the shell's rights (DropHelper).
         Step(() =>
         {
@@ -273,7 +282,29 @@ public partial class App : Application
         // After a data move (DataMover) the About page says how it went; files an earlier move could not delete are tried again.
         Dispatcher.BeginInvoke(() => Step(AfterDataMove), System.Windows.Threading.DispatcherPriority.ApplicationIdle);
         _ = DataStartup.CheckParts(Lifetime.Token);
-        if (e.Args.Contains("--settings")) OpenSettings();
+        if (e.Args is ["--orbit-smoke-test"])
+        {
+            // Validate the installed WPF resources and finish via the normal exit path.
+            Dispatcher.BeginInvoke(async () =>
+            {
+                try
+                {
+                    await Task.Delay(3500);
+                    if (Deck is null || !Deck.IsLoaded || Local is null || Extras is null)
+                        throw new InvalidOperationException("Incomplete Orbit startup");
+                    var window = new SettingsWindow(this);
+                    foreach (var page in new[] { 5, 23, 26, 7 }) window.ShowPage(page);
+                    window.Close();
+                    File.WriteAllText(Path.Combine(folder, "orbit-smoke.txt"), "PASS " + Updates.CurrentVersion);
+                }
+                catch (Exception ex)
+                {
+                    File.WriteAllText(Path.Combine(folder, "orbit-smoke.txt"), "FAIL " + ex);
+                }
+                finally { ExitApplication(); }
+            });
+        }
+        else if (e.Args.Contains("--settings")) OpenSettings();
         // An update that kept this version says why on the About page.
         else if (Updates.RestartFailed) OpenUpdateSettings();
     }
@@ -291,7 +322,7 @@ public partial class App : Application
                     : Loc.T("数据位置已更改，上次迁移请求已取消。", "The data location changed. The previous move was cancelled.");
                 MessageBox.Show(Loc.T($"{reason}\n\n当前使用的位置：{current}\n原位置：{moved.From}\n目标位置：{moved.To}",
                     $"{reason}\n\nCurrent folder: {current}\nOriginal folder: {moved.From}\nDestination: {moved.To}"),
-                    "BrimDeck", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    "Orbit", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
             ShowSettings(false);
@@ -474,6 +505,7 @@ public partial class App : Application
             { _settingsWindow?.SaveStatus(Loc.T("无法删除原登录凭据，请检查本机设置目录。", "Could not remove the previous login. Check the local settings folder."), true); }
         }
         Settings = settings;
+        Extras?.Apply();
         // Every other profile's settings are made again from the new ones as panels ask for them.
         _profileSettings.Clear();
         RefreshHoldingRule();
@@ -740,7 +772,7 @@ public partial class App : Application
     private void UpdateDeviceDemand()
     {
         // The settings page is not read for with the display off, as a panel is not (its own demand drops then).
-        var demand = _devicePages.Count + _deviceStrips.Count > 0 || _deviceSettings && !DisplayPower.Off ? DeviceDemand.Watch : DeviceDemand.None;
+        var demand = _devicePages.Count + _deviceStrips.Count > 0 || (_deviceSettings || Settings.SolarExtras is { Enabled:true, Headset:true }) && !DisplayPower.Off ? DeviceDemand.Watch : DeviceDemand.None;
         if (Exiting || Devices is null && demand == DeviceDemand.None) return;
         if (Devices is null) { EnsureDevicePaceLoaded(); Devices = new DeviceBatteries(Dispatcher); Devices.UsePlan(MemoryPlan); Devices.Changed += DeviceBatteriesChanged; _deviceNotices = new DeviceNotices(this); }
         Devices.SetDemand(demand);
@@ -904,11 +936,11 @@ public partial class App : Application
             {
                 Loc.Use(Loc.SystemLanguage());
                 string text = ex is SettingsKeepException keep
-                    ? Loc.T($"无法读取设置文件：\n{keep.FilePath}\n\n{keep.Reason.Message}\n\n使用默认设置前需要先另存原文件，但另存失败：{keep.Message}\n\n为避免覆盖原有设置，BrimDeck 暂不启动。请检查磁盘空间和文件夹权限后重试。设置没有改动。取消将退出 BrimDeck。",
-                        $"The settings file cannot be read:\n{keep.FilePath}\n\n{keep.Reason.Message}\n\nBefore default settings are used, the original file must be copied aside, and that failed: {keep.Message}\n\nSo that your settings are not overwritten, BrimDeck does not start. Check the free disk space and the folder's permissions, then try again. Your settings have not been changed. Cancel exits BrimDeck.")
-                    : Loc.T($"无法打开设置文件：\n{store.FilePath}\n\n{ex.Message}\n\n文件可能正被其他程序占用，或当前用户没有读取权限。设置没有改动。取消将退出 BrimDeck。",
-                    $"The settings file cannot be opened:\n{store.FilePath}\n\n{ex.Message}\n\nAnother program may be using it, or you may not have permission to read it. Your settings have not been changed. Cancel exits BrimDeck.");
-                if (MessageBox.Show(text, "BrimDeck", MessageBoxButton.RetryCancel, MessageBoxImage.Warning, MessageBoxResult.Retry) != MessageBoxResult.Retry) return false;
+                    ? Loc.T($"无法读取设置文件：\n{keep.FilePath}\n\n{keep.Reason.Message}\n\n使用默认设置前需要先另存原文件，但另存失败：{keep.Message}\n\n为避免覆盖原有设置，Orbit 暂不启动。请检查磁盘空间和文件夹权限后重试。设置没有改动。取消将退出 Orbit。",
+                        $"The settings file cannot be read:\n{keep.FilePath}\n\n{keep.Reason.Message}\n\nBefore default settings are used, the original file must be copied aside, and that failed: {keep.Message}\n\nSo that your settings are not overwritten, Orbit does not start. Check the free disk space and the folder's permissions, then try again. Your settings have not been changed. Cancel exits Orbit.")
+                    : Loc.T($"无法打开设置文件：\n{store.FilePath}\n\n{ex.Message}\n\n文件可能正被其他程序占用，或当前用户没有读取权限。设置没有改动。取消将退出 Orbit。",
+                    $"The settings file cannot be opened:\n{store.FilePath}\n\n{ex.Message}\n\nAnother program may be using it, or you may not have permission to read it. Your settings have not been changed. Cancel exits Orbit.");
+                if (MessageBox.Show(text, "Orbit", MessageBoxButton.RetryCancel, MessageBoxImage.Warning, MessageBoxResult.Retry) != MessageBoxResult.Retry) return false;
             }
         }
     }
@@ -967,6 +999,8 @@ public partial class App : Application
     }
     protected override void OnExit(ExitEventArgs e)
     {
+        Local?.Dispose();
+        Extras?.Dispose();
         // The notices save their last state before the settings are written for the last time.
         // A change still waiting for its timer is written too: signing out ends the app here, without ExitApplication.
         Exiting = true; Lifetime.Cancel(); Agents?.StopLogs(); Mail?.Dispose(); Notices?.Dispose(); Agenda?.Dispose(); if (_save.IsEnabled) FlushSettings(); _trim?.Stop(); _release?.Stop(); RequestGate.Flush(); FinishWriting(); StopBackgroundUpdates();

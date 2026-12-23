@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Interop;
@@ -83,7 +84,7 @@ internal static class Program
             AppIconChecks.Run(Check);
             NoticeFlashWatchTests.Run(Check);
             NoticeChatRestoreWindowsTests.Run(Check);
-            var bannerRoot = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "BrimDeck-WindowsTests-" + Guid.NewGuid().ToString("N"));
+            var bannerRoot = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "Orbit-WindowsTests-" + Guid.NewGuid().ToString("N"));
             try { NoticeBannerRegistryTests.Run(bannerRoot, Check); }
             finally { if (System.IO.Directory.Exists(bannerRoot)) System.IO.Directory.Delete(bannerRoot, true); }
             LayoutRetryTests.Run(Check);
@@ -145,7 +146,7 @@ internal static class Program
         NoticeProtectionTests.Run(Check);
         NoticeFlashWatchTests.Run(Check);
         NoticeChatRestoreWindowsTests.Run(Check);
-        var bannerRoot = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "BrimDeck-WindowsTests-" + Guid.NewGuid().ToString("N"));
+        var bannerRoot = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "Orbit-WindowsTests-" + Guid.NewGuid().ToString("N"));
         try { NoticeBannerRegistryTests.Run(bannerRoot, Check); }
         finally { if (System.IO.Directory.Exists(bannerRoot)) System.IO.Directory.Delete(bannerRoot, true); }
         NoticePanelTests.Run(Check);

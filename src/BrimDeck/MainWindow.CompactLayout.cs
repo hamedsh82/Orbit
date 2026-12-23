@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -100,7 +101,10 @@ public partial class MainWindow
         bool waits = RowWaitsFor(shape);
         if (waits) shape = _compactRendered!;
         double scale = CompactMusicLayout.SafeScale(shape.Scale), dpi = VisualTreeHelper.GetDpi(this).DpiScaleX;
-        if (ColumnFor(shape.Style))
+        bool column = ColumnFor(shape.Style);
+        double slot = _solarPrivacy != 0 && !_preview && shape.Style != CompactStyle.Line ? PrivacySlot : 0;
+        Compact.Margin = column ? new Thickness(0, 0, 0, slot) : new Thickness(0, 0, slot, 0);
+        if (column)
         {
             // A notch on a side edge: the column across it and its length down the edge (MainWindow.CompactColumn.cs). The content is
             // upright (IslandContent), so its width is the notch's depth.

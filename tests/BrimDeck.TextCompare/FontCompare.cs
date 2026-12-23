@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
@@ -73,7 +74,7 @@ internal sealed class FontWindow : Window
     public FontWindow(int transparency)
     {
         bool translucent = transparency > 0;
-        Title = translucent ? "BrimDeck 字体对比（背景透明度 25%）" : "BrimDeck 字体对比（背景不透明）";
+        Title = translucent ? "Orbit 字体对比（背景透明度 25%）" : "Orbit 字体对比（背景不透明）";
         WindowStyle = WindowStyle.None; AllowsTransparency = true; Background = Brushes.Transparent; ResizeMode = ResizeMode.NoResize;
         Topmost = true; SizeToContent = SizeToContent.WidthAndHeight; WindowStartupLocation = WindowStartupLocation.CenterScreen;
         UseLayoutRounding = true;

@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using BrimDeck.Core;
 using BrimDeck.Core.Agenda;
 
@@ -71,16 +72,16 @@ static class DataMoveTests
     {
         DataHome.UseDefault(folder);
         check("data places: no file means everything in the default folder", DataHome.Load() == DataPlaces.Defaults && DataHome.Root == folder && !DataHome.Moved);
-        var places = new DataPlaces { Root = @"D:\Data\BrimDeck", Leftover = new(@"C:\Old\BrimDeck", [new("shelf\\a.dat", DataMove.InUse)]) }
-            .WithPart(DataPart.Agenda, @"D:\Sync\BrimDeck").WithPart(DataPart.Shelf, @"F:\BrimDeck");
+        var places = new DataPlaces { Root = @"D:\Data\Orbit", Leftover = new(@"C:\Old\Orbit", [new("shelf\\a.dat", DataMove.InUse)]) }
+            .WithPart(DataPart.Agenda, @"D:\Sync\Orbit").WithPart(DataPart.Shelf, @"F:\Orbit");
         DataHome.Save(places);
         var read = DataHome.Read(DataHome.PlacePath);
-        check("data places: the data folder is read back", read.Root == @"D:\Data\BrimDeck");
-        check("data places: parts kept apart are read back", read.Parts.Count == 2 && read.Parts[DataPart.Agenda] == @"D:\Sync\BrimDeck" && read.Parts[DataPart.Shelf] == @"F:\BrimDeck");
-        check("data places: leftover files are read back", read.Leftover is { Folder: @"C:\Old\BrimDeck", Files: [{ Path: "shelf\\a.dat", Reason: DataMove.InUse }] });
+        check("data places: the data folder is read back", read.Root == @"D:\Data\Orbit");
+        check("data places: parts kept apart are read back", read.Parts.Count == 2 && read.Parts[DataPart.Agenda] == @"D:\Sync\Orbit" && read.Parts[DataPart.Shelf] == @"F:\Orbit");
+        check("data places: leftover files are read back", read.Leftover is { Folder: @"C:\Old\Orbit", Files: [{ Path: "shelf\\a.dat", Reason: DataMove.InUse }] });
         DataHome.Load();
-        check("data places: a part kept apart has its own folder", DataHome.Folder(DataPart.Agenda) == @"D:\Sync\BrimDeck" && DataHome.KeptApart(DataPart.Agenda));
-        check("data places: a part that follows is in the data folder", DataHome.Folder(DataPart.Notices) == @"D:\Data\BrimDeck" && !DataHome.KeptApart(DataPart.Notices));
+        check("data places: a part kept apart has its own folder", DataHome.Folder(DataPart.Agenda) == @"D:\Sync\Orbit" && DataHome.KeptApart(DataPart.Agenda));
+        check("data places: a part that follows is in the data folder", DataHome.Folder(DataPart.Notices) == @"D:\Data\Orbit" && !DataHome.KeptApart(DataPart.Notices));
         DataHome.Save(DataPlaces.Defaults);
         check("data places: the default places leave no file", !File.Exists(DataHome.PlacePath) && DataHome.Root == folder);
         DataHome.Save(places);
@@ -115,7 +116,7 @@ static class DataMoveTests
         string chosen = Path.Combine(folder, "Data");
         check("data target: the folder chosen is used as it is", DataHome.FullPath(chosen) == chosen);
         check("data target: quotes, spaces and a trailing separator are dropped", DataHome.FullPath("  \"" + chosen + "\\\" ") == chosen);
-        check("data target: a relative path or no path is refused", DataHome.FullPath(@"Data\BrimDeck") is null && DataHome.FullPath(@"\Data") is null && DataHome.FullPath("  ") is null);
+        check("data target: a relative path or no path is refused", DataHome.FullPath(@"Data\Orbit") is null && DataHome.FullPath(@"\Data") is null && DataHome.FullPath("  ") is null);
         check("data target: a drive root keeps its separator", DataHome.FullPath(@"D:\") == @"D:\");
         check("data target: a folder not there yet can hold the data", DataHome.CanHoldData(Path.Combine(folder, "new", "deeper")));
         string empty = Path.Combine(folder, "empty");
@@ -130,7 +131,7 @@ static class DataMoveTests
         Directory.CreateDirectory(Path.Combine(data, "shelf"));
         File.WriteAllText(Path.Combine(data, "settings.json"), "{}");
         File.WriteAllText(Path.Combine(data, "my notes.txt"), "mine");
-        check("data target: a folder with BrimDeck's settings can hold the data", DataHome.CanHoldData(data));
+        check("data target: a folder with Orbit's settings can hold the data", DataHome.CanHoldData(data));
         string mine = Path.Combine(folder, "mine");
         Directory.CreateDirectory(Path.Combine(mine, "backups"));
         File.WriteAllText(Path.Combine(mine, "my notes.txt"), "mine");
@@ -139,7 +140,7 @@ static class DataMoveTests
 
     private static void CopyAndDelete(string folder, Action<string, bool> check)
     {
-        string from = Path.Combine(folder, "from"), to = Path.Combine(folder, "to", "BrimDeck");
+        string from = Path.Combine(folder, "from"), to = Path.Combine(folder, "to", "Orbit");
         Directory.CreateDirectory(Path.Combine(from, "shelf"));
         Directory.CreateDirectory(Path.Combine(from, "agenda", "events"));
         Directory.CreateDirectory(Path.Combine(from, "agenda", "empty"));
@@ -147,7 +148,7 @@ static class DataMoveTests
         File.WriteAllBytes(Path.Combine(from, "shelf.dat"), new byte[5000]);
         File.WriteAllText(Path.Combine(from, "shelf", "x.html"), "<b>x</b>");
         File.WriteAllText(Path.Combine(from, "agenda", "events", "e.ics"), "BEGIN:VCALENDAR");
-        string hidden = Path.Combine(from, "agenda", ".brimdeck");
+        string hidden = Path.Combine(from, "agenda", ".orbit");
         File.WriteAllText(hidden, "index");
         File.SetAttributes(hidden, FileAttributes.Hidden);
         File.WriteAllText(Path.Combine(from, DataHome.PlaceFile), "{}");
@@ -156,7 +157,7 @@ static class DataMoveTests
         var entries = DataMove.Entries(from, null, DataHome.StaysHome);
         check("data copy: what stays home is not moved", !entries.Contains(DataHome.PlaceFile) && !entries.Contains("notice-banners.json") && entries.Count == 4);
         var (files, folders) = DataMove.List(from, entries);
-        check("data copy: every file is listed, hidden ones too", files.Count == 5 && files.Any(f => f.Relative == Path.Combine("agenda", ".brimdeck")));
+        check("data copy: every file is listed, hidden ones too", files.Count == 5 && files.Any(f => f.Relative == Path.Combine("agenda", ".orbit")));
         check("data copy: empty folders are listed", folders.Contains(Path.Combine("agenda", "empty")));
         int shown = 0; long bytes = 0;
         new DataMove.Copy(from, to).Run(files, folders, (done, sum) => { shown = done; bytes = sum; }, CancellationToken.None);
@@ -196,7 +197,7 @@ static class DataMoveTests
 
         using var stop = new CancellationTokenSource();
         stop.Cancel();
-        string fresh = Path.Combine(folder, "fresh", "BrimDeck");
+        string fresh = Path.Combine(folder, "fresh", "Orbit");
         var cancelled = new DataMove.Copy(from, fresh);
         reason = "";
         try { cancelled.Run(files, folders, null, stop.Token); } catch (DataMoveException ex) { reason = ex.Reason; }
@@ -223,9 +224,9 @@ static class DataMoveTests
 
     private static void Overlaps(Action<string, bool> check)
     {
-        check("data paths: inside", DataHome.Within(@"D:\Data\BrimDeck\sub", @"D:\Data\BrimDeck") && DataHome.Within(@"d:\data\brimdeck", @"D:\Data\BrimDeck\"));
-        check("data paths: a name that only starts the same is not inside", !DataHome.Within(@"D:\Data\BrimDeck2", @"D:\Data\BrimDeck"));
-        check("data paths: same ignores case and the last separator", DataHome.Same(@"D:\Data\BrimDeck\", @"d:\data\brimdeck"));
+        check("data paths: inside", DataHome.Within(@"D:\Data\Orbit\sub", @"D:\Data\Orbit") && DataHome.Within(@"d:\data\orbit", @"D:\Data\Orbit\"));
+        check("data paths: a name that only starts the same is not inside", !DataHome.Within(@"D:\Data\Orbit2", @"D:\Data\Orbit"));
+        check("data paths: same ignores case and the last separator", DataHome.Same(@"D:\Data\Orbit\", @"d:\data\orbit"));
     }
 
     private static void Reasons(Action<string, bool> check)
@@ -274,7 +275,7 @@ static class DataMoveTests
         bool Only(string at, params string[] names) => Directory.EnumerateFileSystemEntries(at).Select(Path.GetFileName).OrderBy(n => n).SequenceEqual(names.OrderBy(n => n));
 
         // Not enough room: nothing changes, nothing is made.
-        string d = Path.Combine(folder, "d", "BrimDeck");
+        string d = Path.Combine(folder, "d", "Orbit");
         var full = Move("root", null, home, d, free: 1000);
         check("data job: no room stops the move before copying", !full.Ok && full.Reason == DataMove.DiskFull && full.Needed > 0 && !Directory.Exists(d) && DataHome.Load().Root is null);
 
@@ -294,7 +295,7 @@ static class DataMoveTests
         check("data job: the default folder keeps where the data is and the banner ledger", Only(home, DataHome.PlaceFile, "notice-banners.json"));
 
         // A part goes to a folder of its own, and back.
-        string s = Path.Combine(folder, "s", "BrimDeck");
+        string s = Path.Combine(folder, "s", "Orbit");
         var shelf = Move("part", DataPart.Shelf, d, s);
         DataHome.Load();
         check("data job: a part moves to a folder of its own", shelf.Ok && DataHome.Folder(DataPart.Shelf) == s && Only(s, "shelf", "shelf.dat")
@@ -304,7 +305,7 @@ static class DataMoveTests
         check("data job: a part follows the data folder again", back.Ok && !DataHome.KeptApart(DataPart.Shelf) && File.Exists(Path.Combine(d, "shelf.dat")) && !Directory.Exists(s));
 
         // A file of the same name in the new place: the copy is taken back, the file there is left alone.
-        string e = Path.Combine(folder, "e", "BrimDeck");
+        string e = Path.Combine(folder, "e", "Orbit");
         Directory.CreateDirectory(e);
         File.WriteAllText(Path.Combine(e, "settings.json"), "{\"e\":1}");
         var clash = Move("root", null, d, e);
@@ -314,12 +315,12 @@ static class DataMoveTests
         // Replacing: the data there is put aside beside the folder, and the current data moves in.
         var replaced = Move("root", null, d, e, mode: "replace");
         DataHome.Load();
-        string aside = Directory.EnumerateDirectories(Path.GetDirectoryName(e)!, "BrimDeck.replaced-*").SingleOrDefault() ?? "";
+        string aside = Directory.EnumerateDirectories(Path.GetDirectoryName(e)!, "Orbit.replaced-*").SingleOrDefault() ?? "";
         check("data job: replacing keeps the data that was there aside", replaced.Ok && DataHome.Root == e && File.ReadAllText(Path.Combine(e, "settings.json")) == "{\"home\":1}"
             && aside.Length > 0 && File.ReadAllText(Path.Combine(aside, "settings.json")) == "{\"e\":1}" && !Directory.Exists(d));
 
         // Files in use when the old place is cleared stay, and are remembered.
-        string g = Path.Combine(folder, "g", "BrimDeck");
+        string g = Path.Combine(folder, "g", "Orbit");
         DataMoveResult held;
         using (new FileStream(Path.Combine(e, "shelf.dat"), FileMode.Open, FileAccess.Read, FileShare.Read))
             held = Move("root", null, e, g);
@@ -331,7 +332,7 @@ static class DataMoveTests
         check("data job: deleted again once free", after.Count == 0 && DataHome.Load().Leftover is null && !File.Exists(Path.Combine(e, "shelf.dat")));
 
         // Using the data already somewhere else: nothing is copied or deleted.
-        string f = Path.Combine(folder, "f", "BrimDeck");
+        string f = Path.Combine(folder, "f", "Orbit");
         Directory.CreateDirectory(f);
         File.WriteAllText(Path.Combine(f, "settings.json"), "{\"f\":1}");
         var used = Move("root", null, g, f, mode: "use");

@@ -1,3 +1,5 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
+// Modified for BrimDeck Solar (Jalali display).
 using System.Globalization;
 
 namespace BrimDeck.Core.Agenda;
@@ -19,13 +21,15 @@ public static class AgendaText
 
     // "11月23日" / "Nov 23"; with the year when it is not yearOf's ("2027年1月2日" / "Jan 2, 2027").
     public static string Date(DateOnly day, int? yearOf = null) => Date(day, yearOf is { } shown && shown != day.Year);
-    private static string Date(DateOnly day, bool year)
+    public static string DisplayDate(DateOnly day, DateOnly today) => Date(day, Solar.Read(day).Year != Solar.Read(today).Year);
+    private static string Date(DateOnly day, bool year) => Solar.Supported(day) ? Solar.Label(day, year) : Gregorian(day, year);
+    private static string Gregorian(DateOnly day, bool year)
         => Loc.T(year ? $"{day.Year}年{day.Month}月{day.Day}日" : $"{day.Month}月{day.Day}日",
             year ? $"{EnglishMonths[day.Month - 1]} {day.Day}, {day.Year}" : $"{EnglishMonths[day.Month - 1]} {day.Day}");
 
     // The day's heading: "11月22日 周日" / "Sun, Nov 22".
     public static string DayTitle(DateOnly day, DateOnly today)
-        => Loc.T($"{Date(day, today.Year)} {Weekday(day.DayOfWeek)}", $"{Weekday(day.DayOfWeek)}, {Date(day, today.Year)}");
+        => Loc.T($"{DisplayDate(day, today)} {Weekday(day.DayOfWeek)}", $"{Weekday(day.DayOfWeek)}, {DisplayDate(day, today)}");
 
     // Beside the heading: "今天", "明天", "后天", "昨天", "前天", "4 天后", "3 天前" (English: "Today", "Tomorrow", "In 2 days",
     // "Yesterday", "2 days ago"), within 30 days; null further away.
@@ -119,7 +123,7 @@ public static class AgendaText
     // when they fall in different years.
     public static string Range(AgendaEvent item)
     {
-        bool year = item.FirstDay.Year != item.LastDay.Year;
+        bool year = Solar.Read(item.FirstDay).Year != Solar.Read(item.LastDay).Year;
         if (item.AllDay) return $"{Date(item.FirstDay, year)} – {Date(item.LastDay, year)}";
         return $"{Date(item.FirstDay, year)} {Clock(item.Start, item.FirstDay)} – {Date(item.LastDay, year)} {Clock(item.End, item.LastDay)}";
     }
@@ -133,7 +137,7 @@ public static class AgendaText
         var from = Clock(time.Start, time.FirstDay);
         if (time.DayCount == 1) return $"{Day(time.FirstDay)} {from}–{Clock(time.End, time.FirstDay)}";
         var endDay = DateOnly.FromDateTime(time.End);
-        return $"{Day(time.FirstDay)} {from} – {Date(endDay, today.Year)} {Clock(time.End, endDay)}";
+        return $"{Day(time.FirstDay)} {from} – {DisplayDate(endDay, today)} {Clock(time.End, endDay)}";
     }
 
     // How an event repeats, for a series that starts on first: "不重复", "每天", "每个工作日", "每周二", "每月 25 日", "每年 11月25日"
@@ -143,8 +147,8 @@ public static class AgendaText
         AgendaRepeat.Daily => Loc.T("每天", "Daily"),
         AgendaRepeat.Weekdays => Loc.T("每个工作日", "Every weekday"),
         AgendaRepeat.Weekly => Loc.T($"每{Weekday(first.DayOfWeek)}", $"Weekly on {Weekday(first.DayOfWeek)}"),
-        AgendaRepeat.Monthly => Loc.T($"每月 {first.Day} 日", $"Monthly on day {first.Day}"),
-        AgendaRepeat.Yearly => Loc.T($"每年 {Date(first, false)}", $"Yearly on {Date(first, false)}"),
+        AgendaRepeat.Monthly => Loc.T($"每月 {first.Day} 日", Solar.Enabled ? $"Monthly · Gregorian day {first.Day}" : $"Monthly on day {first.Day}"),
+        AgendaRepeat.Yearly => Loc.T($"每年 {Gregorian(first, false)}", Solar.Enabled ? $"Yearly · {Gregorian(first, false)} (Gregorian)" : $"Yearly on {Gregorian(first, false)}"),
         _ => Loc.T("不重复", "Does not repeat")
     };
 
@@ -174,7 +178,7 @@ public static class AgendaText
             default:
                 if (rule.Months.Count == 0)
                     return rule.Days.Count == 0 && rule.MonthDays.Count == 0 && rule.Positions.Count == 0
-                        ? Every(rule.Interval, AgendaFrequency.Yearly, Loc.T(" " + Date(first, false), Date(first, false))) : custom;
+                        ? Every(rule.Interval, AgendaFrequency.Yearly, Loc.T(" " + Gregorian(first, false), Gregorian(first, false))) : custom;
                 var months = string.Join(Loc.T("、", ", "), rule.Months.Order().Select(month => Loc.T($"{month}月", EnglishMonths[month - 1])));
                 if (InMonth(rule, first, days, plainDays) is not { } day) return custom;
                 return Every(rule.Interval, AgendaFrequency.Yearly, Loc.T(" " + months + day.Replace(" ", ""), $"{day} of {months}"));

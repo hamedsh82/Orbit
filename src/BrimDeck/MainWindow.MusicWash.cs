@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -24,28 +25,62 @@ public partial class MainWindow
     private Color? _musicWashScrimColor;
     private bool _musicWashCompact;
     private bool _musicWashDark;
-    private int _musicWashGeneration;
-    // The song the staged cover and glow came from. A cover reloaded for the same song keeps them meanwhile; another song
-    // without a cover drops them.
+    private DispatcherTimer? _musicArtworkWait;
+    private void CancelArtworkWait()
+    {
+        _musicArtworkWait?.Stop();
+        _musicArtworkWait=null;
+    }
+    // Cover and track metadata may be delivered in separate callbacks.
+
     private MediaTrack? _musicWashTrack;
     private void DropStaleMusicWash()
     {
         if (_mediaCover is { } cover && _mediaTrack is { } playing)
         {
+            CancelArtworkWait();
             _musicWashTrack = playing;
             if (!ReferenceEquals(cover, _musicWashCover)) { _musicWashCover = cover; _musicWashCoverReady = false; }
             return;
         }
-        if (_mediaCover is not null || _mediaTrack is not { } track || _musicWashTrack is not { } staged) return;
-        if (staged.Id == track.Id && SameMediaSong(staged, track)) return;
-        _musicWashTrack = null; _musicWashCover = null; _musicWashCoverReady = false; _musicWashColor = null; _musicWashFront = -1;
-        if (_musicWash is not { } wash) return;
-        for (int slot = 0; slot < 2; slot++)
+        if (_musicWashTrack is null || _musicArtworkWait is not null) return;
+        // A new track may spend a few frames without artwork. Keep the current
+        // picture and tint until the replacement arrives, or fade out on timeout.
+        var wait = _musicArtworkWait = new DispatcherTimer(DispatcherPriority.Background, Dispatcher)
+        { Interval = TimeSpan.FromMilliseconds(1800) };
+        wait.Tick += (_,_) =>
         {
-            Soft.Glide(wash, MusicWashSurface.FadeProperty(slot), 0, false);
-            wash.SetSource(slot, null);
-        }
-        wash.SetGlow(null);
+            if (_musicArtworkWait!=wait) {wait.Stop();return;}
+            if (LocalActive && Library.ReadingTags) return;
+            CancelArtworkWait();
+            if (_mediaCover!=null || _musicWash is not {} surface) return;
+            _musicWashTrack=null;
+            void ClearExpired()
+            {
+                if (_musicWashTrack!=null || _mediaCover!=null || _musicWash!=surface) return;
+                _musicWashCover=null; _musicWashCoverReady=false; _musicWashColor=null; _musicWashFront=-1;
+                for(int slot=0;slot<2;slot++){
+                    Soft.Glide(surface,MusicWashSurface.FadeProperty(slot),0,false);
+                    surface.SetSource(slot,null);
+                }
+                surface.SetGlow(null);
+                Soft.Glide(surface,MusicWashSurface.LevelProperty,0,false);
+            }
+            if (!Animates || surface.Level<=.01) {ClearExpired();return;}
+            var fade=Soft.Fade(surface.Level,0,320,Soft.Follow);
+            fade.Completed+=(_,_)=>ClearExpired();
+            surface.BeginAnimation(MusicWashSurface.LevelProperty,fade);
+        };
+        wait.Start();
+
+
+
+
+
+
+
+
+
     }
 
     // Mounted on IslandContent so the backdrop stays in place while the expanded page is hidden. Sized to Island (not
@@ -151,7 +186,7 @@ public partial class MainWindow
         {
             var mode = MusicWashMode;
             if (mode == MusicBackdrop.None) return false;
-            if (_mediaTrack is not { State: not MediaState.Stopped }) return false;
+            if (_musicArtworkWait is null && _mediaTrack is not { State: not MediaState.Stopped }) return false;
             return mode == MusicBackdrop.Cover
                 ? _mediaCover is not null || _musicWashCover is not null
                 : _coverGlow is not null || _musicWashColor is not null;
@@ -190,7 +225,8 @@ public partial class MainWindow
         bool compact = !_expanded, dark = Look.Current.IsDark;
         if (_coverGlow is { } glow && (_musicWashColor != glow || _musicWashCompact != compact || _musicWashDark != dark))
         {
-            _musicWash!.SetGlow(MusicVisuals.CoverGlow(glow, dark, compact));
+            bool tint = Animates && _musicWashColor is not null && _musicWash!.Level>.01 && _musicWashColor!=glow;
+            _musicWash!.SetGlow(MusicVisuals.CoverGlow(glow, dark, compact), tint);
             _musicWashColor = glow;
             _musicWashCompact = compact;
             _musicWashDark = dark;
@@ -207,7 +243,7 @@ public partial class MainWindow
     private void ShowMusicWashCover(BitmapSource cover, bool crossfade)
     {
         var wash = _musicWash!;
-        int front = _musicWashFront == 0 ? 0 : 1, back = 1 - front;
+        int front = wash.Fade(0) > wash.Fade(1) ? 0 : 1, back = 1 - front;
         bool hasFront = _musicWashFront >= 0 && wash.Fade(front) > .05;
         wash.SetSource(back, MusicVisuals.CoverField(cover));
         _musicWashCoverReady = true;
@@ -219,8 +255,8 @@ public partial class MainWindow
             _musicWashFront = back;
             return;
         }
-        Soft.Glide(wash, MusicWashSurface.FadeProperty(back), 1, true, Soft.Short, .02);
-        var fadeOut = Soft.Fade(wash.Fade(front), 0, Soft.Short, Soft.Follow);
+        Soft.Glide(wash, MusicWashSurface.FadeProperty(back), 1, true, 480, .02);
+        var fadeOut = Soft.Fade(wash.Fade(front), 0, 480, Soft.Follow);
         fadeOut.FillBehavior = FillBehavior.Stop;
         int retiring = front;
         fadeOut.Completed += (_, _) =>
@@ -238,13 +274,13 @@ public partial class MainWindow
     {
         // Flush deferred Music page rebuild when expanding onto the Music page (RenderMusic calls SyncMusicWash itself).
         if (_expanded && IsMusicPage && _musicStale) { RenderMusic(); return; }
-        int gen = ++_musicWashGeneration;
+
         if (!PrepareMusicWash()) return;
         var mode = MusicWashMode;
         double target = !_expanded && (_compactFaded || _islandCovered || _compactSnapshotFading) ? 0 : MusicWashTargetOpacity(mode);
         bool animate = !instant && Animates;
         bool pendingCover = mode == MusicBackdrop.Cover && _musicWashCover is not null && !_musicWashCoverReady;
-        bool pendingGlow = mode == MusicBackdrop.Glow && _coverGlow is { } glow && (_musicWashColor != glow || _musicWashDark != Look.Current.IsDark);
+
         if (!MusicWashWanted || target <= 0)
         {
             StageMusicWash();
@@ -257,23 +293,23 @@ public partial class MainWindow
             Soft.Glide(_musicWash!, MusicWashSurface.LevelProperty, target, animate, Soft.Short, .02);
             return;
         }
-        if (pendingGlow && _musicWash!.Level > .05 && animate)
-        {
-            var fadeOut = Soft.Fade(_musicWash.Level, 0, Soft.Quick, Soft.Follow);
-            fadeOut.FillBehavior = FillBehavior.Stop;
-            fadeOut.Completed += (_, _) =>
-            {
-                // A later sync has set the opacity already. The fade stops into the opacity it started from, so a backdrop
-                // no longer wanted is set to 0 here rather than left to come back with the old glow.
-                if (gen != _musicWashGeneration) return;
-                double nextTarget = MusicWashWanted ? MusicWashTargetOpacity(MusicWashMode) : 0;
-                Soft.Glide(_musicWash, MusicWashSurface.LevelProperty, 0, false);
-                StageMusicWash();
-                if (nextTarget > 0) Soft.Glide(_musicWash, MusicWashSurface.LevelProperty, nextTarget, Animates, Soft.Short, .02);
-            };
-            _musicWash.BeginAnimation(MusicWashSurface.LevelProperty, fadeOut);
-            return;
-        }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
         StageMusicWash();
         Soft.Glide(_musicWash!, MusicWashSurface.LevelProperty, target, animate, Soft.Short, .02);
     }
@@ -289,7 +325,7 @@ public partial class MainWindow
             _musicWashFront = -1; _musicWashCoverReady = false;
             return true;
         }
-        ++_musicWashGeneration;
+        CancelArtworkWait();
         Island.SizeChanged -= OnMusicWashSizeChanged;
         IslandContent.Children.Remove(_musicWashHost);
         _musicWash = null; _musicWashHost = null; _musicWashFront = -1;

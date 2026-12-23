@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
@@ -46,11 +47,11 @@ internal static class StartupService
     public static async Task InstallAsync(string executable)
     {
         if (!File.Exists(Path.Combine(AppContext.BaseDirectory, StartupKeys.ExeName)))
-            throw new IOException(Loc.T("BrimDeck 目录中没有 BrimDeck.Startup.exe", "BrimDeck.Startup.exe is missing from the BrimDeck folder"));
+            throw new IOException(Loc.T("Orbit 目录中没有 Orbit.Startup.exe", "Orbit.Startup.exe is missing from the Orbit folder"));
         KeepPath(executable);
-        await RunElevatedAsync(["install", Sid(), executable, Loc.T("BrimDeck 启动服务", "BrimDeck Startup Service"),
-            Loc.T("登录 Windows 时立即启动 BrimDeck（BrimDeck 设置 › 开机自启动 › 高优先级）。",
-                "Starts BrimDeck as soon as you sign in to Windows (BrimDeck Settings › Start with Windows › High priority).")]);
+        await RunElevatedAsync(["install", Sid(), executable, Loc.T("Orbit 启动服务", "Orbit Startup Service"),
+            Loc.T("登录 Windows 时立即启动 Orbit（Orbit 设置 › 开机自启动 › 高优先级）。",
+                "Starts Orbit as soon as you sign in to Windows (Orbit Settings › Start with Windows › High priority).")]);
     }
 
     public static async Task RemoveAsync()
@@ -84,7 +85,7 @@ internal static class StartupService
             catch (OperationCanceledException) { throw new InvalidOperationException(Loc.T("无法完成设置", "Could not finish the setup")); }
             if (process.ExitCode != 0) throw new InvalidOperationException(process.ExitCode switch
             {
-                3 => Loc.T("BrimDeck 目录中没有 BrimDeck.Startup.exe", "BrimDeck.Startup.exe is missing from the BrimDeck folder"),
+                3 => Loc.T("Orbit 目录中没有 Orbit.Startup.exe", "Orbit.Startup.exe is missing from the Orbit folder"),
                 5 => Loc.T("无法注册服务", "Could not register the service"),
                 _ => Loc.T("无法完成设置", "Could not finish the setup")
             });
@@ -163,8 +164,8 @@ internal static class StartupService
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Thread.Sleep(300); }
         }
         machine.DeleteSubKeyTree(Path.GetDirectoryName(StartupKeys.UsersKey)!, false);
-        using var brimDeck = machine.OpenSubKey(@"SOFTWARE\BrimDeck");
-        if (brimDeck is { SubKeyCount: 0, ValueCount: 0 }) { brimDeck.Dispose(); machine.DeleteSubKey(@"SOFTWARE\BrimDeck", false); }
+        using var brimDeck = machine.OpenSubKey(@"SOFTWARE\Orbit");
+        if (brimDeck is { SubKeyCount: 0, ValueCount: 0 }) { brimDeck.Dispose(); machine.DeleteSubKey(@"SOFTWARE\Orbit", false); }
     }
 
     private static void StopService()

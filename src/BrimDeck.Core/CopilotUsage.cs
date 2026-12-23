@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.ComponentModel;
 using System.Text.Json;
 using BrimDeck.Core.Agents;
@@ -66,7 +67,7 @@ internal static class CopilotUsage
         if (token is null || !token.StartsWith("gho_", StringComparison.Ordinal) || token.Length is < 24 or > 256 ||
             !token.Skip(4).All(char.IsAsciiLetterOrDigit)) return null;
         using var request = new HttpRequestMessage(HttpMethod.Get, "https://api.github.com/copilot_internal/user");
-        request.Headers.UserAgent.ParseAdd("BrimDeck");
+        request.Headers.UserAgent.ParseAdd("Orbit");
         request.Headers.Authorization = new("Bearer", token);
         using var answer = await http.SendAsync(request, ct);
         if (answer.StatusCode is System.Net.HttpStatusCode.Unauthorized or System.Net.HttpStatusCode.Forbidden) return null;

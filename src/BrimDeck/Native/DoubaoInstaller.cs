@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Diagnostics;
 using System.IO;
 using System.Runtime.InteropServices;
@@ -105,7 +106,7 @@ internal static class DoubaoInstaller
 
     // The duplicate dialog belongs to the chat document. Never accept a different upload or a
     // generic confirmation, even when another tab is opened while the file is being checked.
-    private const string SamePlugin = "已存在同名插件“brimdeck-status”";
+    private const string SamePlugin = "已存在同名插件“orbit-status”";
     private static bool ReplacePlugin(AutomationElement doc)
     {
         var dialog = Wait(() =>
@@ -135,7 +136,7 @@ internal static class DoubaoInstaller
             string? executable = process.MainModule?.FileName;
             if (executable == null || Picker(executable) != null) return Result.Manual;
             AutomationElement? Page() => Chat(client);
-            if (Find(doc, ControlType.Edit, "搜索插件") == null && Find(doc, ControlType.Text, "BrimDeck 会话状态") == null)
+            if (Find(doc, ControlType.Edit, "搜索插件") == null && Find(doc, ControlType.Text, "Orbit 会话状态") == null)
             {
                 var navigation = Find(doc, ControlType.Hyperlink, "插件 · 技能 Ctrl Shift S") ??
                     Find(doc, ControlType.Button, "插件 · 技能 Ctrl Shift S");
@@ -146,7 +147,7 @@ internal static class DoubaoInstaller
             // The caller checks the shared account. Recheck the selected client's own copy before replacing anything.
             if (manage)
             {
-                if (Page() is { } page && Find(page, ControlType.Text, "BrimDeck 会话状态") != null) return Result.Manage;
+                if (Page() is { } page && Find(page, ControlType.Text, "Orbit 会话状态") != null) return Result.Manage;
                 return Click(Control(ControlType.Button, "管理")) ? Result.Manage : Result.Manual;
             }
             if (update && (client.State() != HookState.Outdated || Find(doc, ControlType.Text, SamePlugin) != null)) return Result.Unconfirmed;

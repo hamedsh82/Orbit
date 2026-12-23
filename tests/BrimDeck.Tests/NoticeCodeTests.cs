@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Diagnostics;
 using BrimDeck.Core;
 using BrimDeck.Core.Notices;
@@ -117,7 +118,7 @@ internal static class NoticeCodeTests
         check("Settings: defaults, CodesHidden gating, and SettingsStore round-trip",
             new DeckSettings() is { NoticeCodeCopy: true, NoticeCodes: false, CodesHidden: false }
             && new DeckSettings { NoticeCodes = true }.CodesHidden && !new DeckSettings { NoticeCodes = true, NoticeCodeCopy = false }.CodesHidden
-            && legacy is { NoticeCodeCopy: true, NoticeCodes: false }
+            && legacy is { NoticeCodeCopy: false, NoticeCodes: false, ClipboardRecord: false, NoticeHistory: false, SolarCalendar: true }
             && NoticeCodes.Code(notice, true)?.CopyText == "482913" && NoticeCodes.Code(notice, false) is null
             && copyOff && back.NoticeCodes);
     }

@@ -1,3 +1,5 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
+// Modified for BrimDeck Solar (Jalali display).
 using System.Globalization;
 using System.IO;
 using System.Text;
@@ -33,9 +35,14 @@ public sealed partial class SettingsWindow
         AgendaStripSection();
 
         SectionTitle(Loc.T("月历", "Month"));
-        Group(MusicChoice(Loc.T("每周第一天", "Week starts on"), S.AgendaWeekStart,
-            [(AgendaWeekStart.Monday, Loc.T("周一", "Monday")), (AgendaWeekStart.Sunday, Loc.T("周日", "Sunday"))],
-            value => Change(s => s.AgendaWeekStart = value), width: 216));
+        Group(Toggle("Solar Hijri calendar", S.SolarCalendar, value => Change(s => s.SolarCalendar = value),
+            help: "Restart Orbit after switching calendars. Event times and monthly or yearly recurrence rules stay Gregorian."),
+            Row("Week starts on", ProfileCombo("Week starts on", ["Monday", "Sunday", "Saturday"],
+                (int)S.DisplayWeekStart, index => Change(s =>
+                {
+                    if (Solar.Enabled) s.SolarWeekStart = (AgendaWeekStart)index;
+                    else s.AgendaWeekStart = (AgendaWeekStart)index;
+                }), 150)));
 
         SectionTitle(Loc.T("日程", "Events"));
         var lengths = AgendaCalendar.EventLengths;
@@ -50,8 +57,8 @@ public sealed partial class SettingsWindow
                     Math.Max(0, AgendaReminders.SnoozeChoices.ToList().IndexOf(S.AgendaSnoozeMinutes)), index => Change(s => s.AgendaSnoozeMinutes = AgendaReminders.SnoozeChoices[index]), 150),
                 help: () => Loc.T("岛上“稍后提醒”按钮使用的时长。", "How long the island's \"Remind later\" button puts a reminder off.")),
             Toggle(Loc.T("提醒其他日历的日程", "Remind of other calendars' events"), S.AgendaRemindOthers, value => Change(s => s.AgendaRemindOthers = value, DeckRefresh.None),
-                help: Loc.T("同步工具放进计划文件夹的其他日历中的日程也发出提醒。关闭时只提醒在 BrimDeck 中添加的日程。",
-                    "Events of the other calendars a sync tool keeps in the planner's folder remind too. Off, only events added in BrimDeck remind.")));
+                help: Loc.T("同步工具放进计划文件夹的其他日历中的日程也发出提醒。关闭时只提醒在 Orbit 中添加的日程。",
+                    "Events of the other calendars a sync tool keeps in the planner's folder remind too. Off, only events added in Orbit remind.")));
 
         SectionTitle(Loc.T("待办", "To-dos"));
         Group(MusicChoice(Loc.T("以前未完成的待办", "Unfinished to-dos of earlier days"), S.AgendaLeftTodos,
@@ -204,7 +211,7 @@ public sealed partial class SettingsWindow
     {
         if (_app.Agenda is not { } agenda) return;
         var dialog = new SaveFileDialog { Title = Loc.T("导出日程与待办", "Export events and to-dos"), Filter = ExportFilter, DefaultExt = "ics", AddExtension = true,
-            OverwritePrompt = true, FileName = "BrimDeck-agenda-" + DateTime.Today.ToString("yyyyMMdd", CultureInfo.InvariantCulture) + ".ics" };
+            OverwritePrompt = true, FileName = "Orbit-agenda-" + DateTime.Today.ToString("yyyyMMdd", CultureInfo.InvariantCulture) + ".ics" };
         if (dialog.ShowDialog(this) != true) return;
         try { File.WriteAllText(dialog.FileName, AgendaIcsItems.Export(agenda.Book.Snapshot(), TimeZoneInfo.Local, DateTime.UtcNow, agenda.NotePicture), new UTF8Encoding(false)); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Security.SecurityException)

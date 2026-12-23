@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Globalization;
 
 namespace BrimDeck.Protocol.DBus;
@@ -34,7 +35,7 @@ public sealed class NotificationServer(string version, Func<string>? machineId =
         bool wantsReply = (call.Flags & DBusMessage.NoReplyExpected) == 0;
         // Too large to read even without its image: the sender hears so at once instead of waiting for the bus's timeout (C-L6).
         if (call.Oversized)
-            return wantsReply ? new([call.ErrorFor(DBusConnection.LimitsExceeded, "The message is too large for BrimDeck.")], []) : ServiceOutput.None;
+            return wantsReply ? new([call.ErrorFor(DBusConnection.LimitsExceeded, "The message is too large for Orbit.")], []) : ServiceOutput.None;
         DBusMessage? reply;
         var forward = new List<NoticeMessage>();
         var bus = new List<DBusMessage>();
@@ -45,7 +46,7 @@ public sealed class NotificationServer(string version, Func<string>? machineId =
                 case (FreedesktopNotifications.Interface or null, "GetCapabilities"):
                     reply = call.ReturnFor("as", FreedesktopNotifications.Capabilities.Cast<object>().ToList()); break;
                 case (FreedesktopNotifications.Interface or null, "GetServerInformation"):
-                    reply = call.ReturnFor("ssss", "BrimDeck", "BrimDeck", version, "1.2"); break;
+                    reply = call.ReturnFor("ssss", "Orbit", "Orbit", version, "1.2"); break;
                 case (FreedesktopNotifications.Interface or null, "Notify") when call.Signature == FreedesktopNotifications.NotifySignature:
                 {
                     uint replaces = (uint)call.Body[1];
@@ -96,7 +97,7 @@ public sealed class NotificationServer(string version, Func<string>? machineId =
     // expects no reply.
     public static ServiceOutput NotServing(DBusMessage call)
         => call.Type != DBusMessageType.MethodCall || (call.Flags & DBusMessage.NoReplyExpected) != 0 ? ServiceOutput.None
-            : new([call.ErrorFor(UnknownMethod, "BrimDeck's agent is not the notification service now.")], []);
+            : new([call.ErrorFor(UnknownMethod, "Orbit's agent is not the notification service now.")], []);
 
     public const string UnknownMethod = "org.freedesktop.DBus.Error.UnknownMethod";
 

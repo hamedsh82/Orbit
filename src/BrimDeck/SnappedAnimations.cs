@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Windows;
 using System.Windows.Media.Animation;
 using BrimDeck.Core;
@@ -21,6 +22,7 @@ public sealed class SnappedWidthAnimation : AnimationTimeline
     public override object GetCurrentValue(object defaultOriginValue, object defaultDestinationValue, AnimationClock animationClock)
     {
         double p = animationClock.CurrentProgress ?? 0;
+        if (EasingFunction is SolarSpring exit) return exit.Frame(p).Width;
         return SurfaceSnap.Width((double)defaultOriginValue, To, EasingFunction?.Ease(p) ?? p, Scale, Page);
     }
 }
@@ -40,6 +42,7 @@ public sealed class SnappedLeftAnimation : AnimationTimeline
     public override object GetCurrentValue(object defaultOriginValue, object defaultDestinationValue, AnimationClock animationClock)
     {
         double p = animationClock.CurrentProgress ?? 0;
+        if (EasingFunction is SolarSpring exit) return new Thickness(exit.Frame(p).Left, 0, 0, 0);
         return new Thickness(SurfaceSnap.Left(((Thickness)defaultOriginValue).Left, To, FromWidth, ToWidth, EasingFunction?.Ease(p) ?? p, Scale, Page), 0, 0, 0);
     }
 }

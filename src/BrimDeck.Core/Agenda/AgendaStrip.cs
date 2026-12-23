@@ -1,3 +1,5 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
+// Modified for BrimDeck Solar (Jalali display).
 using System.Globalization;
 using System.Text;
 
@@ -12,7 +14,7 @@ public enum AgendaStripEventForm { Title, Time }
 // The collapsed to-dos: how many are unfinished, or the first one's words with how many more.
 public enum AgendaStripTodoForm { Count, Text }
 // The first day of the planner's weeks.
-public enum AgendaWeekStart { Monday, Sunday }
+public enum AgendaWeekStart { Monday, Sunday, Saturday }
 // Unfinished to-dos of earlier days. Stay: they stay on their day, each moved by hand ("改日期"). Move: they move to today by
 // themselves. Saved as numbers: Stay is what was Ask, the "移到今天" row it offered being gone.
 public enum AgendaLeftTodos { Stay, Move }

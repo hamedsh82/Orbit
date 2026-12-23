@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 namespace BrimDeck.Core.Notices;
 
 // The notice glyphs: BrimDeck's own line drawings for what a notice is about (its kind or state), where it came from, and
@@ -146,7 +147,7 @@ public static class NoticeGlyphs
         (NoticeGlyph.Assistant, ["claude", "chatgpt", "openai", "copilot", "gemini", "codex", "deepseek", "assistant", "助手", "doubao", "豆包", "通义", "qwen", "kimi", "grok", "=ai", "=agent"]),
         (NoticeGlyph.Build, ["github", "gitlab", "jenkins", "devops", "pipeline", "buildkite", "teamcity", "=ci", "=build", "构建"]),
         (NoticeGlyph.Code, ["vscode", "visual studio", "visualstudio", "jetbrains", "intellij", "pycharm", "webstorm", "=rider", "sublime", "notepad++", "cursor", "=code", "=idea", "=vim", "=nvim", "=emacs", "=zed"]),
-        (NoticeGlyph.Terminal, ["terminal", "powershell", "pwsh", "console", "终端", "命令提示符", "=cmd", "=bash", "=zsh", "=shell", "=ssh", "=wsl", "brim-notify"]),
+        (NoticeGlyph.Terminal, ["terminal", "powershell", "pwsh", "console", "终端", "命令提示符", "=cmd", "=bash", "=zsh", "=shell", "=ssh", "=wsl", "orbit-cli-notify"]),
         (NoticeGlyph.Mail, ["outlook", "thunderbird", "foxmail", "gmail", "邮件", "邮箱", "=mail", "=email"]),
         (NoticeGlyph.Calendar, ["calendar", "日历", "日程"]),
         (NoticeGlyph.Music, ["spotify", "music", "网易云", "音乐", "foobar", "kugou", "酷狗", "kuwo", "酷我", "itunes"]),

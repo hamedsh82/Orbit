@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using BrimDeck.Native;
 
 // The Windows side of bringing WeChat forward: the registry reader on schemes that cannot be registered, and the launcher's own
@@ -7,7 +8,7 @@ internal static class NoticeChatRestoreWindowsTests
     public static void Run(Action<string, bool> check)
     {
         var registry = new ProtocolRegistry();
-        string unknown = "brimdeck-" + Guid.NewGuid().ToString("N");
+        string unknown = "orbit-" + Guid.NewGuid().ToString("N");
         bool ok;
         try { ok = !registry.IsRegistered(unknown) && !registry.IsRegistered("") && !registry.IsRegistered(@"x\y") && !registry.IsRegistered("a b"); }
         catch (Exception ex) { Console.WriteLine(ex); ok = false; }

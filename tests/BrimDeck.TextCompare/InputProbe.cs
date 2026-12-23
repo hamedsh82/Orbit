@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Diagnostics;
 using System.Globalization;
 using System.IO;
@@ -71,7 +72,7 @@ internal static class InputProbe
     {
         var name = new StringBuilder(256);
         if (!GetUserObjectInformation(GetThreadDesktop(GetCurrentThreadId()), 2, name, name.Capacity * 2, out _) ||
-            !name.ToString().StartsWith("BrimDeckTextProbe-", StringComparison.Ordinal))
+            !name.ToString().StartsWith("OrbitTextProbe-", StringComparison.Ordinal))
             throw new InvalidOperationException("Use private_selection.py to run the focused selection check on an isolated desktop.");
         Run(folder, selectionOnly: true);
     }

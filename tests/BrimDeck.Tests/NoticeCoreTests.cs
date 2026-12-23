@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using BrimDeck.Core;
@@ -333,7 +334,7 @@ internal static class NoticeCoreTests
             pipe is { Origin: NoticeOrigin.Cli, AppKey: "cli:Ubuntu:make", IconRef: null, Category: NoticeCategory.Error, PriorityHint: NoticePriority.High, Capabilities: NoticeCapabilities.None }
             && server is { Origin: NoticeOrigin.Wsl, AppKey: "wsl:Ubuntu:Thunderbird", Distro: "Ubuntu", InstanceKey: "wsl:Ubuntu:server:4", Capabilities: NoticeCapabilities.Actions | NoticeCapabilities.ReportDismissal, IconRef: "wsl:Ubuntu:/usr/share/icons/a.png" }
             && watched is { Capabilities: NoticeCapabilities.None, Actions.Count: 0 }
-            && cli is { Origin: NoticeOrigin.Cli, AppKey: "cli:Debian:brim-notify", Distro: "Debian" }
+            && cli is { Origin: NoticeOrigin.Cli, AppKey: "cli:Debian:orbit-cli-notify", Distro: "Debian" }
             && NoticeIntake.IconRef("file:///C:/icons/a.png", NoticeOrigin.Cli, null) == @"file:C:\icons\a.png");
 
         check("Intake: IsDistroName rejects path traversal, spaces, blanks, and overlong names",

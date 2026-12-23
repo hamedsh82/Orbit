@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Diagnostics;
 using BrimDeck.Core;
 using NAudio.CoreAudioApi;
@@ -61,7 +62,7 @@ internal sealed class AudioLevelMeter : IDisposable
             _requested = target; _standIn = standIn; _revision++;
             if (_thread is null)
             {
-                _thread = new Thread(Run) { IsBackground = true, Name = "BrimDeck audio level" };
+                _thread = new Thread(Run) { IsBackground = true, Name = "Orbit audio level" };
                 _thread.SetApartmentState(ApartmentState.MTA); _thread.Start();
             }
             _wake.Set();

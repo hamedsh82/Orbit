@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.IO;
 using System.Windows;
 using System.Windows.Media;
@@ -47,7 +48,7 @@ internal static class Probe
         new("但是我怎么感觉现在的内存", 13.5, "Microsoft YaHei", Fonts.Text, FontWeights.Normal, "#1D1D1F", "#1D1D1F"),
         new("七日 421.87M", 12, Panel, Fonts.Panel, FontWeights.Normal, "#8F000000", "rgba(0,0,0,0.56)"),
         new("外观与语言", 11, Panel, Fonts.Panel, FontWeights.Normal, "#62626F", "#62626F"),
-        new("背景透明度 退出 BrimDeck", 13, Panel, Fonts.Panel, FontWeights.SemiBold, "#202027", "#202027"),
+        new("背景透明度 退出 Orbit", 13, Panel, Fonts.Panel, FontWeights.SemiBold, "#202027", "#202027"),
     ];
 
     private const int RowHeight = 40, Left = 20;

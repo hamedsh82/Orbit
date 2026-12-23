@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Text.Json;
 
 namespace BrimDeck.Core.Agents;
@@ -23,16 +24,16 @@ namespace BrimDeck.Core.Agents;
 // and would otherwise end the wait when they arrive after it. The approval's own answer in the tool ends brim (settle).
 public static class OpenCodePlugin
 {
-    public const string FileName = "brimdeck.js";
+    public const string FileName = "orbit.js";
     // The first line of the file: how BrimDeck knows the file is its own, to update or delete it.
-    public const string Marker = "// BrimDeck plugin for OpenCode";
+    public const string Marker = "// Orbit plugin for OpenCode";
 
     // OpenCode's own plugin, for both generations.
     public static readonly AgentPlugin Plugin = new(Marker, Text);
     // MiMo Code's: the same events and routes as OpenCode 1.x, under its own name.
-    public static readonly AgentPlugin MiMo = new(Marker, brim => Build(brim, ["hook", "opencode", "--name", "MiMo Code", "--id", "mimo"], "export const BrimDeck = legacy"));
+    public static readonly AgentPlugin MiMo = new(Marker, brim => Build(brim, ["hook", "opencode", "--name", "MiMo Code", "--id", "mimo"], "export const Orbit = legacy"));
 
-    public static string Text(string brim) => Build(brim, ["hook", "opencode"], "export default { id: \"brimdeck\", setup, server: legacy }");
+    public static string Text(string brim) => Build(brim, ["hook", "opencode"], "export default { id: \"orbit\", setup, server: legacy }");
 
     public static bool Ours(string? text) => Plugin.Ours(text);
 

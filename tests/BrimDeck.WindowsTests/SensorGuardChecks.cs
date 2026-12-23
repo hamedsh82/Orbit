@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Diagnostics;
 using System.IO;
 using BrimDeck.Core;
@@ -10,7 +11,7 @@ internal static class SensorGuardChecks
 {
     public static void Run(Action<string, bool> check)
     {
-        var folder = Path.Combine(Path.GetTempPath(), "BrimDeck-SensorGuard-" + Guid.NewGuid().ToString("N"));
+        var folder = Path.Combine(Path.GetTempPath(), "Orbit-SensorGuard-" + Guid.NewGuid().ToString("N"));
         string pending = Path.Combine(folder, SensorStops.PendingFile);
         try
         {

@@ -1,4 +1,5 @@
-﻿using System.Windows;
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
+using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
@@ -296,6 +297,7 @@ public sealed partial class SettingsWindow
     // Settings every player shares: the equalizer, colors, cover and text.
     private void MusicStyle()
     {
+        LocalSettings();
         // The equalizer's way and color serve the collapsed and the expanded equalizer alike; each keeps its own length, and the
         // collapsed one's switch stays with the collapsed content (PartRow).
         SectionTitle(Loc.T("通用", "General"));
@@ -454,8 +456,8 @@ public sealed partial class SettingsWindow
     // The heading at the right of the players' section title, over the full control column.
     private FrameworkElement FullControlHeading()
     {
-        var info = HelpIcon(Loc.T("完整控制", "Full control"), () => Loc.T("开启后，BrimDeck 可获取更完整的播放信息，并提供更多播放控制。具体功能因播放器而异。",
-            "When on, BrimDeck gets fuller playback information and offers more playback controls. The exact features vary by player."), 12);
+        var info = HelpIcon(Loc.T("完整控制", "Full control"), () => Loc.T("开启后，Orbit 可获取更完整的播放信息，并提供更多播放控制。具体功能因播放器而异。",
+            "When on, Orbit gets fuller playback information and offers more playback controls. The exact features vary by player."), 12);
         info.Margin = new Thickness(0);
         return new HelpHeading(TextLine(Loc.T("完整控制", "Full control"), 11, TextTertiary), info) { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 20, 0) };
     }
@@ -582,7 +584,7 @@ public sealed partial class SettingsWindow
             case MusicPlayerKind.Netease:
                 Add(PlayerDetailToggle(Loc.T("启动后自动启用完整控制", "Enable full control when it starts"),
                     S.NeteaseAutoFullControl, NeteaseAutoFullControl,
-                    Loc.T("网易云音乐以普通方式启动后，BrimDeck 会自动将它重启一次，改为完整控制，通常需要几秒钟。", "When NetEase Cloud Music is started the normal way, BrimDeck restarts it once with full control, which usually takes a few seconds.")));
+                    Loc.T("网易云音乐以普通方式启动后，Orbit 会自动将它重启一次，改为完整控制，通常需要几秒钟。", "When NetEase Cloud Music is started the normal way, Orbit restarts it once with full control, which usually takes a few seconds.")));
                 break;
             case MusicPlayerKind.Kugou:
                 Add(PlayerNoteLine(Loc.T("在酷狗“设置 › 常规设置 › 播放”中勾选“支持系统播放控件，如锁屏界面”，即可显示曲目并控制播放。启用完整控制还会显示实际播放进度和更清晰的封面，歌词随进度滚动，但需要修改酷狗的 libcef.dll，之后每次启动都是完整控制模式。",

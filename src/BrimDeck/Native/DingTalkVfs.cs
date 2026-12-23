@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
@@ -14,7 +15,7 @@ namespace BrimDeck.Native;
 // index in heap memory, the way a read-only reader of a database another program owns is meant to.
 internal static unsafe class DingTalkVfs
 {
-    private const string Name = "brimdeck-dingtalk";
+    private const string Name = "orbit-dingtalk";
     private const int KindOther = 0, KindDatabase = 1, KindLog = 2;
     private const int OpenMainDb = 0x00000100, OpenWal = 0x00080000, OpenReadOnly = 0x00000001;
     private const int Ok = 0, Row = 100, Done = 101, NotFound = 12, CantOpen = 14, ShortRead = 522, IoErrRead = 266, ReadOnlyCantInit = 8 | (5 << 8);

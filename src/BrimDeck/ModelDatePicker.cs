@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Globalization;
 using System.Windows;
 using System.Windows.Automation;
@@ -86,7 +87,7 @@ internal sealed class ModelDatePicker : Border
     {
         _palette = palette ?? PanelTheme.Main.Current;
         _start = range.Start.Date; _end = range.End.Date; _month = new(_start.Year, _start.Month, 1);
-        _styles ??= (ResourceDictionary)Application.LoadComponent(new Uri("/BrimDeck;component/ModelDetailsResources.xaml", UriKind.Relative));
+        _styles ??= (ResourceDictionary)Application.LoadComponent(new Uri("/Orbit;component/ModelDetailsResources.xaml", UriKind.Relative));
         Resources.MergedDictionaries.Add(_styles);
         // The picker's own theme brushes, so a preview of another palette shows that palette throughout.
         foreach (var (resource, token) in new[] { ("PanelHover", "hover"), ("PanelPressed", "pressed"), ("PanelAccent", "accent") }) Resources[resource] = Brush(token);

@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Text.RegularExpressions;
 
 // The rule of OwnerModal (src/BrimDeck/OwnerModal.cs): Window.ShowDialog disables every visible window of the thread, so a dialog

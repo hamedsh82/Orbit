@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.IO;
 using BrimDeck.Core.Mail;
 using BrimDeck.Core.Notices;
@@ -34,9 +35,9 @@ internal static class AppBrandIcons
     // The PNG of a built-in icon; null for a name that is not one of them.
     public static byte[]? Read(string name)
     {
-        string? resource = s_byKey.ContainsValue(name) ? "BrimDeck.Apps." + name + ".png"
-            : MailProviders.Listed.Any(provider => "brand:" + name == MailProviders.IconRef(provider)) ? "BrimDeck.Mail." + name["mail-".Length..] + ".png"
-            : AgentIcons.IsBrand(name) ? "BrimDeck.Agents." + name["agent-".Length..] + ".png" : null;
+        string? resource = s_byKey.ContainsValue(name) ? "Orbit.Apps." + name + ".png"
+            : MailProviders.Listed.Any(provider => "brand:" + name == MailProviders.IconRef(provider)) ? "Orbit.Mail." + name["mail-".Length..] + ".png"
+            : AgentIcons.IsBrand(name) ? "Orbit.Agents." + name["agent-".Length..] + ".png" : null;
         if (resource is null) return null;
         using var stream = typeof(AppBrandIcons).Assembly.GetManifestResourceStream(resource);
         if (stream is null) return null;

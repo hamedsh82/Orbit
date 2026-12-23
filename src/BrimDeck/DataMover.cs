@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Diagnostics;
 using System.IO;
 using System.Text.Json;
@@ -13,7 +14,7 @@ namespace BrimDeck;
 internal static class DataMover
 {
     public const string Switch = "--move-data";
-    private static string MutexName => "Local\\BrimDeck.Moving." + Environment.UserName;
+    private static string MutexName => "Local\\Orbit.Moving." + Environment.UserName;
     private static readonly JsonSerializerOptions Json = new() { WriteIndented = true, Converters = { new System.Text.Json.Serialization.JsonStringEnumConverter() } };
     private static string ResultPath => Path.Combine(DataHome.Default, DataHome.MoveResultFile);
 
@@ -113,9 +114,9 @@ internal static class DataMover
         {
             mutex.ReleaseMutex(); mutex.Dispose();
             if (result?.Reason == "busy")
-                MessageBox.Show(Loc.T("BrimDeck 在 60 秒内未能退出，迁移已停止。数据仍在原位置。请等待原进程退出后重新打开 BrimDeck。",
-                    "BrimDeck did not exit within 60 seconds. The move stopped and your data is still in its original folder. Reopen BrimDeck after the previous process exits."),
-                    "BrimDeck", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show(Loc.T("Orbit 在 60 秒内未能退出，迁移已停止。数据仍在原位置。请等待原进程退出后重新打开 Orbit。",
+                    "Orbit did not exit within 60 seconds. The move stopped and your data is still in its original folder. Reopen Orbit after the previous process exits."),
+                    "Orbit", MessageBoxButton.OK, MessageBoxImage.Warning);
             else Reopen();
         }
     }

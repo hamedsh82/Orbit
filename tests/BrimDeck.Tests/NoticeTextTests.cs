@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Diagnostics;
 using BrimDeck.Core;
 using BrimDeck.Core.Notices;
@@ -31,7 +32,7 @@ internal static class NoticeTextTests
             && NoticeText.Clean("a\u202Ab\u202Bc\u202Cd\u202De\u202Ef\u2066g\u2067h\u2068i\u2069j") == "abcdefghij"
             && NoticeText.Clean(England) == England && NoticeText.Clean("tag\U000E0041\U000E007F") == "tag"
             && NoticeText.Clean("a\u3164b\uFFA0c\u115Fd\u1160e") == "abcde"
-            && NoticeIntake.FromPipe(new NoticeMessage { AppName = "\u3164" }).AppName == "brim-notify");
+            && NoticeIntake.FromPipe(new NoticeMessage { AppName = "\u3164" }).AppName == "orbit-cli-notify");
 
         var titled = NoticeIntake.FromPipe(new NoticeMessage { Title = "Outlook\n已付款", AppName = "pay\nme" });
         var run = new NoticeInput { Origin = NoticeOrigin.Cli, AppKey = "cli:x", AppName = "x", InstanceKey = "r", ExitCode = 0, Command = "ma\u200Bke\u202E\nall" };

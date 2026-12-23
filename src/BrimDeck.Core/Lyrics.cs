@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Globalization;
 using System.Net;
 using System.Runtime.InteropServices;
@@ -742,7 +743,7 @@ public sealed partial class LyricsService : IDisposable
                 for (int redirects = 0; ; redirects++)
                 {
                     using var request = new HttpRequestMessage(HttpMethod.Get, address);
-                    request.Headers.UserAgent.ParseAdd("BrimDeck/0.1.0");
+                    request.Headers.UserAgent.ParseAdd("Orbit/0.1.0");
                     if (address.Host == "music.163.com") request.Headers.Referrer = new Uri("https://music.163.com/");
                     if (address.Host is "u.y.qq.com" or "c.y.qq.com" or "shc.y.qq.com") request.Headers.Referrer = new Uri("https://y.qq.com/");
                     using var response = await _http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, timeout.Token);

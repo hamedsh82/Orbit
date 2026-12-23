@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.IO;
 using System.Text;
 using BrimDeck.Native;
@@ -9,7 +10,7 @@ internal static class ProviderSecretsChecks
 {
     public static void Run(Action<string, bool> check)
     {
-        var folder = Path.Combine(Path.GetTempPath(), "BrimDeckSecretsCheck-" + Guid.NewGuid().ToString("N"));
+        var folder = Path.Combine(Path.GetTempPath(), "OrbitSecretsCheck-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(folder);
         try
         {

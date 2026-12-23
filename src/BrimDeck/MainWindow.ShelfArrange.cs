@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Globalization;
 using System.Windows;
 using System.Windows.Automation;
@@ -74,7 +75,7 @@ public partial class MainWindow
     private const double DividerGrip = 12;
     private Border ShelfDivider()
     {
-        var line = new Border { Width = 1, Background = UI.Brush(Look.Hairline), HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 4, 0, 4), CornerRadius = new CornerRadius(1), IsHitTestVisible = false };
+        var line = new SolarBorder { Width = 1, Background = UI.Brush(Look.Hairline), HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 4, 0, 4), CornerRadius = new CornerRadius(1), IsHitTestVisible = false };
         var grip = new Border { Width = DividerGrip, Background = Brushes.Transparent, Cursor = Cursors.SizeWE, HorizontalAlignment = HorizontalAlignment.Center, Child = line };
         AutomationProperties.SetName(grip, Loc.T("两栏宽度", "Column widths"));
         void Show(bool lit) { line.Width = lit ? 2 : 1; line.Background = UI.Brush(_shareDrag is not null ? Look.Hex("accent") : lit ? Look.Hex("track") : Look.Hairline); }
@@ -269,14 +270,14 @@ public partial class MainWindow
         var files = DeckSideFor(ShelfSide.Files, buildFilesNow ? FileColumn(layout, visibleFiles) : null,
             buildFilesNow ? null : () => FileColumn(layout, visibleFiles), visibleFiles.Count, layout, restFill, ink, faint);
         var dividerShift = new TranslateTransform();
-        var divider = new Border
+        var divider = new SolarBorder
         {
             Width = 1, Background = UI.Brush(Look.Hairline), HorizontalAlignment = HorizontalAlignment.Left,
             Margin = new Thickness(0, 4, 0, 4), CornerRadius = new CornerRadius(1), IsHitTestVisible = false,
             RenderTransform = dividerShift
         };
         var sweepShift = new TranslateTransform();
-        var sweepLine = new Border
+        var sweepLine = new SolarBorder
         {
             Width = 1, Background = UI.Brush(Look.Hairline), HorizontalAlignment = HorizontalAlignment.Left,
             Margin = new Thickness(0, 4, 0, 4), CornerRadius = new CornerRadius(1), IsHitTestVisible = false,
@@ -359,7 +360,7 @@ public partial class MainWindow
         parts.Children.Add(iconBox); parts.Children.Add(number); parts.Children.Add(label);
 
         bool onLeft = left || Settings.ShelfSameSideStack;
-        var strip = new Border
+        var strip = new SolarBorder
         {
             Width = layout.Strip, CornerRadius = new CornerRadius(Look.Corner(8)), Background = fillBrush,
             Padding = new Thickness(0, 0, 0, bottomPad), Child = parts, IsHitTestVisible = false,

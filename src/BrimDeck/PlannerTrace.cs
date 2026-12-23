@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Diagnostics;
 using System.IO;
 using System.Reflection;
@@ -61,7 +62,7 @@ internal static class PlannerTrace
         if (window == IntPtr.Zero) return "none";
         GetWindowThreadProcessId(window, out var pid);
         bool own = pid == Environment.ProcessId;
-        string name = own ? "BrimDeck" : AppIdentity.NameAndPath((int)pid).Name is { Length: > 0 } found ? found : "pid " + pid;
+        string name = own ? "Orbit" : AppIdentity.NameAndPath((int)pid).Name is { Length: > 0 } found ? found : "pid " + pid;
         var type = new StringBuilder(64);
         GetClassName(window, type, type.Capacity);
         return $"{name} ({type})" + (own ? $" 0x{window.ToInt64():x}" : "") + (IsZoomed(window) ? " maximized" : "");
@@ -74,7 +75,7 @@ internal static class PlannerTrace
         var names = new List<string>();
         foreach (var frame in frames)
         {
-            if (frame.GetMethod() is not { DeclaringType: { } type } method || type.Namespace?.StartsWith("BrimDeck", StringComparison.Ordinal) != true) continue;
+            if (frame.GetMethod() is not { DeclaringType: { } type } method || type.Namespace?.StartsWith("Orbit", StringComparison.Ordinal) != true) continue;
             if (type == typeof(PlannerTrace)) continue;
             names.Add(type.Name + "." + method.Name);
             if (names.Count == 14) break;
@@ -94,7 +95,7 @@ internal static class PlannerTrace
             {
                 _headed = true;
                 var version = typeof(PlannerTrace).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "?";
-                File.AppendAllText(file, $"---- BrimDeck {version}, Windows {Environment.OSVersion.Version}, {DateTime.Now:yyyy-MM-dd} ----" + Environment.NewLine);
+                File.AppendAllText(file, $"---- Orbit {version}, Windows {Environment.OSVersion.Version}, {DateTime.Now:yyyy-MM-dd} ----" + Environment.NewLine);
             }
             File.AppendAllText(file, line + Environment.NewLine);
         }

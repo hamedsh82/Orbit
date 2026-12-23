@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.IO;
@@ -82,7 +83,7 @@ internal static class ShelfFiles
             if (!_readerRunning)
             {
                 _readerRunning = true;
-                var thread = new Thread(RunIconReader) { IsBackground = true, Name = "BrimDeck file icons" };
+                var thread = new Thread(RunIconReader) { IsBackground = true, Name = "Orbit file icons" };
                 thread.SetApartmentState(ApartmentState.STA);
                 thread.Start();
             }

@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Diagnostics;
 using System.IO;
 using System.IO.Pipes;
@@ -29,7 +30,7 @@ internal sealed class QqMediaConnection : IMediaPlayerConnection
     private long _processStart;
     private volatile bool _ready;
     private TaskCompletionSource? _handshake;
-    private readonly byte[] _login = Encoding.UTF8.GetBytes("{\"cmd\":\"login\",\"params\":{\"appName\":\"BrimDeck\",\"appKey\":\"BrimDeck\"}}\n");
+    private readonly byte[] _login = Encoding.UTF8.GetBytes("{\"cmd\":\"login\",\"params\":{\"appName\":\"Orbit\",\"appKey\":\"Orbit\"}}\n");
 
     public bool Ready => _ready;
     public DesktopMediaSnapshot? Snapshot => Volatile.Read(ref _snapshot);

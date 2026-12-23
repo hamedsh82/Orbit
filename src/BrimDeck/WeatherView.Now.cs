@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Documents;
@@ -369,7 +370,7 @@ internal sealed partial class WeatherView
         Grid.SetColumn(tail, 2); grid.Children.Add(tail);
         bool open = _warning is not null;
         string rest = AgendaDraw.Tint(color, tone == WarningTone.Yellow ? .13 : .15);
-        var face = new Border
+        var face = new SolarBorder
         {
             Height = 24, CornerRadius = new CornerRadius(Look.Corner(8)), Padding = new Thickness(8, 0, 8, 0), Child = grid,
             Background = UI.Brush(rest), BorderBrush = open ? UI.Brush(color) : null, BorderThickness = new Thickness(open ? 1 : 0)
@@ -480,7 +481,7 @@ internal sealed partial class WeatherView
             double value = rain.Bars[i];
             if (!(value > 0)) continue;
             double h = Math.Max(3, Math.Round(Rise(value)));
-            var rect = new Border { Width = bar, Height = h, Background = fill, CornerRadius = new CornerRadius(1.5, 1.5, 0, 0) };
+            var rect = new SolarBorder { Width = bar, Height = h, Background = fill, CornerRadius = new CornerRadius(1.5, 1.5, 0, 0) };
             Canvas.SetLeft(rect, left + i * (bar + gap)); Canvas.SetTop(rect, height - h);
             canvas.Children.Add(rect);
         }

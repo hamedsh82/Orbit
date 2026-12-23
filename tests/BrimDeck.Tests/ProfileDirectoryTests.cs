@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using BrimDeck.Core;
 using BrimDeck.Core.Agents;
 
@@ -36,9 +37,9 @@ internal static class ProfileDirectoryTests
         var expected = new Dictionary<string, string>
         {
             ["trae"] = At("home", ".trae", "hooks.json"), ["trae-cn"] = At("home", ".trae-cn", "hooks.json"),
-            ["cursor"] = At("home", ".cursor", "hooks.json"), ["mimo"] = At("mimo", "config", "plugins", "brimdeck.js"),
-            ["opencode"] = At("open config", "plugins", "brimdeck.js"), ["kimi"] = At("kimi", "config.toml"),
-            ["claude"] = At("claude", "settings.json"), ["codex"] = At("codex", "hooks.json"), ["dsh"] = At("dsh", "brimdeck.mjs"),
+            ["cursor"] = At("home", ".cursor", "hooks.json"), ["mimo"] = At("mimo", "config", "plugins", "orbit.js"),
+            ["opencode"] = At("open config", "plugins", "orbit.js"), ["kimi"] = At("kimi", "config.toml"),
+            ["claude"] = At("claude", "settings.json"), ["codex"] = At("codex", "hooks.json"), ["dsh"] = At("dsh", "orbit.mjs"),
             ["zcode"] = At("home", ".zcode", "cli", "config.json"),
             ["antigravity"] = At("home", ".gemini", "config", "hooks.json"),
             ["codebuddy"] = At("other", "settings.json"),
@@ -46,7 +47,7 @@ internal static class ProfileDirectoryTests
             ["workbuddy-ai"] = Path.Combine(buddy, "settings.json"),
             ["commandcode"] = At("home", ".commandcode", "mods", CommandCodeMod.FileName)
         };
-        const string brim = @"D:\test\brim.exe";
+        const string brim = @"D:\test\orbit-cli.exe";
         foreach (var (id, file) in expected)
         {
             var h = AgentHarnesses.Find(id)!;

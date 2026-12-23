@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Text;
 using BrimDeck.Core;
 using BrimDeck.Core.Notices;
@@ -104,7 +105,7 @@ internal static class NoticeLevelTests
         var sent = Send("Deploying", "-r", "deploy", "-l", "persistent", "--align", "left");
         var ended = Send("close", "deploy");
         var timer = Send("timer", "25m", "Tea", "-r", "tea");
-        check("Hub: brim-notify persistent/close/stop flows through to hub",
+        check("Hub: orbit-cli-notify persistent/close/stop flows through to hub",
             sent is { Present: true, Notice: { Level: NoticeLevel.Persistent, Align: NoticeAlign.Left } }
             && ended.Receipt == NoticeReceipt.Updated && !sent.Notice!.SourcePresent
             && Send("close", "tea").Receipt == NoticeReceipt.Updated && timer.Notice!.Timing!.Stopped);
@@ -213,7 +214,7 @@ internal static class NoticeLevelTests
         var close = NotifyCommandLine.Parse(["close", "deploy", "-s", "ci"]);
         var stop = NotifyCommandLine.Parse(["stop", "deploy", "-s", "ci"]);
         var run = NotifyCommandLine.Parse(["run", "-l", "persistent", "--align", "left", "--", "make"]);
-        check("brim-notify CLI: parses -l/--align/close/run/timer and refuses unknown values or bad close args",
+        check("orbit-cli-notify CLI: parses -l/--align/close/run/timer and refuses unknown values or bad close args",
             NotifyCommandLine.Parse(["Deploying", "-r", "deploy", "-l", "Persistent", "--align", "RIGHT"]).Message is { Level: "persistent", Align: "right" }
             && NotifyCommandLine.Parse(["x", "-l", "loud"]).Kind == NotifyCommandKind.Error && NotifyCommandLine.Parse(["x", "--align", "middle"]).Kind == NotifyCommandKind.Error
             && Encoding.UTF8.GetString(NoticeProtocol.Serialize(close.Message!)) == Encoding.UTF8.GetString(NoticeProtocol.Serialize(stop.Message!))

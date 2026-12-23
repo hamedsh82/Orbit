@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Collections.Concurrent;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
@@ -10,7 +11,7 @@ namespace BrimDeck.Native;
 // and without writing any plaintext to disk.
 internal static unsafe class TraeSqliteFiles
 {
-    private const string VfsName = "brimdeck-trae";
+    private const string VfsName = "orbit-trae";
     private const int SqliteOk = 0, SqliteReadOnly = 8, SqliteIoErr = 10, SqliteNotFound = 12, SqliteCantOpen = 14;
     private const int SqliteIoErrRead = SqliteIoErr | (1 << 8), SqliteIoErrShortRead = SqliteIoErr | (2 << 8);
     private const int OpenReadOnly = 0x1, OpenUri = 0x40, OpenMainDb = 0x100;

@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.IO;
 using System.Runtime.InteropServices;
 using BrimDeck.Core.Notices;
@@ -117,7 +118,7 @@ internal sealed class NoticeBannerRegistry : IBannerRegistry
                 finally { Marshal.FinalReleaseComObject(shell); }
             }
             catch (Exception ex) when (ex is COMException or InvalidCastException or Microsoft.CSharp.RuntimeBinder.RuntimeBinderException or InvalidOperationException) { }
-        }) { IsBackground = true, Name = "BrimDeck Start menu apps" };
+        }) { IsBackground = true, Name = "Orbit Start menu apps" };
         thread.SetApartmentState(ApartmentState.STA);
         thread.Start();
         // A Shell that hangs must not keep BrimDeck waiting; what it has listed by then is used.

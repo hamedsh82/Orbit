@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using BrimDeck.Core;
 
 // 天气缓存与逐时历史：TTL/磁盘恢复、Fresh/Cached 作用域、同键并发合并、失败退回过期副本，以及逐时历史与实况补齐。
@@ -30,7 +31,7 @@ static class WeatherCacheTests
     public static async Task Run(Action<string, bool> check)
     {
         string originalRoot = WeatherFiles.Root;
-        string root = Path.Combine(Path.GetTempPath(), "brimdeck-weather-tests-" + Guid.NewGuid().ToString("N"));
+        string root = Path.Combine(Path.GetTempPath(), "orbit-weather-tests-" + Guid.NewGuid().ToString("N"));
         WeatherFiles.UseRoot(root);
         string ns = "test-" + Guid.NewGuid().ToString("N");
         try

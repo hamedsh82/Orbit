@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Text.Json.Serialization;
 
 namespace BrimDeck.Core.Notices;
@@ -258,7 +259,7 @@ public static class NoticeKeys
     public static NoticePriority Priority(string? text) => text switch { "low" => NoticePriority.Low, "high" => NoticePriority.High, _ => NoticePriority.Normal };
     // BrimDeck's own features (NoticeOrigin.Internal): "brimdeck:music", "brimdeck:usage". No sender can name itself so, since
     // the link a message arrives on decides its key's prefix (NoticeIntake).
-    public const string InternalPrefix = "brimdeck:";
+    public const string InternalPrefix = "orbit:";
     public static string Internal(string module) => InternalPrefix + module;
     // A level or an alignment BrimDeck does not know (a later version's) reads as not given. A sender names three levels and
     // silent, also by number; flash is level 2 (NoticeLevel.Glow), and glow and lively are its earlier names: which effect it

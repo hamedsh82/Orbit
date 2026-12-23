@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
@@ -133,7 +134,7 @@ public partial class MainWindow
         var words = AgendaDraw.Label(name, 11, on ? Look.Primary : Look.Secondary);
         words.HorizontalAlignment = HorizontalAlignment.Center;
         // A height to start from: FitHeight changes one it is given and leaves an unset (NaN) height alone.
-        var face = new Border { CornerRadius = new CornerRadius(6), Background = rest is null ? Brushes.Transparent : UI.Brush(rest), Padding = new Thickness(8, 0, 8, 0), Height = NoticeLines.HeadLine, Child = words };
+        var face = new SolarBorder { CornerRadius = new CornerRadius(6), Background = rest is null ? Brushes.Transparent : UI.Brush(rest), Padding = new Thickness(8, 0, 8, 0), Height = NoticeLines.HeadLine, Child = words };
         words.FitHeight(face, NoticeLines.HeadLine, name);
         var button = new Button { Content = face, Cursor = Cursors.Hand, Margin = new Thickness(0, 0, 2, 0), FocusVisualStyle = (Style)Application.Current.FindResource("PanelKeyboardFocus"), Template = NoticeButtonTemplate };
         Feel(button, (over, down) =>
@@ -275,7 +276,7 @@ public partial class MainWindow
     // (its menu is open).
     private (Button Button, Border Face) HeadButton(UIElement content, Func<bool> held)
     {
-        var face = new Border { CornerRadius = new CornerRadius(6), Width = 24, Height = NoticeLines.HeadLine, Background = Brushes.Transparent, Child = content };
+        var face = new SolarBorder { CornerRadius = new CornerRadius(6), Width = 24, Height = NoticeLines.HeadLine, Background = Brushes.Transparent, Child = content };
         var button = new Button { Content = face, Cursor = Cursors.Hand, FocusVisualStyle = (Style)Application.Current.FindResource("PanelKeyboardFocus"), Template = NoticeButtonTemplate };
         Feel(button, (over, down) => face.Background = down || held() ? UI.Brush(Look.Hex("pressed")) : over ? UI.Brush(Look.Hex("hover")) : Brushes.Transparent);
         return (button, face);

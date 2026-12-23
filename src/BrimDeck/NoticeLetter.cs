@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -76,7 +77,7 @@ internal static class NoticeLetter
         var plate = new Grid { Width = size, Height = size };
         double fontSize = Math.Round(size * .45);
         var (bg, border, ink) = PlateBrushes(accent, fontSize >= 24);
-        plate.Children.Add(new Border
+        plate.Children.Add(new SolarBorder
         {
             CornerRadius = new CornerRadius(Math.Round(size * .28)),
             Background = bg,

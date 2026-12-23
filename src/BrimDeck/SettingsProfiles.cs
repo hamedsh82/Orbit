@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
@@ -421,7 +422,7 @@ public sealed partial class SettingsWindow
     {
         var menu = AppMenu(anchor);
         var apps = RunningApps.WithWindows()
-            .Where(app => !string.Equals(app.Name, "BrimDeck", StringComparison.OrdinalIgnoreCase))
+            .Where(app => !string.Equals(app.Name, "Orbit", StringComparison.OrdinalIgnoreCase))
             .Select(app => (App: app, Name: AppName(app.Name, app.Path)))
             .OrderBy(entry => entry.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
         foreach (var (app, name) in apps)

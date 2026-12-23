@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Diagnostics;
 using System.Text;
 
@@ -15,7 +16,7 @@ public sealed record NotifySender(
     string NotReceiving)
 {
     // The command's name in what it prints, and its help.
-    public string Name { get; init; } = "brim-notify";
+    public string Name { get; init; } = "orbit-cli-notify";
     public string Usage { get; init; } = NotifyCommandLine.Usage;
     // Sends a notice whose sender waits (NoticeMessage.Wait) and keeps the link until BrimDeck says how it ended: the reply,
     // and the "result" that follows a reply marked Waiting (null when the link ended first, or nothing was waited for).
@@ -42,7 +43,7 @@ public static class NotifyCli
 
     // The command's name in what is printed while a command runs (brim or brim-notify).
     private static string? s_name;
-    private static string Name => s_name ?? "brim-notify";
+    private static string Name => s_name ?? "orbit-cli-notify";
 
     public static async Task<int> RunAsync(NotifyCommand command, NotifySender sender)
     {
@@ -69,10 +70,10 @@ public static class NotifyCli
                 // not confirmed, so not reported as receiving (review-batch1 item 6).
                 if (reply.Result != NoticeResults.Accepted)
                 {
-                    Console.WriteLine("BrimDeck did not confirm that it is receiving notices" + (reply.Detail is { Length: > 0 } why ? " (" + why + ")." : "."));
+                    Console.WriteLine("Orbit did not confirm that it is receiving notices" + (reply.Detail is { Length: > 0 } why ? " (" + why + ")." : "."));
                     return Unreachable;
                 }
-                Console.WriteLine("BrimDeck is receiving notices." + (reply.Detail is { Length: > 0 } detail ? " " + detail : ""));
+                Console.WriteLine("Orbit is receiving notices." + (reply.Detail is { Length: > 0 } detail ? " " + detail : ""));
                 return 0;
             }
             case NotifyCommandKind.Run: return await RunProgramAsync(command, sender);
@@ -308,7 +309,7 @@ public static class NotifyCli
         }
         if (command.JsonOutput) { Console.WriteLine(System.Text.Json.JsonSerializer.Serialize(listing, Readable.NoticeListing)); return 0; }
         if (listing.Scope != NoticeScopes.All)
-            Console.Error.WriteLine("Only the notices of brim and other programs are listed. To list every notice, turn on \"Let brim list and remove all notices\" in BrimDeck's settings (Notices › Apps › Compatibility).");
+            Console.Error.WriteLine("Only the notices of orbit-cli and other programs are listed. To list every notice, turn on \"Let orbit-cli list and remove all notices\" in Orbit's settings (Notices › Apps › Compatibility).");
         if (listing.Notices.Count == 0) { Console.Error.WriteLine("No notices."); return 0; }
         foreach (var notice in listing.Notices) Console.WriteLine(Line(notice));
         return 0;
@@ -379,10 +380,10 @@ public static class NotifyCli
         if (reply!.Result == NoticeResults.Filtered) return Dismissed;
         if (reply.Waiting != true)
         {
-            Console.Error.WriteLine(Name + ": the notice is shown, but this BrimDeck does not wait for an answer.");
+            Console.Error.WriteLine(Name + ": the notice is shown, but this Orbit does not wait for an answer.");
             return 0;
         }
-        if (result is null) { Console.Error.WriteLine(Name + ": the connection to BrimDeck ended before the notice was answered."); return Unreachable; }
+        if (result is null) { Console.Error.WriteLine(Name + ": the connection to Orbit ended before the notice was answered."); return Unreachable; }
         switch (result.Result)
         {
             case NoticeWaits.Action: Console.WriteLine(result.ActionKey ?? ""); return 0;
@@ -413,45 +414,45 @@ public static class NotifyCli
         if (reply is null) { Console.Error.WriteLine(Name + ": " + unreachable); return Unreachable; }
         if (reply is { Result: NoticeResults.Rejected, Detail: TooLarge })
         {
-            Console.Error.WriteLine(Name + ": the message is too large to send, even with its texts cut to BrimDeck's limits.");
+            Console.Error.WriteLine(Name + ": the message is too large to send, even with its texts cut to Orbit's limits.");
             return Usage;
         }
         // The message went out, but no answer came in time (BrimDeck busy, starting or waking up): it may still show (W3).
         if (reply is { Result: NoticeResults.Rejected, Detail: "no-reply" })
         {
-            Console.Error.WriteLine(Name + ": BrimDeck did not answer in time; the notice may still be shown.");
+            Console.Error.WriteLine(Name + ": Orbit did not answer in time; the notice may still be shown.");
             return Unreachable;
         }
         // A BrimDeck from before list and remove.
         if (reply is { Result: NoticeResults.Rejected, Detail: "unknown-type" } && sent?.Type is NoticeTypes.List or NoticeTypes.Remove)
         {
-            Console.Error.WriteLine(Name + ": this BrimDeck cannot " + sent.Type + " notices; update BrimDeck.");
+            Console.Error.WriteLine(Name + ": this Orbit cannot " + sent.Type + " notices; update Orbit.");
             return Refused;
         }
         // A turn's speed alone: a BrimDeck from before it asks for a state; the session or the turn named is not known.
         if (reply is { Result: NoticeResults.Rejected, Detail: "bad-agent" } && sent is { Type: NoticeTypes.Agent, State: null, TurnSpeed: not null })
         {
-            Console.Error.WriteLine(Name + ": this BrimDeck cannot take a turn's speed without --state; update BrimDeck.");
+            Console.Error.WriteLine(Name + ": this Orbit cannot take a turn's speed without --state; update Orbit.");
             return Refused;
         }
         if (reply is { Result: NoticeResults.Rejected, Detail: "no-session" or "no-turn" } && sent?.Type == NoticeTypes.Agent)
         {
-            Console.Error.WriteLine(Name + ": " + (reply.Detail == "no-session" ? "BrimDeck knows no such session; report its state first." : "BrimDeck knows no turn " + sent.TurnId + " in that session."));
+            Console.Error.WriteLine(Name + ": " + (reply.Detail == "no-session" ? "Orbit knows no such session; report its state first." : "Orbit knows no turn " + sent.TurnId + " in that session."));
             return Refused;
         }
-        if (reply.Result == NoticeResults.Rejected) { Console.Error.WriteLine(Name + ": " + "BrimDeck refused the notice: " + (reply.Detail ?? "unknown reason")); return Refused; }
+        if (reply.Result == NoticeResults.Rejected) { Console.Error.WriteLine(Name + ": " + "Orbit refused the notice: " + (reply.Detail ?? "unknown reason")); return Refused; }
         // A stop, close or remove that found nothing: a mistyped key or id, one sent with another -s (W8), or one the settings
         // keep from the command line.
         if (reply is { Result: NoticeResults.Filtered, Detail: "no-timer" or "not-found" })
         {
-            Console.Error.WriteLine(Name + ": " + (sent?.NoticeId is { } id ? "no notice brim can reach has the id " + id + " (brim notify list gives the ids)."
+            Console.Error.WriteLine(Name + ": " + (sent?.NoticeId is { } id ? "no notice orbit-cli can reach has the id " + id + " (orbit-cli notify list gives the ids)."
                 : (sent?.Type == NoticeTypes.Remove ? "no notice has the key " : "no timer, stopwatch, event or open notice has the key ") + (sent?.ReplaceId ?? "given")
                     + " (one sent with -s is " + (sent?.Type == NoticeTypes.Remove ? "removed" : "stopped or closed") + " with the same -s)."));
             return Refused;
         }
-        if (reply.Result == NoticeResults.Filtered) Console.Error.WriteLine(Name + ": received; BrimDeck's rules keep this source quiet.");
+        if (reply.Result == NoticeResults.Filtered) Console.Error.WriteLine(Name + ": received; Orbit's rules keep this source quiet.");
         if (reply is { Result: NoticeResults.Accepted, Detail: "windows-kept" })
-            Console.Error.WriteLine(Name + ": removed from BrimDeck; Windows' notification center still has it (Windows did not allow removing it, or it changed meanwhile).");
+            Console.Error.WriteLine(Name + ": removed from Orbit; Windows' notification center still has it (Windows did not allow removing it, or it changed meanwhile).");
         return 0;
     }
 
@@ -472,7 +473,7 @@ public static class NotifyCli
     private static async Task<int> ReportRunAsync(NotifyCommand command, NotifySender sender, int code, TimeSpan elapsed)
     {
         if (await SendAsync(sender, NotifyCommandLine.RunResult(command.Message!, code, elapsed)) is null)
-            Console.Error.WriteLine(Name + ": the program finished, but BrimDeck could not be reached.");
+            Console.Error.WriteLine(Name + ": the program finished, but Orbit could not be reached.");
         return code;
     }
 }

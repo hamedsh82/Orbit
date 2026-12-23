@@ -1,3 +1,5 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
+// Modified for Solar Extras.
 using System.Windows;
 using System.Windows.Media;
 using BrimDeck.Core;
@@ -23,13 +25,19 @@ internal sealed class DeviceNotices
         var settings = _app.Settings;
         var events = _arrivals.Observe(devices.All, devices.Settled && devices.Demand == DeviceDemand.Watch, DateTimeOffset.UtcNow,
             settings.DeviceWarningPercent, settings.DeviceLowPercent);
-        if (events.Count == 0 || _app.Notices is null || !settings.NoticesEnabled) return;
+        if (events.Count == 0 || _app.Notices is null) return;
         foreach (var change in events)
         {
             bool wanted = change.Kind == DeviceEventKind.Connected ? settings.DeviceConnectNotice : settings.DeviceBatteryNotice;
             // A device the user hid from both the collapsed row and the page tells nothing; one they named shows that name.
             var choice = DeviceLists.Find(settings.DeviceChoices, change.Device.Key);
-            if (!wanted || choice is { Collapsed: false, Expanded: false }) continue;
+            if (choice is { Collapsed: false, Expanded: false }) continue;
+            if (change.Kind==DeviceEventKind.Connected && change.Device.Kind is DeviceKind.Headphones or DeviceKind.Earbuds &&
+                settings.SolarExtras is { Enabled:true,Headset:true } && _app.Extras is { } hub)
+            {
+                hub.Headphones(choice?.Label is { Length:>0 } alias ? alias : change.Device.Name,change.Device.Lowest); continue;
+            }
+            if (!settings.NoticesEnabled || !wanted) continue;
             var device = change.Device;
             string name = choice?.Label is { Length: > 0 } label ? label : device.Name;
             string body = change.Kind switch

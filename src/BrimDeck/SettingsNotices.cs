@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.IO;
 using System.Windows;
 using System.Windows.Automation;
@@ -578,14 +579,14 @@ public sealed partial class SettingsWindow
         string problem = "", folder = BrimCommand.Folder;
         var title = TextLine("", 13, _palette.Negative, FontWeights.SemiBold);
         title.VerticalAlignment = VerticalAlignment.Center;
-        var help = HelpIcon(Loc.T("brim 命令未加入 PATH", "brim is not on PATH"), () => Loc.T(
+        var help = HelpIcon(Loc.T("orbit-cli 命令未加入 PATH", "orbit-cli is not on PATH"), () => Loc.T(
             "手动添加：在开始菜单搜索“环境变量”，打开“编辑账户的环境变量”，在“用户变量”中选中 Path，点“编辑”，再点“新建”，填入下面的目录，确定后重新打开终端。\n",
             "To add it by hand: search the Start menu for \"environment variables\", open \"Edit environment variables for your account\", select Path under \"User variables\", choose Edit, then New, enter the folder below, confirm, and open a new terminal.\n") + folder, 14);
         var heading = new HelpHeading(title, help) { HorizontalAlignment = HorizontalAlignment.Left };
         var detail = StatusLine(() => problem.Length > 0 ? (problem, true)
             : added ? (Loc.T("重新打开终端后生效", "Open a new terminal to use it"), false)
             : onPath ? ("", false)
-            : (Loc.T("终端、脚本和 AI 工具的钩子找不到 brim，无法通过它向 BrimDeck 发送提示。", "Terminals, scripts and the hooks of AI tools do not find brim, and cannot send notices to BrimDeck through it."), false));
+            : (Loc.T("终端、脚本和 AI 工具的钩子找不到 orbit-cli，无法通过它向 Orbit 发送提示。", "Terminals, scripts and the hooks of AI tools do not find orbit-cli, and cannot send notices to Orbit through it."), false));
         var labels = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 10, 12, 10) };
         labels.Children.Add(heading); labels.Children.Add(detail);
         var row = new Grid { MinHeight = 44 };
@@ -611,7 +612,7 @@ public sealed partial class SettingsWindow
         row.Children.Add(labels); row.Children.Add(controls);
         void Update()
         {
-            title.Text = onPath ? added ? Loc.T("brim 命令已加入 PATH", "brim is on PATH now") : "" : Loc.T("brim 命令未加入 PATH", "brim is not on PATH");
+            title.Text = onPath ? added ? Loc.T("orbit-cli 命令已加入 PATH", "orbit-cli is on PATH now") : "" : Loc.T("orbit-cli 命令未加入 PATH", "orbit-cli is not on PATH");
             title.Foreground = UI.Brush(onPath ? TextPrimary : _palette.Negative);
             // In PATH there is nothing left to do by hand.
             help.Visibility = controls.Visibility = onPath ? Visibility.Collapsed : Visibility.Visible;
@@ -637,7 +638,7 @@ public sealed partial class SettingsWindow
         var title = TextLine("", 13, _palette.Negative, FontWeights.SemiBold);
         var detail = StatusLine(() => center.WindowsState switch
         {
-            NoticeSourceState.NeedsAccess => (Loc.T("允许后，BrimDeck 才能收到各个应用的通知。", "Once allowed, BrimDeck can receive apps' notifications."), false),
+            NoticeSourceState.NeedsAccess => (Loc.T("允许后，Orbit 才能收到各个应用的通知。", "Once allowed, Orbit can receive apps' notifications."), false),
             NoticeSourceState.Denied => (Loc.T("在“隐私和安全性 › 通知”中允许应用访问通知", "Allow apps to access notifications in Privacy & security › Notifications"), false),
             NoticeSourceState.Failed => (Loc.T("稍后重试。", "Trying again shortly.") + (center.WindowsFailure.Length > 0 ? " " + center.WindowsFailure : ""), false),
             _ => ("", false)
@@ -882,8 +883,8 @@ public sealed partial class SettingsWindow
         var actions = new StackPanel { Orientation = Orientation.Horizontal };
         actions.Children.Add(copy); actions.Children.Add(manage);
         SectionTitle(Loc.T("命令行与程序", "Command line and programs"), actions, () => Loc.T(
-            "BrimDeck 自带命令行工具 brim。自己写的脚本或程序可以用它把提示发到岛上，用法见使用说明。\n程序第一次用 brim 发来提示后，才能在“管理来源”中选出它，单独关闭岛上提示或接收；取消选出后恢复默认设置。",
-            "BrimDeck comes with a command line tool, brim. Scripts and programs of your own can use it to show notices on the island; see the documentation for how.\nOnce a program has sent its first notice through brim, it can be chosen in Manage sources and kept off the island or not received; taking it off the list goes back to the default settings."));
+            "Orbit 自带命令行工具 orbit-cli。自己写的脚本或程序可以用它把提示发到岛上，用法见使用说明。\n程序第一次用 orbit-cli 发来提示后，才能在“管理来源”中选出它，单独关闭岛上提示或接收；取消选出后恢复默认设置。",
+            "Orbit comes with a command line tool, orbit-cli. Scripts and programs of your own can use it to show notices on the island; see the documentation for how.\nOnce a program has sent its first notice through orbit-cli, it can be chosen in Manage sources and kept off the island or not received; taking it off the list goes back to the default settings."));
         var listed = S.NoticeApps.Where(rule => ProgramSource(rule.Key) && !AgentSource(center, rule.Key)).ToList();
         var rows = new List<FrameworkElement>();
         var pipe = StatusLine(() => center.PipeError is { } error ? (Loc.T("本地通道不可用：", "The local channel is unavailable: ") + error, true) : ("", false));
@@ -898,13 +899,13 @@ public sealed partial class SettingsWindow
         if (listed.Count == 0)
         {
             // What brim is first, since most never use it; then why a program shows here only once it has sent.
-            var what = TextLine(Loc.T("BrimDeck 自带命令行工具 brim。自己写的脚本或程序可以用它把提示发到岛上，例如编译完成、备份结束时提醒你。通常无需使用，用法见",
-                "BrimDeck comes with a command line tool, brim. Scripts and programs of your own can use it to show notices on the island, such as when a build or a backup finishes. It is not needed otherwise; see "), 12, TextSecondary);
+            var what = TextLine(Loc.T("Orbit 自带命令行工具 orbit-cli。自己写的脚本或程序可以用它把提示发到岛上，例如编译完成、备份结束时提醒你。通常无需使用，用法见",
+                "Orbit comes with a command line tool, orbit-cli. Scripts and programs of your own can use it to show notices on the island, such as when a build or a backup finishes. It is not needed otherwise; see "), 12, TextSecondary);
             what.TextWrapping = TextWrapping.Wrap; what.LineHeight = 18;
-            what.Inlines.Add(InlineLink(Loc.T("使用说明 ↗", "the documentation ↗"), Updates.GitHubUpdates.RepositoryUrl + Loc.T("/blob/main/docs/zh-CN/notices.md#brim-命令", "/blob/main/docs/en-US/notices.md#the-brim-command")));
+            what.Inlines.Add(InlineLink(Loc.T("使用说明 ↗", "the documentation ↗"), Updates.GitHubUpdates.RepositoryUrl + Loc.T("/blob/main/docs/zh-CN/notices.md#orbit-cli-命令", "/blob/main/docs/en-US/notices.md#the-orbit-cli-command")));
             what.Inlines.Add(new System.Windows.Documents.Run(Loc.T("。", ".")));
-            var when = TextLine(Loc.T("程序第一次用 brim 发来提示后，这里才能列出它的名称。这些提示默认都会接收；要单独关闭或调整某个程序，请在“管理来源”中选出它。",
-                "A program can be listed here only once its first notice through brim has given its name. Its notices are received by default; to turn one off or set it apart, choose it in Manage sources."), 12, TextSecondary);
+            var when = TextLine(Loc.T("程序第一次用 orbit-cli 发来提示后，这里才能列出它的名称。这些提示默认都会接收；要单独关闭或调整某个程序，请在“管理来源”中选出它。",
+                "A program can be listed here only once its first notice through orbit-cli has given its name. Its notices are received by default; to turn one off or set it apart, choose it in Manage sources."), 12, TextSecondary);
             when.TextWrapping = TextWrapping.Wrap; when.LineHeight = 18; when.Margin = new Thickness(0, 6, 0, 0);
             var none = new StackPanel(); none.Children.Add(what); none.Children.Add(when);
             rows.Add(new Border { Child = none, Padding = new Thickness(0, 13, 0, 13) });
@@ -916,8 +917,8 @@ public sealed partial class SettingsWindow
         }
         // What brim notify list and remove may reach (NoticeEntries): without this, the notices the command line sent only.
         rows.Add(Toggle(Loc.T("允许命令行读取和删除所有通知", "Let the command line list and remove all notices"), S.NoticeCommandAccess, value => Change(s => s.NoticeCommandAccess = value, DeckRefresh.None),
-            help: Loc.T("关闭时，命令行只能读取和删除它自己发来的提示。\n开启后，可以读取和删除 BrimDeck 收到的所有通知，包括微信、QQ 等应用的通知；删除 Windows 应用的通知时，Windows 通知中心里的也会删除。本机的任何程序都可以使用命令行。",
-                "When off, the command line lists and removes only the notices it sent.\nWhen on, it lists and removes every notice BrimDeck receives, WeChat's, QQ's and other apps' included; removing a Windows app's notice also removes it from Windows' notification center. Any program on this PC can use the command line.")));
+            help: Loc.T("关闭时，命令行只能读取和删除它自己发来的提示。\n开启后，可以读取和删除 Orbit 收到的所有通知，包括微信、QQ 等应用的通知；删除 Windows 应用的通知时，Windows 通知中心里的也会删除。本机的任何程序都可以使用命令行。",
+                "When off, the command line lists and removes only the notices it sent.\nWhen on, it lists and removes every notice Orbit receives, WeChat's, QQ's and other apps' included; removing a Windows app's notice also removes it from Windows' notification center. Any program on this PC can use the command line.")));
         GroupShown([.. rows]);
     }
 
@@ -936,8 +937,8 @@ public sealed partial class SettingsWindow
     // WSL: one switch per distribution; none on by default.
     private void WslSection(NoticeCenter center)
     {
-        SectionTitle("WSL", help: () => Loc.T("开启后，该发行版中的程序可以用命令行工具和 notify-send 在岛上提示。BrimDeck 不会为此启动发行版；发行版中你的程序全部结束 5 分钟后，接收程序自行退出，不妨碍 WSL 停止发行版。",
-            "Once on, programs in the distribution can show notices with the command line tool and notify-send. BrimDeck never starts a distribution for this; 5 minutes after the last of your programs there ended, the receiving agent ends by itself, so WSL can stop the distribution."));
+        SectionTitle("WSL", help: () => Loc.T("开启后，该发行版中的程序可以用命令行工具和 notify-send 在岛上提示。Orbit 不会为此启动发行版；发行版中你的程序全部结束 5 分钟后，接收程序自行退出，不妨碍 WSL 停止发行版。",
+            "Once on, programs in the distribution can show notices with the command line tool and notify-send. Orbit never starts a distribution for this; 5 minutes after the last of your programs there ended, the receiving agent ends by itself, so WSL can stop the distribution."));
         var rows = new List<FrameworkElement>();
         foreach (var name in WslLocations.Distributions())
         {

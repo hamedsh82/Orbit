@@ -1,4 +1,11 @@
+<!-- Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3. -->
 <Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Product>Orbit</Product>
+    <Company>hamedsh82</Company>
+    <Version>1.0.0</Version>
+    <RootNamespace>BrimDeck.WslAgent</RootNamespace>
+  </PropertyGroup>
 
   <!-- The agent BrimDeck copies into a WSL distribution the user chose. BrimDeck starts it through wsl.exe and reads its
        standard output; it receives the distribution's desktop notifications over the session bus and serves brim-notify.
@@ -18,7 +25,7 @@
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-    <AssemblyName>brimdeck-agent</AssemblyName>
+    <AssemblyName>orbit-agent</AssemblyName>
     <InvariantGlobalization>true</InvariantGlobalization>
     <UseSystemResourceKeys>true</UseSystemResourceKeys>
     <IsAotCompatible>true</IsAotCompatible>

@@ -2125,3 +2125,17 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+Orbit additions
+
+TagLibSharp 2.3.0 (Brian Nickel, Gabriel Burt, Stephen Shaw and contributors)
+LGPL-2.1-only. See Licenses/TagLibSharp-LGPL-2.1.txt.
+Unmodified replaceable library (TagLibSharp.dll). Modification for your own use
+and reverse engineering to debug those modifications are permitted.
+Corresponding source accompanies the installer as TagLibSharp-2.3.0-source.zip.
+https://github.com/mono/taglib-sharp/tree/TaglibSharp-2.3.0.0
+
+Microsoft.Data.Sqlite.Core 10.0.0, MIT, see Licenses/Microsoft.Data.Sqlite-MIT.txt.
+SQLitePCLRaw.core and SQLitePCLRaw.provider.winsqlite3 2.1.11
+Copyright 2014-2024 SourceGear, LLC. Apache License 2.0, see LICENSE.
+https://github.com/ericsink/SQLitePCL.raw

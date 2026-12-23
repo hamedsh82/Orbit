@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Text.RegularExpressions;
 
 // The rule of DevicePolling (src/BrimDeck/Native/DeviceBatteries.cs): a read that reaches a device on a timer is timed only by a

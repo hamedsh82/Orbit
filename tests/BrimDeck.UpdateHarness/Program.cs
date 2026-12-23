@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Security.Cryptography;
 using BrimDeck.Core;
 using BrimDeck.Updates;
@@ -14,9 +15,9 @@ if (args is ["--delete-data", var home])
         && DataHome.Same(home, Path.Combine(parent, "user-data")) && DataRemoval.DeleteMoved(home) ? 0 : 1;
     return;
 }
-var testRoot = Environment.GetEnvironmentVariable("BRIMDECK_UPDATE_TEST_ROOT");
-var appId = Environment.GetEnvironmentVariable("BRIMDECK_UPDATE_TEST_APPID");
-var mutexPrefix = Environment.GetEnvironmentVariable("BRIMDECK_UPDATE_TEST_MUTEX");
+var testRoot = Environment.GetEnvironmentVariable("ORBIT_UPDATE_TEST_ROOT");
+var appId = Environment.GetEnvironmentVariable("ORBIT_UPDATE_TEST_APPID");
+var mutexPrefix = Environment.GetEnvironmentVariable("ORBIT_UPDATE_TEST_MUTEX");
 if (string.IsNullOrWhiteSpace(testRoot) || !File.Exists(Path.Combine(testRoot, ".update-test-root")) || appId is null || mutexPrefix is null) return;
 // Held like the app's single-instance mutex; the installer waits until this process exits.
 using var instance = new Mutex(true, @"Local\" + mutexPrefix + Environment.UserName);

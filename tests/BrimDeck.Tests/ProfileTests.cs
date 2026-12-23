@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using BrimDeck.Core;
@@ -15,7 +16,7 @@ internal static class ProfileTests
     internal static void Run(Action<string, bool> check)
     {
         // Regression: missing or unreadable settings must still start with one current profile so Profiles.Keep does not throw.
-        var folder = Path.Combine(Path.GetTempPath(), "BrimDeck-Profiles-" + Guid.NewGuid().ToString("N"));
+        var folder = Path.Combine(Path.GetTempPath(), "Orbit-Profiles-" + Guid.NewGuid().ToString("N"));
         try
         {
             bool firstStartOk = true;
@@ -137,7 +138,7 @@ internal static class ProfileTests
             && gonePlan.Main == "main" && !gonePlan.Hidden);
 
         // Save/load persistence and copy isolation.
-        var store = new SettingsStore(Path.Combine(Path.GetTempPath(), "BrimDeck-Profiles-" + Guid.NewGuid().ToString("N")), "1.3.1");
+        var store = new SettingsStore(Path.Combine(Path.GetTempPath(), "Orbit-Profiles-" + Guid.NewGuid().ToString("N")), "1.3.1");
         try
         {
             var saved = Profiles.Switch(back, focus.Id);

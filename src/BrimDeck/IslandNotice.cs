@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Automation.Peers;
@@ -106,7 +107,7 @@ internal sealed partial class IslandNotice : Window
         _look = NoticeLook.For(deck.Look);
         WindowStyle = WindowStyle.None; AllowsTransparency = true; Background = Brushes.Transparent; ResizeMode = ResizeMode.NoResize;
         PixelClip.Enable(this);
-        Topmost = true; ShowActivated = false; ShowInTaskbar = false; Title = "BrimDeck notices"; UseLayoutRounding = true;
+        Topmost = true; ShowActivated = false; ShowInTaskbar = false; Title = "Orbit notices"; UseLayoutRounding = true;
         Content = _stage;
         // Back to front: the shadow, the shade and over it the backlight (or the indicator's bloom) behind the island, the island,
         // what the liquid pushes out of it, the light along its edge, the beads that trail the ripples, the content and the area
@@ -1677,7 +1678,7 @@ internal sealed partial class IslandNotice : Window
     private (string Title, string Summary) Texts(bool spoken = false)
     {
         if (_item is { Kind: AttentionKind.Summary, Payload: int count })
-            return (NoticeText.Count(count), Loc.T("在 BrimDeck 安静期间收到", "Arrived while BrimDeck kept quiet"));
+            return (NoticeText.Count(count), Loc.T("在 Orbit 安静期间收到", "Arrived while Orbit kept quiet"));
         if (Track is { } track) return (track.Title, track.Artist);
         if (Notice is not { } notice) return ("", "");
         var (title, summary) = NoticeText.Presented(notice, !Settings.CodesHidden ? CodeMask.Off : spoken ? CodeMask.Spoken : CodeMask.Dots);
@@ -1796,7 +1797,7 @@ internal sealed partial class IslandNotice : Window
     internal void PrepareLine()
     {
         if (_item is not null || IsVisible) return;
-        var line = NoticeLine("BrimDeck", Loc.T("通知", "Notice"), _deck.Collapsed.Scale);
+        var line = NoticeLine("Orbit", Loc.T("通知", "Notice"), _deck.Collapsed.Scale);
         line.Arrange(new Rect(line.DesiredSize));
     }
 

@@ -1,4 +1,12 @@
+<!-- Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3. -->
 <Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Product>Orbit</Product>
+    <Company>hamedsh82</Company>
+    <Version>1.0.0</Version>
+    <AssemblyName>Orbit</AssemblyName>
+    <RootNamespace>BrimDeck</RootNamespace>
+  </PropertyGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\BrimDeck.Core\BrimDeck.Core.csproj" />
@@ -10,17 +18,21 @@
     <PackageReference Include="Vortice.Direct2D1" Version="3.6.2" />
     <PackageReference Include="QRCoder" Version="1.7.0" />
     <PackageReference Include="AvalonEdit" Version="6.3.1.120" />
+    <PackageReference Include="TagLibSharp" Version="2.3.0" />
+    <PackageReference Include="Microsoft.Data.Sqlite.Core" Version="10.0.0" />
+    <PackageReference Include="SQLitePCLRaw.provider.winsqlite3" Version="2.1.11" />
     <PackageReference Include="NAudio.Wasapi" Version="2.2.1" />
     <PackageReference Include="System.IO.Ports" Version="10.0.0" />
     <PackageReference Include="System.Management" Version="10.0.0" />
     <PackageReference Include="System.ServiceProcess.ServiceController" Version="10.0.0" />
+    <Resource Include="..\..\docs\brand\orbit-128.png" Link="Assets\Orbit.png" />
     <Resource Include="Assets\Fonts\*.ttf" />
-    <EmbeddedResource Include="Assets\Apps\*.png" LogicalName="BrimDeck.Apps.%(Filename)%(Extension)" />
-    <EmbeddedResource Include="Assets\Mail\*.png" LogicalName="BrimDeck.Mail.%(Filename)%(Extension)" />
-    <EmbeddedResource Include="Assets\Agents\*.png" LogicalName="BrimDeck.Agents.%(Filename)%(Extension)" />
-    <EmbeddedResource Include="Assets\MusicPlayers\*.png" LogicalName="BrimDeck.MusicPlayers.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Assets\Apps\*.png" LogicalName="Orbit.Apps.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Assets\Mail\*.png" LogicalName="Orbit.Mail.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Assets\Agents\*.png" LogicalName="Orbit.Agents.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Assets\MusicPlayers\*.png" LogicalName="Orbit.MusicPlayers.%(Filename)%(Extension)" />
     <!-- Trial (#559): the picker's emoji as PNG, made by scripts/emoji-png/export.mjs. -->
-    <EmbeddedResource Include="Assets\EmojiPng.bin" LogicalName="BrimDeck.EmojiPng.bin" />
+    <EmbeddedResource Include="Assets\EmojiPng.bin" LogicalName="Orbit.EmojiPng.bin" />
     <Content Include="ThirdPartyNotices.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="..\..\LICENSE" Link="LICENSE" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
@@ -37,7 +49,7 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <UseWPF>true</UseWPF>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <ApplicationIcon>Assets\BrimDeck.ico</ApplicationIcon>
+    <ApplicationIcon>Assets\Orbit.ico</ApplicationIcon>
     <Platforms>x64</Platforms>
     <PlatformTarget>x64</PlatformTarget>
     <!-- A panel that mostly sits idle: no background collection thread, and a collector that compacts and returns memory rather
@@ -86,4 +98,8 @@
     <PublishReadyToRunExclude Include="Microsoft.Windows.SDK.NET.dll" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Content Include="Licenses\*.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="..\..\NOTICE" Link="NOTICE" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>

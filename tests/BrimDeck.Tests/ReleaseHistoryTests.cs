@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using BrimDeck.Core;
 
 internal static class ReleaseHistoryTests
@@ -9,7 +10,7 @@ internal static class ReleaseHistoryTests
         check("release notes without markers serve every language", ReleaseHistory.Parse("Fixes\n- A").For("zh-CN") == "Fixes\n- A");
 
         var bundled = ReleaseHistory.Bundled;
-        var files = Directory.GetFiles(Path.Combine(Repository(), "releases"), "*.md").Select(Path.GetFileNameWithoutExtension).Order().ToArray();
+        var files = Directory.GetFiles(Path.Combine(Repository(), "orbit-releases"), "*.md").Select(Path.GetFileNameWithoutExtension).Order().ToArray();
         check("every release notes file is built in", bundled.Select(e => e.Version).Order().SequenceEqual(files));
         check("every built-in release has Chinese and English notes", bundled.All(e =>
             e.Notes.Entries.Any(n => n.Language == "zh-CN") && e.Notes.Entries.Any(n => n.Language == "en-US")));
@@ -54,7 +55,7 @@ internal static class ReleaseHistoryTests
     private static string Repository()
     {
         for (var folder = new DirectoryInfo(AppContext.BaseDirectory); folder is not null; folder = folder.Parent)
-            if (Directory.Exists(Path.Combine(folder.FullName, "releases")) && Directory.Exists(Path.Combine(folder.FullName, "src"))) return folder.FullName;
+            if (Directory.Exists(Path.Combine(folder.FullName, "orbit-releases")) && Directory.Exists(Path.Combine(folder.FullName, "src"))) return folder.FullName;
         throw new DirectoryNotFoundException("The repository folder was not found.");
     }
 }

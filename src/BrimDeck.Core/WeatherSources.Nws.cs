@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Globalization;
 using System.Text.Json;
 
@@ -22,7 +23,7 @@ public sealed class NwsSource : IWeatherSource
     {
         // 请求上的头取代 WeatherHttp 的默认头（浏览器 UA 与 JSON 的 Accept），已用 HttpClient 实测。
         request.Headers.UserAgent.Clear();
-        request.Headers.UserAgent.ParseAdd("BrimDeck/" + ApplicationVersion.Current);
+        request.Headers.UserAgent.ParseAdd("Orbit/" + ApplicationVersion.Current);
         request.Headers.Accept.Clear();
         request.Headers.Accept.ParseAdd("application/geo+json");
     });

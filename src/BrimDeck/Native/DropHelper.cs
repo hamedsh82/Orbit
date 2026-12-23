@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Collections.Concurrent;
 using System.IO;
 using System.IO.Pipes;
@@ -163,9 +164,9 @@ internal sealed class DropHelper : IDisposable
         {
             if (OleInitialize(IntPtr.Zero) < 0) return 1;
             var instance = GetModuleHandle(null);
-            var type = new WNDCLASSEX { Size = Marshal.SizeOf<WNDCLASSEX>(), Proc = Marshal.GetFunctionPointerForDelegate(_proc), Instance = instance, ClassName = "BrimDeckDropRelay" };
+            var type = new WNDCLASSEX { Size = Marshal.SizeOf<WNDCLASSEX>(), Proc = Marshal.GetFunctionPointerForDelegate(_proc), Instance = instance, ClassName = "OrbitDropRelay" };
             if (RegisterClassEx(ref type) == 0) return 1;
-            _window = CreateWindowEx(WS_EX_LAYERED | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE | WS_EX_TOPMOST, "BrimDeckDropRelay", "BrimDeck", WS_POPUP,
+            _window = CreateWindowEx(WS_EX_LAYERED | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE | WS_EX_TOPMOST, "OrbitDropRelay", "Orbit", WS_POPUP,
                 0, 0, 1, 1, IntPtr.Zero, IntPtr.Zero, instance, IntPtr.Zero);
             if (_window == IntPtr.Zero) return 1;
             // Nearly clear: a fully clear layered window lets the pointer, and so the drag, through to what lies beneath.

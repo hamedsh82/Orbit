@@ -1,3 +1,5 @@
+> Upstream archive · BrimDeck 1.4.3. See [Orbit](README.md) for the Orbit edition. 此文件仅保留原版文档，Orbit 的安装与使用请参见 [Orbit 说明](README.md)。
+
 <div align="center">
 
 <a href="README.md"><img src="https://img.shields.io/badge/English-3A3A3C?style=for-the-badge" alt="English"></a>

@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
@@ -53,7 +54,7 @@ public partial class MainWindow
     private void BeginMusicDrag(MouseButtonEventArgs e)
     {
         _dragPress = null;
-        if (!GesturesAllowed || !MusicGestures.AnyDrag(Settings) || OnControl(e.OriginalSource as DependencyObject)) return;
+        if (LocalActive || !GesturesAllowed || !MusicGestures.AnyDrag(Settings) || OnControl(e.OriginalSource as DependencyObject)) return;
         _dragPress = PixelClip.Position(e, GestureLayer);
     }
     private bool OnControl(DependencyObject? node)
@@ -166,7 +167,7 @@ public partial class MainWindow
 
     private bool CanRunGesture(MusicGestureAction action) => MusicGestures.IsSystemVolume(action) || _mediaTrack is { } track && action switch
     {
-        MusicGestureAction.PlayerVolumeUp or MusicGestureAction.PlayerVolumeDown => _media?.CurrentOwner is not null,
+        MusicGestureAction.PlayerVolumeUp or MusicGestureAction.PlayerVolumeDown => !LocalActive && _media?.CurrentOwner is not null,
         MusicGestureAction.NextTrack => track.CanNext,
         MusicGestureAction.PreviousTrack => track.CanPrevious,
         MusicGestureAction.PlayPause => track.CanToggle,
@@ -186,6 +187,7 @@ public partial class MainWindow
     {
         if (!CanRunGesture(action)) return;
         if (MusicGestures.IsSystemVolume(action)) { VolumeKeys.Press(action == MusicGestureAction.VolumeUp, MusicGestures.VolumeSteps); return; }
+        if(LocalActive&&MusicGestures.IsPlayerVolume(action))return;
         if (MusicGestures.IsPlayerVolume(action))
         {
             using var volume = PlayerVolumeNow();
@@ -204,7 +206,7 @@ public partial class MainWindow
             case MusicGestureAction.NextTrack: _ = RunMediaCommand(track, MediaCommand.Next); break;
             case MusicGestureAction.PreviousTrack: _ = RunMediaCommand(track, MediaCommand.Previous); break;
             case MusicGestureAction.PlayPause: _ = RunMediaCommand(track, MediaCommand.PlayPause); break;
-            default: _media?.Select(NeighbourSource(action == MusicGestureAction.NextPlayer ? 1 : -1)); break;
+            default: if(LocalActive){SwitchLocal(false);break;} _media?.Select(NeighbourSource(action == MusicGestureAction.NextPlayer ? 1 : -1)); break;
         }
     }
     private static string VolumeLabel(bool player, double level) => player

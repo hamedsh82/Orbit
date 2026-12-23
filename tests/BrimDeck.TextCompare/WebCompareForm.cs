@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.IO;
 using System.Runtime.InteropServices;
 using Microsoft.Web.WebView2.Core;
@@ -25,7 +26,7 @@ internal sealed class WebCompareForm : Forms.Form
     public WebCompareForm(bool light = false, string? page = null)
     {
         _light = light; _page = page;
-        Text = page != null ? "BrimDeck 字体对比（浏览器 WebView2）" : light ? "BrimDeck 文字画法对比（浏览器 WebView2，浅色主题）" : "BrimDeck 文字画法对比（浏览器 WebView2，透明窗口）";
+        Text = page != null ? "Orbit 字体对比（浏览器 WebView2）" : light ? "Orbit 文字画法对比（浏览器 WebView2，浅色主题）" : "Orbit 文字画法对比（浏览器 WebView2，透明窗口）";
         // Above the comparison windows, which stay on top too, so that it is not hidden behind them.
         TopMost = true;
         FormBorderStyle = Forms.FormBorderStyle.None;

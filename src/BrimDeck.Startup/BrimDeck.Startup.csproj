@@ -1,4 +1,12 @@
+<!-- Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3. -->
 <Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Product>Orbit</Product>
+    <Company>hamedsh82</Company>
+    <Version>1.0.0</Version>
+    <AssemblyName>Orbit.Startup</AssemblyName>
+    <RootNamespace>BrimDeck.Startup</RootNamespace>
+  </PropertyGroup>
 
   <!-- The startup service (开机自启动 › 高优先级): starts with Windows as SYSTEM and starts BrimDeck in each session of a registered
        account as soon as it signs in. Published on its own (self-contained, one trimmed file) beside BrimDeck.exe; BrimDeck copies

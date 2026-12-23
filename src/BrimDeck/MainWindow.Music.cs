@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
@@ -156,7 +157,7 @@ public partial class MainWindow
     // A write is confirmed by reading the player back after the suppression window: setters swallow failures, and a notice
     // lost to that window would leave the speaker showing a level that never took. One timer merges a burst of writes.
     private DispatcherTimer? _volumeReadBack;
-    private const double VolumeTrackHeight = 96, VolumeKnobSize = 12;
+    private const double VolumeTrackHeight = 64, VolumeKnobSize = 8;
     private MusicEqualizer? _musicEqualizer, _compactEqualizer;
     private readonly double[] _flowLevels = new double[CompactMusicLayout.MaximumBars];
     private MusicMarquee? _compactMarquee;
@@ -187,6 +188,7 @@ public partial class MainWindow
         _musicStarted = true;
         ApplyMusicSettings();
         // A panel opened while music plays takes the current song without announcing it as a new one.
+        if(LocalActive) LocalChanged(); else
         if (_media is { } media) { _pinnedMedia = media.Pinned; ApplyMediaUpdate(media.Current, media.Tracks, media.Cover, notice: false); }
     }
     private void ApplyMusicSettings()
@@ -221,6 +223,7 @@ public partial class MainWindow
     }
     private void MediaChanged()
     {
+        if(LocalActive){_mediaTracks=_media?.Tracks??[];return;}
         if (_media is null) return;
         _pinnedMedia = _media.Pinned;
         // Another player took the place of the one being followed, or none is left: the watch holds that player's sessions, so
@@ -316,6 +319,7 @@ public partial class MainWindow
         ? string.Join("\n", track.Id, track.SongKey, track.SongId, track.EmbeddedLyrics) : "";
     private async void UpdateLyrics()
     {
+        if(LocalActive){_lyricsRequest?.Cancel();_lyricsKey="";_lyrics=Lyrics.Empty;_lyricsTrack=null;return;}
         string key = LyricsKey(_mediaTrack);
         if (_lyricsKey == key) return;
         var requested = _mediaTrack;
@@ -460,35 +464,48 @@ public partial class MainWindow
         RenderPageSwitch();
     }
     // The heart of a liked song, in the theme's color for it (NetEase Cloud Music's red in the dark theme).
-    private string LikedColor => Look.Hex("liked");
+    private string LikedColor => Look.Primary;
+    private MenuItem MusicChoice(string primary,string detail,string secondary,bool selected,string label)
+    {
+        var row = new Grid();
+        row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        row.ColumnDefinitions.Add(new ColumnDefinition());
+        row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        var source = new BrowserLabel { Text = primary, FontSize = 12.5, Foreground = UI.Brush(Look.Primary), MaxWidth = 100,
+            TextWrapping = TextWrapping.NoWrap, TextTrimming = TextTrimming.CharacterEllipsis, Margin = new Thickness(0, 0, 6, 0) };
+        var title = new MusicMarquee { Text = detail, FontSize = 12, Foreground = UI.Brush(Look.Hex("menuDetail")),
+            CenterWhenFits = false, IsHitTestVisible = false, Height = 28, Margin = new Thickness(0, 0, 12, 0) };
+        var status = new BrowserLabel { Text = secondary, FontSize = 11, Foreground = UI.Brush(Look.Tertiary), TextWrapping = TextWrapping.NoWrap };
+        foreach (var text in new FrameworkElement[] { source, title, status }) text.VerticalAlignment = VerticalAlignment.Center;
+        Grid.SetColumn(title, 1); Grid.SetColumn(status, 2); row.Children.Add(source); row.Children.Add(title); row.Children.Add(status);
+        var item = new MenuItem { Style = (Style)FindResource("MediaSourceMenuItem"), Header = row, IsCheckable = true, IsChecked = selected };
+        AutomationProperties.SetName(item, label);
+        item.Tag="single";
+        return item;
+    }
     private void MediaSource_Click(object sender, RoutedEventArgs e)
     {
         if (MediaSourceButton.ContextMenu?.IsOpen == true) { CloseSourceMenu(); return; }
-        if (_mediaTrack is null) return;
+
         var menu = new ContextMenu { Style = (Style)FindResource("MediaSourceMenu") };
         menu.SetValue(SuppressToolTipsProperty, true);
+        if(_app.Local is {O.Enabled:true} library){
+            var local=MusicChoice("Local Music",library.Song?.Title??"",library.Playing?"Playing":library.Songs.Count+" songs",LocalActive,"Local Music");
+            local.Tag="single";local.Click+=(_,_)=>SwitchLocal(true);menu.Items.Add(local);
+            if(LocalActive||_mediaTracks.Count==0){
+                var auto=MusicChoice("Windows","","Auto",!LocalActive,"Windows");auto.Tag="single";auto.Click+=(_,_)=>SwitchLocal(false);menu.Items.Add(auto);
+            }
+        }
         foreach (var track in SourcesInMenuOrder)
         {
             var state = track.State switch { MediaState.Playing => Loc.T("播放中", "Playing"), MediaState.Paused => Loc.T("已暂停", "Paused"),
                 MediaState.Stopped => Loc.T("已停止", "Stopped"), _ => Loc.T("状态未知", "Unknown state") };
             var label = $"{Loc.Label(track.Source)} · {track.Title} · {state}";
-            var row = new Grid();
-            row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-            row.ColumnDefinitions.Add(new ColumnDefinition());
-            row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-            var source = new BrowserLabel { Text = Loc.Label(track.Source), FontSize = 12.5, Foreground = UI.Brush(Look.Primary), MaxWidth = 100,
-                TextWrapping = TextWrapping.NoWrap, TextTrimming = TextTrimming.CharacterEllipsis, Margin = new Thickness(0, 0, 6, 0) };
-            var title = new MusicMarquee { Text = track.Title, FontSize = 12, Foreground = UI.Brush(Look.Hex("menuDetail")),
-                CenterWhenFits = false, IsHitTestVisible = false, Height = 28, Margin = new Thickness(0, 0, 12, 0) };
-            var status = new BrowserLabel { Text = state, FontSize = 11, Foreground = UI.Brush(Look.Tertiary), TextWrapping = TextWrapping.NoWrap };
-            foreach (var text in new FrameworkElement[] { source, title, status }) text.VerticalAlignment = VerticalAlignment.Center;
-            Grid.SetColumn(title, 1); Grid.SetColumn(status, 2); row.Children.Add(source); row.Children.Add(title); row.Children.Add(status);
-            var item = new MenuItem { Style = (Style)FindResource("MediaSourceMenuItem"), Header = row, IsCheckable = true, IsChecked = track.Id == _mediaTrack?.Id };
-            AutomationProperties.SetName(item, label);
+            var item=MusicChoice(Loc.Label(track.Source),track.Title,state,track.Id==_mediaTrack?.Id,label);
             item.Tag = track.Id == _pinnedMedia ? "pinned" : _mediaTracks.Count < 2 ? "single" : null;
             // The pin button marks its click handled, so MenuItem neither selects the row nor closes the menu.
             item.AddHandler(ButtonBase.ClickEvent, new RoutedEventHandler((_, e) => { e.Handled = true; ToggleSourcePin(menu, item, track.Id); }));
-            item.Click += (_, _) => _media?.Select(track.Id); menu.Items.Add(item);
+            item.Click += (_, _) => { if(LocalActive)SwitchLocal(false); _media?.Select(track.Id); }; menu.Items.Add(item);
         }
         ShowToolbarMenu(MediaSourceButton, menu);
     }
@@ -626,6 +643,26 @@ public partial class MainWindow
         _musicLauncherNote.Visibility = Visibility.Visible;
     }
 
+    // The canvas and every cached child belong to the same external player view.
+    // Once detached, none of its controls can be reused by the next canvas.
+    private void ResetExternalTransport()
+    {
+        if (_musicControls is { } canvas) MusicContent.Children.Remove(canvas);
+        _musicControlButtons.Clear();
+        _musicControls = null;
+        _musicVolume = _musicTranslation = null;
+        _musicFullControl = null;
+        _musicSmtcHint = null;
+        _musicPointerClick = null;
+        _volumeLeverBuilt = default;
+        _musicRenderKey = "";
+    }
+
+    private bool TransportAttached() =>
+        _musicControls is { } canvas && MusicContent.Children.Contains(canvas)
+        && _musicControlButtons.TryGetValue(MediaCommand.PlayPause, out var slot)
+        && canvas.Children.Contains(slot.Button) && slot.Button.Visibility == Visibility.Visible;
+
     private void RenderMusic()
     {
         // Defer building the expanded Music page while the panel is collapsed; SyncMusicWash flushes _musicStale on expand.
@@ -643,6 +680,8 @@ public partial class MainWindow
         ShowPageContent(DeckPage.Music);
         SyncMusicWash();
         ModelToolbar.Visibility = Visibility.Collapsed; ApplicationPages.Visibility = Visibility.Collapsed; ClockLabel.Visibility = Visibility.Visible;
+        if(LocalActive){ReleaseVolume();RenderLocal();return;}
+        _localKey="";_localTick=null;_localUpdate=null;
         double h = ContentCanvas.Height, w = ContentCanvas.Width;
         var track = _mediaTrack;
         if (_seeking && _seekTrack is { } seeking && track is not null && SameMediaSong(seeking, track))
@@ -689,7 +728,7 @@ public partial class MainWindow
         string key = $"{track?.Id}|{albumPending}|{track?.SongCacheKey}|{logMode}|{appleEntry}|{cloudyEntry}|{bodianEntry}|{kugouEntry}|{_media?.RestartingNetease}|{_media?.RestartingKugou}|{track?.State}|{track?.CanToggle}|{track?.CanPrevious}|{track?.CanNext}|{track?.CanSeek}|{track?.CanRepeat}|{track?.CanShuffle}|{track?.Shuffle}|{track?.Repeat}|{track?.CanLike}|{track?.Liked}|{track?.HasTimeline}|{timeline}|{playerLyrics}|{hasPlayerLyric}|{_lyricsState}|{w}|{h}|{LyricsForm(_lyrics).GetHashCode()}|{(track is null ? false : LyricsAwaitTimeline(track))}|{_mediaCover?.GetHashCode()}|{_media?.Error}|{_media?.KugouError}|{Settings.LyricsEnabled}|{Settings.MusicPageCover}|{Settings.MusicLyricsLayout}|{Settings.MusicLyricsAlign}|{Settings.MusicLyricsTranslation}|{Settings.MusicCaptionOrder}|{Settings.EqualizerColor}|{Settings.EqualizerCustomColor}|{Settings.MusicLyricColor}|{Settings.MusicLyricCustomColor}|{Settings.MusicEqualizerBars}|{Settings.UiFont}|{Loc.Language}|{animate}";
         // The page is otherwise the same, but the player's volume moves while the page is folded, where its notices only keep
         // the state: the speaker and its lever are brought up to it here, as this is where the page comes back into view.
-        if (_musicRenderKey == key)
+        if (_musicRenderKey == key && (track is null || showSmtcHint || TransportAttached()))
         {
             StartVolumeWatch();
             if (_musicVolume is not null && _volumeSize > 0)
@@ -700,6 +739,8 @@ public partial class MainWindow
             }
             UpdateMusicPosition(); return;
         }
+        if (track is not null && !showSmtcHint && !TransportAttached())
+            ResetExternalTransport();
         _musicRenderKey = key;
         // Lyrics that arrive after the song, or come and go with the player's line, only fade in their own lines (lyricsArrive):
         // the form counts the lyric lines the room holds, not whether lyrics are there.
@@ -740,8 +781,9 @@ public partial class MainWindow
         MusicContent.Margin = new Thickness(c.Side, 0, c.Side, track is null ? c.Bottom : 0);
         if (track is null)
         {
-            MusicContent.Children.Clear(); _musicControls = null; _musicFullControl = null; _musicSmtcHint = null; _musicControlButtons.Clear();
-            _musicVolume = null; _musicTranslation = null; CloseVolumeLever(); _volumeLeverBuilt = default;
+            ResetExternalTransport();
+            MusicContent.Children.Clear();
+            CloseVolumeLever();
             var empty = new StackPanel { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, MaxWidth = Math.Max(200, w - 60) };
             // The installed players take the top spot that the music icon used to hold; without any, the icon stays in its place.
             if (!AddMusicLaunchers(empty))
@@ -925,7 +967,10 @@ public partial class MainWindow
             string iconKey = $"{glyph}|{size}|{mode}|{single}|{color}|{Look.Generation}";
             if (slot.Icon != iconKey)
             {
-                UIElement icon = MusicVisuals.Icon(glyph, size, UI.Brush(color ?? (mode ? Look.Secondary : Look.Primary)), Look);
+                // Match the width of the paired triangles to the painted height of
+                // the pause bars. Leave the hit area and control centres unchanged.
+                double glyphSize = glyph is "previous" or "next" ? Math.Min(size + 8, c.Play * .93) : size;
+                UIElement icon = MusicVisuals.Icon(glyph, glyphSize, UI.Brush(color ?? (mode ? Look.Secondary : Look.Primary)), Look);
                 if (single)
                 {
                     var container = new Grid { Width = size, Height = size }; container.Children.Add(icon);
@@ -1416,10 +1461,10 @@ public partial class MainWindow
             Width = 24, Height = VolumeTrackHeight + VolumeKnobSize, HorizontalAlignment = HorizontalAlignment.Center,
             Cursor = Cursors.Hand, Background = Brushes.Transparent
         };
-        var rail = new Border { Width = 5, Height = VolumeTrackHeight, CornerRadius = new CornerRadius(2.5), Background = (Brush)FindResource("PanelSeekRail") };
-        Canvas.SetLeft(rail, 9.5); Canvas.SetTop(rail, top); lever.Children.Add(rail);
-        _volumeFill = new Border { Width = 5, CornerRadius = new CornerRadius(2.5), Background = _musicAccent };
-        Canvas.SetLeft(_volumeFill, 9.5); lever.Children.Add(_volumeFill);
+        var rail = new SolarBorder { Width = 3, Height = VolumeTrackHeight, CornerRadius = new CornerRadius(1.5), Background = (Brush)FindResource("PanelSeekRail") };
+        Canvas.SetLeft(rail, 10.5); Canvas.SetTop(rail, top); lever.Children.Add(rail);
+        _volumeFill = new SolarBorder { Width = 3, CornerRadius = new CornerRadius(1.5), Background = _musicAccent };
+        Canvas.SetLeft(_volumeFill, 10.5); lever.Children.Add(_volumeFill);
         // Added last, so the knob rides over the fill rather than under it.
         _volumeKnob = new System.Windows.Shapes.Ellipse { Width = VolumeKnobSize, Height = VolumeKnobSize, Fill = (Brush)FindResource("PanelPrimary") };
         Canvas.SetLeft(_volumeKnob, (24 - VolumeKnobSize) / 2); Canvas.SetTop(_volumeKnob, 0); lever.Children.Add(_volumeKnob);
@@ -1447,18 +1492,18 @@ public partial class MainWindow
         lever.MouseLeftButtonUp += (_, _) => Drop();
         lever.LostMouseCapture += (_, _) => Drop();
         _volumeLever = lever;
-        _volumeText = new BrowserLabel { FontFamily = UI.TextFont, FontSize = 11, Foreground = UI.Brush(look.Primary), HorizontalAlignment = HorizontalAlignment.Center, TextAlignment = TextAlignment.Center };
-        var stack = new StackPanel { Width = 44, VerticalAlignment = VerticalAlignment.Bottom };
+        _volumeText = new BrowserLabel { Margin=new Thickness(0,3,0,0), FontFamily = UI.TextFont, FontSize = 9.5, Foreground = UI.Brush(look.Primary), HorizontalAlignment = HorizontalAlignment.Center, TextAlignment = TextAlignment.Center };
+        var stack = new StackPanel { Width = 34, VerticalAlignment = VerticalAlignment.Bottom };
         stack.Children.Add(lever); stack.Children.Add(_volumeText);
-        var bubble = new Border { Background = (Brush)FindResource("PanelBubble"), CornerRadius = new CornerRadius(10), Padding = new Thickness(0, 10, 0, 8), Child = stack };
+        var bubble = new SolarBorder { Background = (Brush)FindResource("PanelBubble"), CornerRadius = new CornerRadius(14), Padding = new Thickness(0, 8, 0, 6), Child = stack };
         // The bubble's own little arrow, pointing down at the speaker: the same fill, no line of its own, overlapping the bubble's
         // bottom edge so the two read as one shape.
         var arrow = new System.Windows.Shapes.Path
         {
-            Data = Geometry.Parse("M 0,0 L 10,7 L 20,0 Z"), Fill = (Brush)FindResource("PanelBubble"), Width = 20, Height = 7,
+            Data = Geometry.Parse("M 0,0 L 10,7 L 20,0 Z"), Fill = (Brush)FindResource("PanelBubble"), Width = 12, Height = 4,
             Stretch = Stretch.Fill, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, -1, 0, 0)
         };
-        var content = new StackPanel { Width = 44, Background = Brushes.Transparent };
+        var content = new StackPanel { Width = 34, Background = Brushes.Transparent };
         content.Children.Add(bubble); content.Children.Add(arrow);
         content.MouseLeave += (_, _) => ShowVolumeLever(false);
         _volumeBubble = bubble; _volumeStack = content; _volumeArrow = arrow;
@@ -1753,6 +1798,7 @@ public partial class MainWindow
 
     private async Task RunMediaCommand(MediaTrack track, MediaCommand command)
     {
+        if(LocalActive){if(track.Id=="orbit-cli-local")Library.Command(command);return;}
         if (_commandBusy || _mediaTrack?.Id != track.Id) return;
         _commandBusy = true;
         try { if (_media is not null && !await _media.CommandAsync(track, command)) ShowMusicError(Loc.T("播放器未接受此操作，请在原应用中重试。", "The player did not accept this action. Try again in the player.")); }
@@ -1899,6 +1945,7 @@ public partial class MainWindow
     }
     private void UpdateMusicPosition()
     {
+        if(LocalActive){TickLocalUI();return;}
         if (_mediaTrack is not { } track || track.State == MediaState.Stopped) { MusicIndicator.Visibility = Visibility.Collapsed; return; }
         // The expanded page's controls stay in the tree while collapsed; they are brought up to date when the panel opens.
         bool page = _expanded && IsMusicPage;
@@ -2151,7 +2198,9 @@ public partial class MainWindow
     // (_trackInPart), the title whatever the middle text.
     private string CompactMusicLine(MediaTrack track)
     {
+        if(LocalActive&&Library.O.CompactLyrics&&Library.Index>=0)return Library.Lines[Library.Index].Text;
         if (Settings.MusicText == CompactMusicText.None) return "";
+        if(LocalActive)return TrackCaption(track);
         if (_trackInPart || Settings.MusicText == CompactMusicText.Title) return TrackCaption(track);
         _compactLyric = CurrentLyrics(track).Current;
         return CompactLyricText(track, _compactLyric);
@@ -2484,9 +2533,11 @@ public partial class MainWindow
                     element = CompactRegion(weather!, room, weatherWidth, weather!.Height, row, RegionAnchor.Left, dpi); break;
                 case "cover":
                     var cover = MusicVisuals.Cover(_mediaCover, layout.CoverSize, layout.CoverRadius, look: Look); AutomationProperties.SetName(cover, TrackCaption(_mediaTrack!));
+        WireLocal(cover,true);
                     element = CompactRegion(cover, room, layout.CoverSize, layout.CoverSize, row, RegionAnchor.Left, dpi); break;
                 case CompactPart.Equalizer:
                     _compactEqualizer = new MusicEqualizer { Bars = Settings.EqualizerBars, Width = layout.EqualizerSize, Height = layout.EqualizerHeight, BarWidth = layout.EqualizerBar, Color = EqualizerColor, OnRowLine = true };
+        WireLocal(_compactEqualizer,false);
                     element = CompactRegion(_compactEqualizer, room, layout.EqualizerSize, layout.EqualizerHeight, row, RegionAnchor.Left, dpi); break;
                 case CompactPart.Clock:
                     element = CompactRegion(clock!, room, clock!.ReservedWidth, clock.Height, row, RegionAnchor.Left, dpi); _compactClock = clock; break;
@@ -2712,7 +2763,7 @@ public partial class MainWindow
     {
         SyncAudioEventSubscription();
         bool musicVisible = MusicPresentationVisible, systemVisible = SystemLevelsVisible;
-        _app.PresentMedia(this, PlayerLevelsVisible, systemVisible);
+        _app.PresentMedia(this, !LocalActive && PlayerLevelsVisible, !LocalActive && systemVisible);
         _app.PresentMusicPage(this, MusicPageShown);
         bool progressVisible = !_expanded && EffectiveStyle == CompactStyle.Line && Settings.MusicIndicatorProgress && _mediaTrack is { HasTimeline: true, State: not MediaState.Stopped };
         bool animations = Animates;
@@ -2771,7 +2822,7 @@ public partial class MainWindow
     // The open music page, where a player's heart and playback mode show.
     private bool MusicPageShown => _expanded && IsMusicPage && SurfaceOnScreen;
     // The collapsed bars shown at all times read the whole system's sound while no song plays.
-    private bool SystemLevelsVisible => !_expanded && SurfaceOnScreen
+    private bool SystemLevelsVisible => !LocalActive && !_expanded && SurfaceOnScreen
         && Settings.EqualizerAlways && _compactEqualizer is not null && !MusicAudioActive;
     // The display went off or came back on, or the session locked or unlocked (DisplayPower.Unseen): what runs only to be seen
     // stops or starts again.
@@ -2785,12 +2836,12 @@ public partial class MainWindow
         bool playerVisible = PlayerLevelsVisible, systemVisible = SystemLevelsVisible;
         bool playing = animations && MusicAudioActive, compactPlaying = playing || animations && systemVisible;
         bool levels = playerVisible || systemVisible;
-        float peak = levels ? _media?.Peak() ?? 0 : 0;
+        float peak = LocalActive ? Library.Peak : levels ? _media?.Peak() ?? 0 : 0;
         // Captured audio drives the bars, as many values as the equalizer on show has bars (at whatever length it is set to), flowing
         // along them or one frequency band for each bar, as the equalizer setting chooses; the session peak is the fallback.
         var shown = _expanded ? IsMusicPage ? _musicEqualizer : null : _compactEqualizer;
         var bandLevels = shown is null ? default : _flowLevels.AsSpan(0, Math.Clamp(shown.Bars, 1, _flowLevels.Length));
-        bool flowing = levels && shown is not null && _media?.FlowLevels(bandLevels, Settings.EqualizerMode) == true;
+        bool flowing = !LocalActive && levels && shown is not null && _media?.FlowLevels(bandLevels, Settings.EqualizerMode) == true;
 #if MEM_BENCH
         if ((MemBench.Hold & 1) == 0)
 #endif

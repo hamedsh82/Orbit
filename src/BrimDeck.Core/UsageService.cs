@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Net;
 using System.Net.Http.Headers;
 using System.Text;
@@ -337,7 +338,7 @@ public sealed partial class UsageService(IDesktopSources desktop, DataLocations?
             result.LoginKey = row?.LoginKey ?? default;
             if (KeepsLastReading(id) && (row is not null || !ProviderCatalog.HasLogin(id))) ShowLastReading(result, _clock(), retrying: true);
         }
-        if (timer.Elapsed >= SlowProviderLog) System.Diagnostics.Trace.WriteLine($"BrimDeck usage: {id} took {(long)timer.Elapsed.TotalMilliseconds} ms");
+        if (timer.Elapsed >= SlowProviderLog) System.Diagnostics.Trace.WriteLine($"Orbit usage: {id} took {(long)timer.Elapsed.TotalMilliseconds} ms");
         finished?.Invoke(result);
         return result;
     }
@@ -1467,7 +1468,7 @@ public sealed partial class UsageService(IDesktopSources desktop, DataLocations?
         if (desktop.AntigravityUnreadable)
         {
             var label = Loc.T("无法读取", "Cannot read");
-            var reason = Loc.T("Antigravity 以管理员身份运行，BrimDeck 无法读取。请以普通权限启动 Antigravity", "Antigravity runs as administrator, so BrimDeck cannot read it. Start Antigravity without administrator rights.");
+            var reason = Loc.T("Antigravity 以管理员身份运行，Orbit 无法读取。请以普通权限启动 Antigravity", "Antigravity runs as administrator, so Orbit cannot read it. Start Antigravity without administrator rights.");
             if (!TryShowRetainedAntigravity(snapshot, now, label, reason))
             { snapshot.StatusLabel = label; snapshot.Status = reason; }
             return;
@@ -1751,7 +1752,7 @@ public sealed partial class UsageService(IDesktopSources desktop, DataLocations?
         using var request = new HttpRequestMessage(HttpMethod.Get, DshUsage.Platform + "/api/v0/users/get_user_summary");
         request.Headers.TryAddWithoutValidation("x-dsh-auth-token", account.Token);
         request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
-        request.Headers.UserAgent.ParseAdd("BrimDeck/0.1");
+        request.Headers.UserAgent.ParseAdd("Orbit/0.1");
         using var response = await _http.SendAsync(request, ct);
         // As in DeepSeek Harness, HTTP 401 or code 40003 means the stored sign-in is no longer accepted.
         void Expired()
@@ -2036,7 +2037,7 @@ public sealed partial class UsageService(IDesktopSources desktop, DataLocations?
             using var request = new HttpRequestMessage(HttpMethod.Post, signIn.Api + edition.UsagePath);
             request.Headers.TryAddWithoutValidation("Authorization", "Cloud-IDE-JWT " + signIn.Token);
             request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
-            request.Headers.UserAgent.ParseAdd("BrimDeck/0.1");
+            request.Headers.UserAgent.ParseAdd("Orbit/0.1");
             request.Content = new StringContent(TraeUsage.RequestBody(edition), Encoding.UTF8, "application/json");
             using var doc = await SendAsync(_http, request, ct);
             reading = TraeUsage.Parse(doc.RootElement, edition);
@@ -2273,7 +2274,7 @@ public sealed partial class UsageService(IDesktopSources desktop, DataLocations?
             using var request = new HttpRequestMessage(HttpMethod.Get, url);
             request.Headers.TryAddWithoutValidation("X-Auth-Token", signIn.Token);
             request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
-            request.Headers.UserAgent.ParseAdd("BrimDeck/0.1");
+            request.Headers.UserAgent.ParseAdd("Orbit/0.1");
             try { return await SendAsync(_http, request, deadline.Token); }
             catch (HttpRequestException ex) when (ex.StatusCode is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden) { return null; }
         }
@@ -2673,7 +2674,7 @@ public sealed partial class UsageService(IDesktopSources desktop, DataLocations?
         var request = new HttpRequestMessage(method, uri);
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
         request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
-        request.Headers.UserAgent.ParseAdd("BrimDeck/0.1");
+        request.Headers.UserAgent.ParseAdd("Orbit/0.1");
         return request;
     }
     private static StringContent JsonBody(object body) => new(JsonSerializer.Serialize(body), Encoding.UTF8, "application/json");

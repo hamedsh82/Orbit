@@ -1,3 +1,5 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
+// Modified for Solar Extras.
 using System.Globalization;
 using System.Windows;
 using System.Windows.Automation;
@@ -31,13 +33,13 @@ public sealed partial class SettingsWindow : Window, IKeepsAppFonts
     private readonly TextBlock _status = new BrowserLabel() { Visibility = Visibility.Collapsed, TextWrapping = TextWrapping.Wrap };
     private ScrollViewer _scroll = null!;
     private static string[] _pages => [Loc.T("常规", "General"), Loc.T("收起外观", "Collapsed view"), Loc.T("展开外观", "Expanded view"),
-        Loc.T("配额与统计", "Quotas and usage"), Loc.T("模型价格", "Model prices"), Loc.T("样式", "Style"), Loc.T("播放器", "Players"), Loc.T("关于 BrimDeck", "About BrimDeck"), Loc.T("面板主题", "Panel theme"), Loc.T("显示与读数", "Display and readings"), Loc.T("增强传感器", "Enhanced sensors"), Loc.T("快捷键", "Shortcuts"), Loc.T("显示与设备", "Display and devices"),
-        Loc.T("剪贴板", "Clipboard"), Loc.T("文件中转", "File transfer"), Loc.T("快捷操作", "Quick actions"), Loc.T("显示器与配置", "Displays and profiles"), Loc.T("页面布局", "Page layout"), Loc.T("剪贴板同步", "Clipboard sync"), Loc.T("通用", "General"), Loc.T("应用", "Apps"), Loc.T("Agent", "Agents"), Loc.T("邮箱", "Mailboxes"), Loc.T("日程与待办", "Events and to-dos"), Loc.T("天气", "Weather"), Loc.T("本地歌词", "Local lyrics")];
+        Loc.T("配额与统计", "Quotas and usage"), Loc.T("模型价格", "Model prices"), Loc.T("样式", "Style"), Loc.T("播放器", "Players"), Loc.T("关于 Orbit", "About Orbit"), Loc.T("面板主题", "Panel theme"), Loc.T("显示与读数", "Display and readings"), Loc.T("增强传感器", "Enhanced sensors"), Loc.T("快捷键", "Shortcuts"), Loc.T("显示与设备", "Display and devices"),
+        Loc.T("剪贴板", "Clipboard"), Loc.T("文件中转", "File transfer"), Loc.T("快捷操作", "Quick actions"), Loc.T("显示器与配置", "Displays and profiles"), Loc.T("页面布局", "Page layout"), Loc.T("剪贴板同步", "Clipboard sync"), Loc.T("通用", "General"), Loc.T("应用", "Apps"), Loc.T("Agent", "Agents"), Loc.T("邮箱", "Mailboxes"), Loc.T("日程与待办", "Events and to-dos"), Loc.T("天气", "Weather"), Loc.T("本地歌词", "Local lyrics"), "Solar Extras"];
     // The order of the pages in the navigation; the theme page (ThemePage) and the shortcuts (HotkeysPage) are listed with the
     // basic pages, and the system monitor's page (MonitorSettingsPage) has its own group after music, then the clipboard's
     // pages (the layout first), the devices' page and the notices pages (NoticesSettingsPage, NoticeAppsSettingsPage, the coding agents and the mailboxes) and the planner's page (AgendaSettingsPage), before About. The profiles page
     // (ProfilesPage) closes the basic pages.
-    private static readonly int[] PageOrder = [0, 1, 2, ThemePage, HotkeysPage, ProfilesPage, 3, 4, 5, 6, LocalLyricsPage, MusicGesturesPage, MonitorSettingsPage, SensorsPage, ShelfLayoutSettingsPage, ClipboardSettingsPage, TransferSettingsPage, ClipboardSyncSettingsPage, DevicesSettingsPage, NoticesSettingsPage, NoticeAppsSettingsPage, AgentsSettingsPage, MailSettingsPage, AgendaSettingsPage, WeatherSettingsPage, 7];
+    private static readonly int[] PageOrder = [0, 1, 2, ThemePage, HotkeysPage, ProfilesPage, SolarPage, 3, 4, 5, 6, LocalLyricsPage, MusicGesturesPage, MonitorSettingsPage, SensorsPage, ShelfLayoutSettingsPage, ClipboardSettingsPage, TransferSettingsPage, ClipboardSyncSettingsPage, DevicesSettingsPage, NoticesSettingsPage, NoticeAppsSettingsPage, AgentsSettingsPage, MailSettingsPage, AgendaSettingsPage, WeatherSettingsPage, 7];
     private readonly (Button Button, Path Icon, TextBlock Label)[] _navigationItems = new (Button, Path, TextBlock)[PageOrder.Length];
     private int _page;
     private bool _preview;
@@ -72,7 +74,7 @@ public sealed partial class SettingsWindow : Window, IKeepsAppFonts
     public SettingsWindow(App app)
     {
         _app = app;
-        Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri("/BrimDeck;component/SettingsResources.xaml", UriKind.Relative) });
+        Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri("/Orbit;component/SettingsResources.xaml", UriKind.Relative) });
         using (OwnFonts()) Fonts.Publish(Resources);
         Style =(Style)FindResource(typeof(Window));
         // Sizes are DIPs, so the window looks the same at any scale factor. The default fits the page layout (the content
@@ -169,7 +171,7 @@ public sealed partial class SettingsWindow : Window, IKeepsAppFonts
         EndAppDrag(false, false);
         _keptOffset = _scroll?.VerticalOffset ?? 0;
         // A language change rebuilds the window the same way.
-        Title = Loc.T("BrimDeck 设置", "BrimDeck Settings");
+        Title = Loc.T("Orbit 设置", "Orbit Settings");
         _palette = new(SettingsPalette.IsDark(S.Theme)); _palette.Apply(Resources);
         Background = UI.Brush(Surface); Foreground = UI.Brush(TextPrimary); FontFamily = SettingsFont(UiFontRole.Panel);
         // Detach reused panels before rebuilding the window's theme-specific surfaces.
@@ -220,28 +222,24 @@ public sealed partial class SettingsWindow : Window, IKeepsAppFonts
     private static void ReleaseFocusOnEmptyClick(Window window, Func<UIElement> holder) => EmptyClickFocus.Attach(window, holder);
     private StackPanel Brand(double size, Thickness margin)
     {
-        var brand = new StackPanel { Margin = margin, VerticalAlignment = VerticalAlignment.Center };
-        // The wordmark carries the application icon's status dot at its top right: 7 px at the 24 px size, centred on the cap line,
-        // 4 px clear of the final letter. The brim line underneath stays.
-        var name = Wordmark(size);
-        double dot = Math.Round(size * .3), gap = Math.Round(size * .17);
-        name.Margin = new Thickness(0, 0, dot + gap, 0);
-        var mark = new Grid { HorizontalAlignment = HorizontalAlignment.Left };
-        mark.Children.Add(name);
-        mark.Children.Add(new Ellipse { Width = dot, Height = dot, Fill = UI.Brush("#E5A385"), HorizontalAlignment = HorizontalAlignment.Right,
-            VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, Math.Round(size * .12), 0, 0), IsHitTestVisible = false });
+        var brand = new StackPanel { Margin = margin, VerticalAlignment = VerticalAlignment.Center, Orientation = Orientation.Horizontal };
+        var mark = new System.Windows.Controls.Image {
+            Source = new System.Windows.Media.Imaging.BitmapImage(new Uri("pack://application:,,,/Orbit;component/Assets/Orbit.png")),
+            Width = size * 1.37, Height = size * 1.37, Margin = new Thickness(0,0,9,0),
+            VerticalAlignment = VerticalAlignment.Center
+        };
+        RenderOptions.SetBitmapScalingMode(mark, BitmapScalingMode.HighQuality);
         brand.Children.Add(mark);
-        brand.Children.Add(new Border { Width = 30, Height = 1, Margin = new Thickness(1,7,0,0), HorizontalAlignment = HorizontalAlignment.Left,
-            Background = new LinearGradientBrush((Color)ColorConverter.ConvertFromString(TextTertiary), Colors.Transparent, 0) });
+        var name = Wordmark(size);
+        name.VerticalAlignment = VerticalAlignment.Center;
+        brand.Children.Add(name);
         return brand;
     }
-    // The product name on one line: a heavier "Brim" followed by a light "Deck".
     private TextBlock Wordmark(double size)
     {
         var name = new BrowserLabel { FontFamily = SettingsFont(UiFontRole.Text), FontSize = size, Foreground = UI.Brush(TextPrimary) };
-        name.Inlines.Add(new Run("Brim") { FontWeight = FontWeights.SemiBold });
-        name.Inlines.Add(new Run("Deck") { FontWeight = FontWeights.Light, Foreground = UI.Brush(_palette.Dark ? "#C5C5CB" : "#565661") });
-        AutomationProperties.SetName(name, "BrimDeck"); return name;
+        name.Inlines.Add(new Run("Orbit") { FontWeight = FontWeights.SemiBold });
+        AutomationProperties.SetName(name, "Orbit"); return name;
     }
     private TextBlock TextLine(string text, double size = 13, string color = "#F1F1F4", FontWeight? weight = null)
     {
@@ -351,7 +349,7 @@ public sealed partial class SettingsWindow : Window, IKeepsAppFonts
             }
             var row = new StackPanel { Orientation = Orientation.Horizontal };
             var icon = NavigationIcon(i, TextSecondary);
-            var label = TextLine(i == 7 ? "BrimDeck" : pages[i], 12.5, TextSecondary, FontWeights.Normal);
+            var label = TextLine(i == 7 ? "Orbit" : pages[i], 12.5, TextSecondary, FontWeights.Normal);
             row.Children.Add(new MarkedLine(icon, label, 10));
             if (i == 7) { _updateBadge = UpdateBadge(); row.Children.Add(_updateBadge); }
             var button = new Button { Style = (Style)FindResource("SettingsNav"), Content = row, Margin = new Thickness(0, 0, 0, 4) };
@@ -485,7 +483,7 @@ public sealed partial class SettingsWindow : Window, IKeepsAppFonts
             var reset=ActionButton(Loc.T("恢复默认", "Restore defaults"),()=>{ if(Confirm(Loc.T("恢复默认", "Restore defaults"),ResetConfirmText(page),Loc.T("恢复默认", "Restore defaults")))ResetPage(); }); reset.FontSize=11; DockPanel.SetDock(reset,Dock.Right); head.Children.Add(reset);
         }
         head.Children.Add(page == 7 ? Wordmark(28) : TextLine(_pages[page],24,TextPrimary,FontWeights.SemiBold)); _content.Children.Add(head);
-        switch(page) { case 0: General(); break; case 1: Compact(); break; case 2: Expanded(); break; case 3: Pages(); break; case 4: ModelPrices(); break; case 5: MusicStyle(); break; case 6: Players(); break; case 7: About(); break; case ThemePage: ThemesPage(); break; case MonitorSettingsPage: MonitorSettings(); break; case SensorsPage: SensorsSettings(); break; case HotkeysPage: HotkeysSettings(); break; case DevicesSettingsPage: DevicesSettings(); break; case ClipboardSettingsPage: ClipboardSettings(); break; case TransferSettingsPage: TransferSettings(); break; case ClipboardSyncSettingsPage: ClipboardSyncSettings(); break; case ShelfLayoutSettingsPage: ShelfLayoutSettings(); break; case MusicGesturesPage: MusicGesturesSettings(); break; case ProfilesPage: ProfilesSettings(); break; case NoticesSettingsPage: NoticesPage(); break; case NoticeAppsSettingsPage: NoticeAppsPage(); break; case AgentsSettingsPage: AgentsSettings(agents); break; case MailSettingsPage: MailSettings(); break; case AgendaSettingsPage: AgendaSettings(); break; case WeatherSettingsPage: WeatherSettings(); break; case LocalLyricsPage: LocalLyricsSettings(); break; }
+        switch(page) { case SolarPage: SolarPageView(); break; case 0: General(); break; case 1: Compact(); break; case 2: Expanded(); break; case 3: Pages(); break; case 4: ModelPrices(); break; case 5: MusicStyle(); break; case 6: Players(); break; case 7: About(); break; case ThemePage: ThemesPage(); break; case MonitorSettingsPage: MonitorSettings(); break; case SensorsPage: SensorsSettings(); break; case HotkeysPage: HotkeysSettings(); break; case DevicesSettingsPage: DevicesSettings(); break; case ClipboardSettingsPage: ClipboardSettings(); break; case TransferSettingsPage: TransferSettings(); break; case ClipboardSyncSettingsPage: ClipboardSyncSettings(); break; case ShelfLayoutSettingsPage: ShelfLayoutSettings(); break; case MusicGesturesPage: MusicGesturesSettings(); break; case ProfilesPage: ProfilesSettings(); break; case NoticesSettingsPage: NoticesPage(); break; case NoticeAppsSettingsPage: NoticeAppsPage(); break; case AgentsSettingsPage: AgentsSettings(agents); break; case MailSettingsPage: MailSettings(); break; case AgendaSettingsPage: AgendaSettings(); break; case WeatherSettingsPage: WeatherSettings(); break; case LocalLyricsPage: LocalLyricsSettings(); break; }
         if (_content.Children[^1] is Border lastGroup) lastGroup.Margin = new Thickness(lastGroup.Margin.Left, lastGroup.Margin.Top, lastGroup.Margin.Right, 0);
         // Apply the offset before the frame is drawn, so the rebuilt page never shows its top for a frame.
         if (keep > 0) { _scroll.UpdateLayout(); _scroll.ScrollToVerticalOffset(keep); _scroll.UpdateLayout(); }
@@ -501,6 +499,7 @@ public sealed partial class SettingsWindow : Window, IKeepsAppFonts
         3 => "M 1,1 H 6 V 6 H 1 Z M 10,1 H 15 V 6 H 10 Z M 1,10 H 6 V 15 H 1 Z M 10,10 H 15 V 15 H 10 Z",
         4 => "M 1,2 H 15 V 14 H 1 Z M 1,6 H 15 M 1,10 H 15 M 6,2 V 14",
         6 => "M 1,2 H 15 V 14 H 1 Z M 6.5,5.5 L 11,8 L 6.5,10.5 Z",
+        SolarPage => "M 8,1 L 9.6,6.4 L 15,8 L 9.6,9.6 L 8,15 L 6.4,9.6 L 1,8 L 6.4,6.4 Z",
         MonitorSettingsPage => "M 1,9 H 4 L 6,4 L 9,13 L 11,7 L 12,9 H 15",
         DevicesSettingsPage => "M 3,4.5 H 11.5 A 1.5,1.5 0 0 1 13,6 V 10 A 1.5,1.5 0 0 1 11.5,11.5 H 3 A 1.5,1.5 0 0 1 1.5,10 V 6 A 1.5,1.5 0 0 1 3,4.5 Z M 14.8,7 V 9 M 4.5,7 V 9 M 7,7 V 9",
         SensorsPage => "M 4,4 H 12 V 12 H 4 Z M 6,1 V 4 M 10,1 V 4 M 6,12 V 15 M 10,12 V 15 M 1,6 H 4 M 1,10 H 4 M 12,6 H 15 M 12,10 H 15",
@@ -534,18 +533,18 @@ public sealed partial class SettingsWindow : Window, IKeepsAppFonts
     private void General()
     {
         SectionTitle(Loc.T("启动与资源占用", "Startup and resources")); Group(Row(Loc.T("开机自启动", "Start with Windows"), SegmentBorder(StartupModes()), help: () => Loc.T(
-                "高优先级：在电脑上安装“BrimDeck 启动服务”。这个服务在开机时运行，登录后立即启动 BrimDeck。\n开启和关闭高优先级时，Windows 会请求管理员确认。选择高优先级后，任务管理器的“启动应用”中不再列出 BrimDeck。",
-                "High priority: installs the “BrimDeck Startup Service” on this PC. The service runs when the PC starts and starts BrimDeck as soon as you sign in.\nWindows asks for administrator approval when you turn high priority on or off. With high priority, BrimDeck no longer appears in Task Manager › Startup apps.")),
+                "高优先级：在电脑上安装“Orbit 启动服务”。这个服务在开机时运行，登录后立即启动 Orbit。\n开启和关闭高优先级时，Windows 会请求管理员确认。选择高优先级后，任务管理器的“启动应用”中不再列出 Orbit。",
+                "High priority: installs the “Orbit Startup Service” on this PC. The service runs when the PC starts and starts Orbit as soon as you sign in.\nWindows asks for administrator approval when you turn high priority on or off. With high priority, Orbit no longer appears in Task Manager › Startup apps.")),
             Toggle(Loc.T("显示托盘图标", "Show tray icon"), S.ShowTrayIcon, value => Change(s => s.ShowTrayIcon = value, DeckRefresh.None),
-                help: Loc.T("关闭后，再次打开 BrimDeck 即可显示隐藏的面板并打开设置。",
-                    "When off, open BrimDeck again to show hidden panels and open the settings.")),
+                help: Loc.T("关闭后，再次打开 Orbit 即可显示隐藏的面板并打开设置。",
+                    "When off, open Orbit again to show hidden panels and open the settings.")),
             Row(Loc.T("资源占用", "Resource use"), SegmentBorder(MemoryModes()), help: () => Loc.T(
                 "省资源：收起 45 秒后清理内存，之后每 2 分钟清理一次，再次使用时需要重新读取，可能稍慢；收起时每 2 秒读取一次系统数据；收起栏的旋转图标、歌词高亮和律动条每秒 15 帧，标题只滚动一遍，轮播直接切换，数值变化不做过渡。\n平衡：收起 3 分钟后清理内存，之后每 5 分钟清理一次；每秒读取一次系统数据；收起栏的旋转图标和歌词高亮每秒 30 帧。\n流畅：保留已使用的内容，并在启动时提前准备页面；动画最高每秒 60 帧；展开和切换页面最快，占用的内存和处理器时间最多。\n三种模式在熄屏或锁屏时都会释放一次内存，并暂停动画、用量同步等后台工作，直到重新使用电脑。\n在设置中关闭的页面，其占用的资源会在一段时间后释放。",
                 "Saver: cleans up memory 45 seconds after the panel collapses and every 2 minutes after that, so what is needed again is read again and may be slightly slower; reads the system every 2 seconds while collapsed; the collapsed spinners, lyric highlight and equalizer bars draw 15 frames a second, titles scroll once, carousels switch without gliding and readings change without easing.\nBalanced: cleans up memory 3 minutes after the panel collapses and every 5 minutes after that; reads the system every second; the collapsed spinners and lyric highlight draw 30 frames a second.\nSmooth: keeps what it uses and prepares the pages at start; animations draw up to 60 frames a second; opening the panel and switching pages are quickest, using the most memory and processor time.\nIn every mode, when the display turns off or the session locks, memory is released once, and animations, usage syncing and other background work pause until you use the computer again.\nThe resources of a page switched off in the settings are released a while later.")),
             Toggle(Loc.T("提高运行优先级", "Higher run priority"), S.FullSpeed, value => Change(s => s.FullSpeed = value, DeckRefresh.None),
-                help: Loc.T("打开后，Windows 不会再给 BrimDeck 降速，电脑繁忙时面板和动画更流畅，但耗电会增加。",
-                    "When on, Windows no longer slows BrimDeck down, so the panel and animations stay smoother on a busy PC, at the cost of more power.")),
-            Row(Loc.T("退出 BrimDeck", "Exit BrimDeck"), ActionButton(Loc.T("退出", "Exit"), _app.ExitApplication)));
+                help: Loc.T("打开后，Windows 不会再给 Orbit 降速，电脑繁忙时面板和动画更流畅，但耗电会增加。",
+                    "When on, Windows no longer slows Orbit down, so the panel and animations stay smoother on a busy PC, at the cost of more power.")),
+            Row(Loc.T("退出 Orbit", "Exit Orbit"), ActionButton(Loc.T("退出", "Exit"), _app.ExitApplication)));
         SectionTitle(Loc.T("外观与语言", "Appearance and language"));
         var themes = new UniformGrid { Columns=3,Width=292 };
         foreach(var theme in Enum.GetValues<SettingsTheme>())
@@ -882,8 +881,8 @@ public sealed partial class SettingsWindow : Window, IKeepsAppFonts
             Loc.T("展开、收起以及收起时外形变化的时长。",
                 "How long expanding, collapsing and changes of the collapsed shape take."));
         var openDelay = SliderRow(Loc.T("展开延迟", "Expand delay"), S.OpenDelay, 0, 2000, 50, Loc.T("毫秒", "ms"), value => Change(s => s.OpenDelay = (int)value, DeckRefresh.None),
-            Loc.T("鼠标悬停在 BrimDeck 的收起面板或指示条上多久后，开始展开。0 毫秒表示立即开始展开。",
-                "How long the pointer rests on BrimDeck's collapsed panel or indicator before it starts to expand. 0 ms expands immediately."));
+            Loc.T("鼠标悬停在 Orbit 的收起面板或指示条上多久后，开始展开。0 毫秒表示立即开始展开。",
+                "How long the pointer rests on Orbit's collapsed panel or indicator before it starts to expand. 0 ms expands immediately."));
         static void Enable(Grid row, bool enabled)
         {
             foreach (var control in row.Children.OfType<FrameworkElement>().Where(control => Grid.GetColumn(control) > 0)) control.IsEnabled = enabled;
@@ -894,8 +893,8 @@ public sealed partial class SettingsWindow : Window, IKeepsAppFonts
         Enable(openDelay, !S.ClickToExpand);
         Group(ExpandWayRow(click => Enable(openDelay, !click)), openDelay,
             SliderRow(Loc.T("收起延迟", "Collapse delay"), S.CloseDelay, 0, 2000, 50, Loc.T("毫秒", "ms"), value => Change(s => s.CloseDelay = (int)value, DeckRefresh.None),
-                Loc.T("鼠标离开 BrimDeck 的展开面板范围多久后，开始收起。0 毫秒表示立即开始收起。",
-                    "How long after the pointer leaves BrimDeck's expanded panel it starts to collapse. 0 ms collapses immediately.")),
+                Loc.T("鼠标离开 Orbit 的展开面板范围多久后，开始收起。0 毫秒表示立即开始收起。",
+                    "How long after the pointer leaves Orbit's expanded panel it starts to collapse. 0 ms collapses immediately.")),
             Toggle(Loc.T("启用动画", "Animations"), S.Animations, value => { Change(s => s.Animations = value); Enable(duration, value); }, help:
                 Loc.T("控制面板展开收起、页面切换、悬停与按压反馈等全部动画。关闭，或 Windows 使用高对比度时，界面不再有动画。",
                     "Switches all animation on or off: the panel expanding and collapsing, page changes, hover and press feedback. With it off, or when Windows uses high contrast, nothing animates.")), duration);
@@ -912,12 +911,12 @@ public sealed partial class SettingsWindow : Window, IKeepsAppFonts
             BehaviorRow(Loc.T("有窗口最大化时", "When a window is maximized"), S.Maximized, value => RuleChanged(s => s.Maximized = value)),
             BehaviorRow(Loc.T("有应用处于无边框全屏时", "When an app is in borderless full screen"), S.Borderless, value => RuleChanged(s => s.Borderless = value)),
             BehaviorRow(Loc.T("有应用处于独占全屏时", "When an app is in exclusive full screen"), S.Exclusive, value => RuleChanged(s => s.Exclusive = value)),
-            BehaviorRow(Loc.T("有窗口与 BrimDeck 重叠时", "When a window overlaps BrimDeck"), S.Occupied, value => RuleChanged(s => s.Occupied = value),
-                Loc.T("BrimDeck 收起时，有窗口移到它所在的位置就生效，移开后恢复。最大化和全屏窗口按上面的规则处理。",
-                    "Applies when a window is moved onto the collapsed BrimDeck, and ends when it is moved away. Maximized and full-screen windows follow the rules above.")),
+            BehaviorRow(Loc.T("有窗口与 Orbit 重叠时", "When a window overlaps Orbit"), S.Occupied, value => RuleChanged(s => s.Occupied = value),
+                Loc.T("Orbit 收起时，有窗口移到它所在的位置就生效，移开后恢复。最大化和全屏窗口按上面的规则处理。",
+                    "Applies when a window is moved onto the collapsed Orbit, and ends when it is moved away. Maximized and full-screen windows follow the rules above.")),
             Toggle(Loc.T("同时检测后方窗口", "Also check windows behind"), S.BackgroundWindows, value => Change(s => s.BackgroundWindows = value, DeckRefresh.None),
-                help: Loc.T("开启后，正在使用的窗口后方有窗口最大化、无边框全屏或与收起的 BrimDeck 重叠时，也按上面对应的规则处理。关闭后只检测正在使用的窗口。",
-                    "When on, a window behind the window you are using that is maximized, in borderless full screen or overlapping the collapsed BrimDeck also follows the matching rule above. When off, only the window you are using is checked.")),
+                help: Loc.T("开启后，正在使用的窗口后方有窗口最大化、无边框全屏或与收起的 Orbit 重叠时，也按上面对应的规则处理。关闭后只检测正在使用的窗口。",
+                    "When on, a window behind the window you are using that is maximized, in borderless full screen or overlapping the collapsed Orbit also follows the matching rule above. When off, only the window you are using is checked.")),
             ExceptionsRow()
         })
         {
@@ -997,8 +996,8 @@ public sealed partial class SettingsWindow : Window, IKeepsAppFonts
         addContent.Children.Add(Stroke("M 5,0 L 5,10 M 0,5 L 10,5", 10, 10, TextSecondary));
         var addLabel = TextLine(Loc.T("添加应用", "Add app"), 12.5, TextSecondary); addLabel.Margin = new Thickness(8, 0, 0, 0); addLabel.VerticalAlignment = VerticalAlignment.Center; addContent.Children.Add(addLabel);
         add.Content = addContent; add.HorizontalAlignment = HorizontalAlignment.Left; add.Margin = new Thickness(10, 6, 0, 6); add.Padding = new Thickness(10, 6, 12, 6);
-        add.ToolTip = Loc.T($"同一配额来源或统计应用可以重复选择。在 BrimDeck 中登录的账号可以逐行设置。已显示 {AppPresets.MaximumShownApps} 个应用时，新添加的应用默认不显示。",
-            $"You can use the same quota source or usage app more than once. Each row can sign in to a different account in BrimDeck. With {AppPresets.MaximumShownApps} apps shown, a new app is added switched off.");
+        add.ToolTip = Loc.T($"同一配额来源或统计应用可以重复选择。在 Orbit 中登录的账号可以逐行设置。已显示 {AppPresets.MaximumShownApps} 个应用时，新添加的应用默认不显示。",
+            $"You can use the same quota source or usage app more than once. Each row can sign in to a different account in Orbit. With {AppPresets.MaximumShownApps} apps shown, a new app is added switched off.");
         AutomationProperties.SetName(add, Loc.T("添加应用", "Add app"));
         list.Children.Add(add);
         _content.Children.Add(list);
@@ -1477,7 +1476,7 @@ public sealed partial class SettingsWindow : Window, IKeepsAppFonts
 
     private void About()
     {
-        var description=TextLine(Loc.T("Windows 顶部悬浮面板。", "A floating panel at the top of the Windows screen."),13,TextSecondary);description.Margin=new Thickness(0,0,0,30);_content.Children.Add(description);
+        var description=TextLine(Loc.T("Windows 顶部悬浮面板。", "Orbit by hamedsh82 · Independent edition based on BrimDeck 1.4.3 by MoFeng2223."),13,TextSecondary);description.Margin=new Thickness(0,0,0,30);_content.Children.Add(description);
         SectionTitle(Loc.T("软件更新", "Software update"));
         _aboutUpdateView = CreateUpdateView(true); Group(_aboutUpdateView.Root);
         SectionTitle(Loc.T("项目信息", "Project"));
@@ -1488,12 +1487,10 @@ public sealed partial class SettingsWindow : Window, IKeepsAppFonts
         version.Children.Add(notes);
         Group(Row(Loc.T("当前版本", "Current version"),version),
             Row(Loc.T("开源许可证", "License"),TextLine("Apache License 2.0",12,TextSecondary)),
-            Row(Loc.T("项目主页", "Homepage"),Link("GitHub ↗","https://github.com/MoFeng2223/BrimDeck")),
-            Row(Loc.T("问题与建议", "Issues and suggestions"),Link(Loc.T("提交反馈 ↗", "Send feedback ↗"),"https://github.com/MoFeng2223/BrimDeck/issues")),
-            // The README's community section in the interface language, so the ways to reach us can change without a new version.
-            Row(Loc.T("交流", "Community"),Link(Loc.T("查看交流方式 ↗", "Join the community ↗"),Loc.T(
-                "https://github.com/MoFeng2223/BrimDeck/blob/main/README.zh-CN.md#%E4%BA%A4%E6%B5%81",
-                "https://github.com/MoFeng2223/BrimDeck/blob/main/README.md#community"))));
+            Row(Loc.T("项目主页", "Homepage"),Link("GitHub ↗","https://github.com/hamedsh82/Orbit")),
+            Row(Loc.T("问题与建议", "Issues and suggestions"),Link(Loc.T("提交反馈 ↗", "Send feedback ↗"),"https://github.com/hamedsh82/Orbit/issues")),
+            Row("Upstream", Link("BrimDeck · MoFeng2223 ↗","https://github.com/MoFeng2223/BrimDeck")));
+
         DataStorage();
     }
 

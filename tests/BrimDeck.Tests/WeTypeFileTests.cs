@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Net;
 using BrimDeck.Core.ClipboardSync;
 using Grpc.Core;
@@ -267,7 +268,7 @@ internal static class WeTypeFileTests
         check("WeType writes deduplicated single-content transfers under all listed names and cleans temp files",
             savedPaths.Select(Path.GetFileName).SequenceEqual(["copy-a.bin", "copy-b.bin"])
             && savedPaths.All(path => File.ReadAllBytes(path).SequenceEqual(content))
-            && !Directory.EnumerateFiles(directory, ".brimdeck-*").Any());
+            && !Directory.EnumerateFiles(directory, ".orbit-*").Any());
     }
 
     private sealed class Reports : IProgress<WeTypeSendProgress>

@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Globalization;
 using BrimDeck.Core;
 
@@ -18,7 +19,7 @@ static class WeatherAbroadTests
     public static async Task Run(Action<string, bool> check)
     {
         string originalRoot = WeatherFiles.Root;
-        string root = Path.Combine(Path.GetTempPath(), "brimdeck-weather-abroad-" + Guid.NewGuid().ToString("N"));
+        string root = Path.Combine(Path.GetTempPath(), "orbit-weather-abroad-" + Guid.NewGuid().ToString("N"));
         WeatherFiles.UseRoot(root);
         var minuteGet = OpenMeteoMinutes.Get;
         var nwsGet = NwsSource.Get;

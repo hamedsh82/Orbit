@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -50,7 +51,7 @@ public sealed class CursorPrices
 
     // A one-way hash of the account id, enough to tell two accounts apart without naming either.
     public static string AccountHash(string account) => string.IsNullOrWhiteSpace(account) ? ""
-        : Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes("BrimDeck Cursor account\n" + account.Trim())))[..32];
+        : Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes("Orbit Cursor account\n" + account.Trim())))[..32];
 
     // Switches to the account, reading what the file keeps for it; another account's readings are dropped.
     public void Use(string account)

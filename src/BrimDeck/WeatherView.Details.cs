@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
@@ -153,7 +154,7 @@ internal sealed partial class WeatherView
     {
         var grid = new Grid { Height = 4, Margin = new Thickness(0, 4, 0, 8) };
         var bands = new ClipGrid { ClipToBounds = true };
-        var clip = new Border { CornerRadius = new CornerRadius(2), Child = bands };
+        var clip = new SolarBorder { CornerRadius = new CornerRadius(2), Child = bands };
         for (int i = 0; i < 6; i++)
         {
             bands.ColumnDefinitions.Add(new ColumnDefinition());

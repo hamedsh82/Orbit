@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Security.Cryptography;
 using BrimDeck.Core.Notices;
 
@@ -8,7 +9,7 @@ namespace BrimDeck.Native;
 // ProtectedData (the same CryptProtectData, current user, no UI), so files written before still open.
 internal sealed class NoticeProtection : INoticeProtector
 {
-    private static readonly byte[] Entropy = "BrimDeck.Notices.v1"u8.ToArray();
+    private static readonly byte[] Entropy = "Orbit.Notices.v1"u8.ToArray();
 
     public byte[] Protect(byte[] data) => ProtectedData.Protect(data, Entropy, DataProtectionScope.CurrentUser);
     public bool TryProtect(ReadOnlySpan<byte> data, Span<byte> destination, out int written)

@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Text;
 using System.Text.Json;
 using BrimDeck.Core;
@@ -152,7 +153,7 @@ internal static partial class AgentHookTests
             && !AgentTranscripts.Interrupted(Input("""{"type":"user","message":{"content":[{"type":"text","text":"why did it say [Request interrupted by user]?"}]}}"""))
             && AgentTranscripts.Record("{broken") is null);
 
-        string folder = Path.Combine(Path.GetTempPath(), "BrimDeck-Tests-transcript-" + Guid.NewGuid().ToString("N"));
+        string folder = Path.Combine(Path.GetTempPath(), "Orbit-Tests-transcript-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(folder);
         try
         {

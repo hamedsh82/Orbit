@@ -1,13 +1,14 @@
-﻿; BrimDeck installer. Build it with scripts/Publish-Release.ps1, which passes AppVersion and SourceDir.
+; Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
+; Orbit installer. Build it with scripts/Publish-Release.ps1, which passes AppVersion and SourceDir.
 ; The other defines exist so scripts/Test-AppUpdate.ps1 can install an isolated copy under its own identity.
 ;
 ; Install:   install mode (current user / all users) -> folder -> Install -> finished page with
-;            "create desktop shortcut" and "run BrimDeck". The Start menu shortcut is always created.
+;            "create desktop shortcut" and "run Orbit". The Start menu shortcut is always created.
 ; Update:    the installed version is saved and uninstalled (keeping data), then the new one is installed. When the
 ;            new one cannot be installed, the saved version is put back and, after an in-app update, started again.
 ; Uninstall: one dialog with an unchecked "delete user data" box -> uninstall -> "uninstalled" message.
 ; PATH:      installing adds the application folder to PATH (the user's, or the machine's when installing for all users),
-;            uninstalling takes it out; an update leaves PATH alone unless the folder changed. BrimDeck's settings say
+;            uninstalling takes it out; an update leaves PATH alone unless the folder changed. Orbit's settings say
 ;            when the folder is not in PATH and offer to add it.
 
 #ifndef AppVersion
@@ -24,34 +25,34 @@
 #endif
 ; Must match GitHubUpdates.InstallerAppId. Never change it, or updates install a second copy.
 #ifndef AppId
-  #define AppId "9D9AD6ED-CF62-4527-A587-6DBE94A74B9E"
+  #define AppId "F03AD67C-5AFB-47F9-A320-A12E581D752D"
 #endif
 #ifndef AppName
-  #define AppName "BrimDeck"
+  #define AppName "Orbit"
 #endif
 #ifndef MainExe
-  #define MainExe "BrimDeck.exe"
+  #define MainExe "Orbit.exe"
 #endif
 ; Settings, secrets and caches. Installing and updating never touch this folder; uninstalling deletes it on request.
 #ifndef DataDir
-  #define DataDir "{localappdata}\BrimDeck"
+  #define DataDir "{localappdata}\Orbit"
 #endif
-; The app holds Local\BrimDeck.Instance.<user name> while it runs (App.OnStartup).
+; The app holds Local\Orbit.Instance.<user name> while it runs (App.OnStartup).
 #ifndef MutexPrefix
-  #define MutexPrefix "BrimDeck.Instance."
+  #define MutexPrefix "Orbit.Instance."
 #endif
 #ifndef MoveMutexPrefix
-  #define MoveMutexPrefix "BrimDeck.Moving."
+  #define MoveMutexPrefix "Orbit.Moving."
 #endif
 ; Value the app writes under HKCU\...\Run for launch at startup (StartupRegistration).
 #ifndef RunValue
-  #define RunValue "BrimDeck"
+  #define RunValue "Orbit"
 #endif
 #ifndef AppUserModelId
-  #define AppUserModelId "BrimDeck.Desktop"
+  #define AppUserModelId "Orbit.Desktop"
 #endif
 ; The value of the Environment key that holds PATH: the application folder is added to it, so that a terminal finds
-; brim.exe (SetCommandPath). The installer test names another value and so never touches the real PATH.
+; orbit-cli.exe (SetCommandPath). The installer test names another value and so never touches the real PATH.
 #ifndef PathValue
   #define PathValue "Path"
 #endif
@@ -68,10 +69,10 @@ AppId={{{#AppId}}
 AppName={#AppName}
 AppVersion={#AppVersion}
 AppVerName={#AppName} {#AppVersion}
-AppPublisher=MoFeng2223
-AppPublisherURL=https://github.com/MoFeng2223/BrimDeck
-AppSupportURL=https://github.com/MoFeng2223/BrimDeck/issues
-AppUpdatesURL=https://github.com/MoFeng2223/BrimDeck/releases
+AppPublisher=hamedsh82
+AppPublisherURL=https://github.com/hamedsh82/Orbit
+AppSupportURL=https://github.com/hamedsh82/Orbit/issues
+AppUpdatesURL=https://github.com/hamedsh82/Orbit/releases
 AppCopyright=Copyright (C) MoFeng2223
 VersionInfoVersion={#FileVersion}
 UninstallDisplayName={#AppName}
@@ -86,13 +87,13 @@ DefaultDirName={autopf}\{#AppName}
 DisableDirPage=no
 DisableReadyPage=yes
 DisableProgramGroupPage=yes
-; Match the Windows API target in BrimDeck.csproj (Windows 10 version 2004).
+; Match the Windows API target in Orbit.csproj (Windows 10 version 2004).
 MinVersion=10.0.19041
 SetupArchitecture=x64
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 WizardStyle=modern dynamic
-SetupIconFile=..\src\BrimDeck\Assets\BrimDeck.ico
+SetupIconFile=..\src\BrimDeck\Assets\Orbit.ico
 RestartApplications=no
 ; Writes "Setup Log <date> #nnn.txt" to %TEMP% for diagnosing failed installs and updates.
 SetupLogging=yes
@@ -151,9 +152,9 @@ Name: "{app}"; AfterInstall: SecureAppDir
 ; Earlier versions had the WSL agent as one linux-x64 file in {app}\wsl; it now lies in {app}\wsl\<rid> for each processor and C
 ; library (linux-x64, linux-arm64, linux-musl-x64, linux-musl-arm64), so that ARM64 Windows, whose distributions are
 ; aarch64, and musl distributions such as Alpine get one too. The old file goes even if the earlier version's uninstall
-; left it behind; BrimDeck itself only falls back to it while {app}\wsl\linux-x64 is missing.
+; left it behind; Orbit itself only falls back to it while {app}\wsl\linux-x64 is missing.
 [InstallDelete]
-Type: files; Name: "{app}\wsl\brimdeck-agent"
+Type: files; Name: "{app}\wsl\orbit-agent"
 
 [Files]
 Source: "{#SourceDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
@@ -166,7 +167,7 @@ Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#MainExe}"; AppUserModelID: 
 Name: "{autoprograms}\{#AppName}"; Filename: "{app}\{#MainExe}"; AppUserModelID: "{#AppUserModelId}"
 
 [Run]
-; An in-app update runs Setup silently with /RELAUNCH after BrimDeck has exited.
+; An in-app update runs Setup silently with /RELAUNCH after Orbit has exited.
 Filename: "{app}\{#MainExe}"; Flags: nowait runasoriginaluser; Check: RelaunchRequested
 
 [Code]
@@ -175,7 +176,7 @@ var
   DesktopCheck, LaunchCheck: TNewCheckBox;
   DeleteUserData: Boolean;
   MovedDataPending, DataPending: Boolean;
-  // The banners BrimDeck turned off could not all be given back (RestoreNoticeBanners): its ledger is kept for another try.
+  // The banners Orbit turned off could not all be given back (RestoreNoticeBanners): its ledger is kept for another try.
   BannersPending: Boolean;
   // The installed version as PrepareToInstall found and saved it: its folder, the copy of it, and the values of its
   // uninstall entry. DeinitializeSetup puts it back unless Installed.
@@ -215,8 +216,8 @@ begin
 end;
 
 // Silent runs come from an in-app update, which starts Setup and then exits, so they wait for that exit.
-// Interactive runs ask the user to quit BrimDeck from the tray menu.
-// An in-app update (/RELAUNCH) waits however long BrimDeck takes: it has already been asked to exit, and giving up would leave
+// Interactive runs ask the user to quit Orbit from the tray menu.
+// An in-app update (/RELAUNCH) waits however long Orbit takes: it has already been asked to exit, and giving up would leave
 // no version running, since only Setup starts it again. Other silent runs give up after 30 seconds.
 function EnsureAppClosed(Silent: Boolean): Boolean;
 var
@@ -294,7 +295,7 @@ begin
   end;
 end;
 
-// A typed or browsed folder always ends in \BrimDeck, whether or not it was written with a trailing / or \.
+// A typed or browsed folder always ends in \Orbit, whether or not it was written with a trailing / or \.
 function NormalizeAppDir(Dir: String): String;
 begin
   Result := Trim(Dir);
@@ -321,7 +322,7 @@ begin
 end;
 
 // Program Files and the user's profile (the default %LOCALAPPDATA%\Programs) already keep other users from changing the
-// program. A folder chosen elsewhere, such as D:\BrimDeck, inherits the rights of the drive's root, which on a second
+// program. A folder chosen elsewhere, such as D:\Orbit, inherits the rights of the drive's root, which on a second
 // drive let every signed-in user change files: anyone could replace the program that runs as this user at sign-in.
 function NeedsOwnRights(const Dir: String): Boolean;
 begin
@@ -359,8 +360,8 @@ function CanWrite(const Dir: String): Boolean;
 var
   Probe: String;
 begin
-  Probe := AddBackslash(Dir) + '.brimdeck-write-test';
-  Result := SaveStringToFile(Probe, 'BrimDeck', False) and DeleteFile(Probe);
+  Probe := AddBackslash(Dir) + '.orbit-write-test';
+  Result := SaveStringToFile(Probe, 'Orbit', False) and DeleteFile(Probe);
 end;
 
 // Gives such a folder the rights of Program Files: it stops inheriting from its parent; SYSTEM and Administrators have full
@@ -423,7 +424,7 @@ end;
 // ----- Installed version -----
 
 // An update removes the installed version before the new files are copied. If the installation then fails or is
-// cancelled, Setup rolls back its own files and nothing of BrimDeck would be left. So the installed version is saved
+// cancelled, Setup rolls back its own files and nothing of Orbit would be left. So the installed version is saved
 // first: its folder is copied into BackupDir, a folder inside it that its uninstaller leaves alone, together with both
 // shortcuts; the values of its uninstall entry are kept in memory.
 
@@ -475,10 +476,10 @@ begin
 end;
 
 // ----- PATH -----
-// brim.exe, BrimDeck's command line, lies in the application folder; with that folder in PATH a terminal finds "brim".
+// orbit-cli.exe, Orbit's command line, lies in the application folder; with that folder in PATH a terminal finds "orbit-cli".
 // An install for all users changes the machine's PATH, any other the current user's. Only the folder's own entry is added
 // or taken out: every other entry stays as it is written, in its place. A change that fails is logged and not shown:
-// BrimDeck's settings say when its folder is not in PATH and offer to add it (BrimCommand, CommandPath).
+// Orbit's settings say when its folder is not in PATH and offer to add it (BrimCommand, CommandPath).
 // An update's uninstall (/UPGRADE) leaves PATH alone, so an update into the same folder writes nothing; one into another
 // folder takes the earlier folder out as it adds the new one.
 function SendEnvironmentChange(Window: HWND; Msg: UINT; WParam: UINT_PTR; LParam: String; Flags, Timeout: UINT; var MsgResult: DWORD_PTR): INT_PTR;
@@ -616,7 +617,7 @@ begin
     Log('PATH: ' + Folder + ' added: ' + IntToStr(Ord(Add)));
   end
   else
-    Log('PATH could not be changed for ' + Folder + '; BrimDeck''s settings will say that brim is not in PATH.');
+    Log('PATH could not be changed for ' + Folder + '; Orbit''s settings will say that orbit-cli is not in PATH.');
 end;
 
 // Saves the version installed in Dir. False when a file could not be copied; nothing is kept then.
@@ -627,7 +628,7 @@ var
   Number: Cardinal;
   I: Integer;
 begin
-  BackupDir := AddBackslash(Dir) + '.brimdeck-previous';
+  BackupDir := AddBackslash(Dir) + '.orbit-previous';
   // A copy left by a Setup that was ended before it finished.
   DelTree(BackupDir, True, True, True);
   Log('Saving the installed version to ' + BackupDir);
@@ -676,7 +677,7 @@ begin
 end;
 
 // Called on every exit. After an update that did not install the new version, the saved version is put back. An in-app
-// update ended BrimDeck to run Setup, so it is started again, and the note left beside the downloaded installer has it
+// update ended Orbit to run Setup, so it is started again, and the note left beside the downloaded installer has it
 // say that the update failed (AppUpdates).
 procedure DeinitializeSetup;
 var
@@ -744,7 +745,7 @@ begin
   end;
 end;
 
-// Keeps the desktop shortcut when checked and starts BrimDeck when requested. The Start menu shortcut always stays.
+// Keeps the desktop shortcut when checked and starts Orbit when requested. The Start menu shortcut always stays.
 // Silent installs (in-app updates) keep the desktop shortcut only if it existed before the update.
 procedure FinishShortcuts;
 var
@@ -769,7 +770,7 @@ begin
     if BackupDir <> '' then
       DelTree(BackupDir, True, True, True);
     RegWriteStringValue(HKA, '{#UninstallKey}', 'UninstallString', '"' + ExpandConstant('{uninstallexe}') + '" /SILENT /UI');
-    // A terminal finds brim.exe from now on (one opened earlier keeps the PATH it started with). The folder of the version
+    // A terminal finds orbit-cli.exe from now on (one opened earlier keeps the PATH it started with). The folder of the version
     // this one replaced goes when it is another one.
     if (PreviousDir <> '') and not SameFolder(PreviousDir, ExpandConstant('{app}')) then
       SetCommandPath(PreviousDir, False);
@@ -877,7 +878,7 @@ begin
     RegDeleteValue(HKCU, 'Software\Microsoft\Windows\CurrentVersion\Run', '{#RunValue}');
 end;
 
-// Dynamic notices can turn off other applications' Windows banners (NoticeBanners). BrimDeck gives them back when it exits;
+// Dynamic notices can turn off other applications' Windows banners (NoticeBanners). Orbit gives them back when it exits;
 // this gives back any it could not (a crash, a killed process), from its ledger in the data folder, before the program files
 // go. The uninstaller runs as the user (or, for an all-users install, elevated as the same user), whose HKCU holds them. After
 // an over-the-shoulder elevation by another account it finds that account's (empty) data folder and does nothing. When not
@@ -898,7 +899,7 @@ begin
 end;
 
 // The data can be moved out of the default folder (About › 数据存储, data-location.json there says where). With user data
-// deleted, BrimDeck removes what it moved elsewhere, while its program files are still here; DeleteDataFolder then removes the
+// deleted, Orbit removes what it moved elsewhere, while its program files are still here; DeleteDataFolder then removes the
 // default folder as before.
 procedure DeleteMovedData;
 var
@@ -957,23 +958,23 @@ begin
   Log('Data removal incomplete. Retaining the location file or banner ledger needed for recovery.');
 end;
 
-// Enhanced sensors set up a service in Program Files (BrimDeck's SensorSetup); it goes with BrimDeck, removed by BrimDeck itself
+// Enhanced sensors set up a service in Program Files (Orbit's SensorSetup); it goes with Orbit, removed by Orbit itself
 // with one administrator prompt. PawnIO is the user's own install and stays.
 procedure RemoveSensorService;
 var
   Code: Integer;
 begin
-  if RegKeyExists(HKLM, 'SYSTEM\CurrentControlSet\Services\BrimDeckSensors') and FileExists(ExpandConstant('{app}\{#MainExe}')) then
+  if RegKeyExists(HKLM, 'SYSTEM\CurrentControlSet\Services\OrbitSensors') and FileExists(ExpandConstant('{app}\{#MainExe}')) then
     ShellExec('runas', ExpandConstant('{app}\{#MainExe}'), '--sensor-service remove', '', SW_HIDE, ewWaitUntilTerminated, Code);
 end;
 
-// 开机自启动 › 高优先级 set up a startup service in Program Files (BrimDeck's StartupService). BrimDeck, run as this user, takes this
+// 开机自启动 › 高优先级 set up a startup service in Program Files (Orbit's StartupService). Orbit, run as this user, takes this
 // account off it with one administrator prompt, and removes the service with the last account.
 procedure RemoveStartupService;
 var
   Code: Integer;
 begin
-  if RegKeyExists(HKLM64, 'SOFTWARE\BrimDeck\Startup\Users') and FileExists(ExpandConstant('{app}\{#MainExe}')) then
+  if RegKeyExists(HKLM64, 'SOFTWARE\Orbit\Startup\Users') and FileExists(ExpandConstant('{app}\{#MainExe}')) then
     Exec(ExpandConstant('{app}\{#MainExe}'), '--remove-startup-service', '', SW_HIDE, ewWaitUntilTerminated, Code);
 end;
 

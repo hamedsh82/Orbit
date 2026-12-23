@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.IO;
 using System.Windows;
 using System.Windows.Automation;
@@ -27,8 +28,8 @@ public sealed partial class SettingsWindow
         SectionTitle(Loc.T("其他工具", "Other tools"));
         var open = ActionButton(Loc.T("查看连接方法", "How to connect"), () => ConnectToolDialog().ShowModal());
         open.Style = (Style)FindResource("SettingsOutlineButton");
-        var about = TextLine(Loc.T("使用 brim 命令行将其 Hooks 接入 BrimDeck，或在脚本中报告会话状态。",
-            "Point its hooks at BrimDeck with the brim command line, or report its sessions from a script."), 11.5, TextSecondary);
+        var about = TextLine(Loc.T("使用 orbit-cli 命令行将其 Hooks 接入 Orbit，或在脚本中报告会话状态。",
+            "Point its hooks at Orbit with the orbit-cli command line, or report its sessions from a script."), 11.5, TextSecondary);
         about.TextWrapping = TextWrapping.Wrap; about.Margin = new Thickness(0, 1, 0, 0);
         Group(Row(Loc.T("未列出的工具", "A tool that is not listed"), open, about));
     }
@@ -38,7 +39,7 @@ public sealed partial class SettingsWindow
     {
         var shell = SyncDialog(Loc.T("连接其他工具", "Connect another tool"), 580);
         string placeholder = Loc.T("工具名称", "Tool name");
-        string brim = File.Exists(BrimFile) ? BrimFile : "brim.exe";
+        string brim = File.Exists(BrimFile) ? BrimFile : "orbit-cli.exe";
         string program = AgentConnect.HookProgram(brim);
         typed ??= "My Agent";
         string state = BrimDeck.Protocol.AgentSessionStates.Working;

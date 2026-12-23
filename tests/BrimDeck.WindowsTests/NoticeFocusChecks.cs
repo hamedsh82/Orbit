@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using BrimDeck.Core.Notices;
 using BrimDeck.Native;
 
@@ -22,6 +23,6 @@ internal static class NoticeFocusChecks
         check($"notice focus: windows are read without throwing ({inspected} read, {own} of this process)", inspected > 0 && ownPathRight);
         check("notice focus: a handle that is no window reads as gone", system.Inspect(0) is null && system.Inspect(0x7FFFFFF1) is null);
         check("notice focus: a program that is not running has no window to raise",
-            !NoticeAppWindows.TryFocus(new AppProcessHint(["BrimDeck-No-Such-Program"], null), system, Environment.ProcessId));
+            !NoticeAppWindows.TryFocus(new AppProcessHint(["Orbit-No-Such-Program"], null), system, Environment.ProcessId));
     }
 }

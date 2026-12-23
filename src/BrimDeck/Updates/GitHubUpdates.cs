@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.IO;
 using System.Net.Http;
 using BrimDeck.Core;
@@ -7,18 +8,16 @@ namespace BrimDeck.Updates;
 
 internal static class GitHubUpdates
 {
-    public const string RepositoryUrl = "https://github.com/MoFeng2223/BrimDeck";
+    public const string RepositoryUrl = "https://github.com/hamedsh82/Orbit";
     // Must match AppId in installer/BrimDeck.iss. Inno Setup registers the uninstall entry as "<AppId>_is1".
-    public const string InstallerAppId = "{9D9AD6ED-CF62-4527-A587-6DBE94A74B9E}";
+    public const string InstallerAppId = "{F03AD67C-5AFB-47F9-A320-A12E581D752D}";
     public static string BuildVersion => ApplicationVersion.Current;
     private static readonly HttpClient Http = CreateClient();
 
-    // /releases/latest skips drafts and prereleases. The release workflow copies each beta's update.json to the beta-channel
-    // release. Packages are fetched from their own tag so a release published between the check and the download cannot swap the file.
-    // update.json is always read from GitHub; the package may come through a gh-proxy mirror when GitHub itself is slow.
+    // Stable releases only. Use GitHub directly for both the manifest and the versioned installer.
     public static InstallerUpdateBackend Create(string dataDirectory) => Create(new Uri(RepositoryUrl + "/releases/latest/download/" + UpdateManifest.FileName),
         (manifest, package) => new Uri($"{RepositoryUrl}/releases/download/v{manifest.Version}/{package.File}"), Http, InstallerAppId, dataDirectory,
-        new Uri(RepositoryUrl + "/releases/download/beta-channel/" + UpdateManifest.FileName), new DownloadRoutes(Http, GitHubMirrors.For));
+        betaManifest: null, routes: null);
 
     internal static InstallerUpdateBackend Create(Uri manifest, Func<UpdateManifest, UpdatePackage, Uri> package, HttpClient http, string appId, string dataDirectory,
         Uri? betaManifest = null, DownloadRoutes? routes = null) =>
@@ -49,7 +48,7 @@ internal static class GitHubUpdates
     private static HttpClient CreateClient()
     {
         var client = new HttpClient();
-        client.DefaultRequestHeaders.UserAgent.ParseAdd("BrimDeck/" + BuildVersion);
+        client.DefaultRequestHeaders.UserAgent.ParseAdd("Orbit/" + BuildVersion);
         return client;
     }
 }

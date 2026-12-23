@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Globalization;
 using System.Windows;
 using System.Windows.Automation;
@@ -58,7 +59,7 @@ public sealed partial class SettingsWindow
         var top = new StackPanel();
         if (!brim)
         {
-            var missing = TextLine(Loc.T("BrimDeck 目录中没有 brim.exe，无法开启。请重新安装 BrimDeck。", "brim.exe is missing from BrimDeck’s folder, so hooks cannot be installed. Reinstall BrimDeck."), 12, _palette.Negative);
+            var missing = TextLine(Loc.T("Orbit 目录中没有 orbit-cli.exe，无法开启。请重新安装 Orbit。", "orbit-cli.exe is missing from Orbit’s folder, so hooks cannot be installed. Reinstall Orbit."), 12, _palette.Negative);
             missing.TextWrapping = TextWrapping.Wrap;
             top.Children.Add(new Border { Child = missing, Padding = new Thickness(0, 13, 0, 13) });
         }
@@ -102,7 +103,7 @@ public sealed partial class SettingsWindow
             foreach (var target in tools) rows.Add(AgentToolRow(target, brim, showWslUser));
             if (tools.Count > 0 || looking) continue;
             rows.Add(AgentPlaceLine(noticesOn ? Loc.T("未找到支持的工具", "No supported tool was found")
-                : Loc.T("开启后，BrimDeck 在该发行版中部署 brim，并查找其中的工具。", "Once on, BrimDeck sets brim up in the distribution and looks for the tools in it.")));
+                : Loc.T("开启后，Orbit 在该发行版中部署 orbit-cli，并查找其中的工具。", "Once on, Orbit sets orbit-cli up in the distribution and looks for the tools in it.")));
         }
         Group([.. rows]);
         // An open card hangs over the sections below the table.
@@ -515,7 +516,7 @@ public sealed partial class SettingsWindow
         {
             case HookState.Unreadable:
                 return StatusWithCard(harness.Name, Loc.T("无法读取设置", "Settings unreadable"), true, Loc.T("设置文件无法读取", "The settings file cannot be read"),
-                    [Paragraph(Loc.T("BrimDeck 没有修改这个文件。请检查文件内容后重新开启。", "BrimDeck left the file as it is. Check its contents, then install again.")), PathLine(FileName())]);
+                    [Paragraph(Loc.T("Orbit 没有修改这个文件。请检查文件内容后重新开启。", "Orbit left the file as it is. Check its contents, then install again.")), PathLine(FileName())]);
             case HookState.Outdated:
                 bool plugin = harness.Plugin is not null && harness.Id != "kiro";
                 var update = ActionButton(plugin ? Loc.T("更新插件", "Update plugin") : Loc.T("更新 Hooks", "Update the hooks"),
@@ -523,9 +524,9 @@ public sealed partial class SettingsWindow
                 update.Padding = new Thickness(14, 6, 14, 6); update.HorizontalAlignment = HorizontalAlignment.Left; update.Margin = new Thickness(0, 2, 0, 0);
                 return StatusWithCard(harness.Name, Loc.T("需要更新", "Needs update"), true,
                     plugin ? Loc.T("插件需要更新", "Plugin update available") : Loc.T("Hooks 需要更新", "The hooks need an update"),
-                    [Paragraph(plugin ? Loc.T($"BrimDeck 的插件或安装位置已变化。更新后，{harness.Name} 将使用新版插件。",
-                        $"The plugin or BrimDeck’s location changed. Update the plugin for {harness.Name}.")
-                        : Loc.T("BrimDeck 的位置或 Hooks 的内容已变化。", "BrimDeck moved or the hooks changed.")), update]);
+                    [Paragraph(plugin ? Loc.T($"Orbit 的插件或安装位置已变化。更新后，{harness.Name} 将使用新版插件。",
+                        $"The plugin or Orbit’s location changed. Update the plugin for {harness.Name}.")
+                        : Loc.T("Orbit 的位置或 Hooks 的内容已变化。", "Orbit moved or the hooks changed.")), update]);
             // A distribution whose notices are off says so on its title; its tools have nothing more to say.
             case HookState.Installed when target.NeedsWslNotices(S):
                 return (null, null);
@@ -535,9 +536,9 @@ public sealed partial class SettingsWindow
                     S.AgentHarnessesSeen.Contains(target.SeenKey)) is var wslStatus
                 && wslStatus != WslInstalledState.Ready:
                 if (wslStatus == WslInstalledState.MissingRuntime)
-                    return StatusWithCard(harness.Name, Loc.T("缺少 brim", "brim missing"), true, Loc.T("未找到此用户的 brim 运行时", "brim runtime not found for this WSL user"),
-                        [Paragraph(Loc.T($"Hooks 指向 {wslTarget.BrimPath}，但该用户目录下缺少完整的 brim / brimdeck-agent 运行时（仅复制包装脚本无法运行）。WSL 通知仅自动部署到发行版的默认用户目录；请改在默认用户下使用该工具，或将该发行版默认用户切换为当前用户后重新开启 WSL 通知。",
-                            $"Hooks invoke {wslTarget.BrimPath}, but this user’s home is missing the brim / brimdeck-agent runtime (copying the wrapper script alone will not run). WSL notices deploy only to the distribution’s default user; use this tool under the default user, or switch the distribution’s default user to this user and re-enable WSL notices.")), PathLine(wslTarget.BrimPath), PathLine(wslTarget.AgentPath)]);
+                    return StatusWithCard(harness.Name, Loc.T("缺少 orbit-cli", "orbit-cli missing"), true, Loc.T("未找到此用户的 orbit-cli 运行时", "orbit-cli runtime not found for this WSL user"),
+                        [Paragraph(Loc.T($"Hooks 指向 {wslTarget.BrimPath}，但该用户目录下缺少完整的 orbit-cli / orbit-agent 运行时（仅复制包装脚本无法运行）。WSL 通知仅自动部署到发行版的默认用户目录；请改在默认用户下使用该工具，或将该发行版默认用户切换为当前用户后重新开启 WSL 通知。",
+                            $"Hooks invoke {wslTarget.BrimPath}, but this user’s home is missing the orbit-cli / orbit-agent runtime (copying the wrapper script alone will not run). WSL notices deploy only to the distribution’s default user; use this tool under the default user, or switch the distribution’s default user to this user and re-enable WSL notices.")), PathLine(wslTarget.BrimPath), PathLine(wslTarget.AgentPath)]);
                 return (StatusLabel(Loc.T("已连接", "Connected"), AnswerDot(true, _palette.Positive), TextSecondary, null), null);
             case HookState.Installed when !target.IsWsl && S.AgentHarnessesSeen.Contains(target.SeenKey):
                 return (StatusLabel(Loc.T("已连接", "Connected"), AnswerDot(true, _palette.Positive), TextSecondary, null), null);

@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Buffers;
 using System.ComponentModel;
 using System.Diagnostics;
@@ -85,7 +86,7 @@ internal sealed class SensorClient : IDisposable
             try
             {
                 // Identification: whoever answers on the pipe's name may learn who asks, never act as them.
-                pipe = new NamedPipeClientStream(".", "BrimDeck.Sensors", PipeDirection.InOut, PipeOptions.Asynchronous, TokenImpersonationLevel.Identification);
+                pipe = new NamedPipeClientStream(".", "Orbit.Sensors", PipeDirection.InOut, PipeOptions.Asynchronous, TokenImpersonationLevel.Identification);
                 pipe.Connect(connect);
                 var report = QueryPipe(pipe, keepOpen, out bool eof);
                 if (report is not null && keepOpen && !eof)

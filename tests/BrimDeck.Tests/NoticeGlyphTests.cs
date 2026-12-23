@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using BrimDeck.Core;
 using BrimDeck.Core.Notices;
 
@@ -28,7 +29,7 @@ internal static class NoticeGlyphTests
             && !Together(Made(qq, "QQ", "小组"), Made(qq, "QQ", "小周")) && !Together(Made(qq, "QQ", ""), Made(qq, "QQ", ""))
             && !Together(Made(outlook, "Outlook", "Luohuidong"), Made(outlook, "Outlook", "Luohuidong"))
             && !Together(Made(mailAccount, "someone@qq.com", "Luohuidong"), Made(mailAccount, "someone@qq.com", "Luohuidong"))
-            && !Together(Made(NoticeKeys.Windows("Claude"), "Claude", "BrimDeck"), Made(NoticeKeys.Windows("Claude"), "Claude", "BrimDeck")));
+            && !Together(Made(NoticeKeys.Windows("Claude"), "Claude", "Orbit"), Made(NoticeKeys.Windows("Claude"), "Claude", "Orbit")));
         // The plain "有新消息" of a taskbar flash is titled with the application's name, not a chat's: each stands alone.
         Notice Flash(int group) => new() { AppKey = wechat, AppName = "微信", Origin = NoticeOrigin.Windows, Title = "微信", Body = "有新消息", InstanceKey = $"flash:wechat:1:{group}" };
         check("Conversations: taskbar flash notices are not grouped by their application-name title",

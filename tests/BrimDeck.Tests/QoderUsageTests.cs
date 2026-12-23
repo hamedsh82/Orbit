@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.IO.Pipes;
 using System.Net;
 using System.Text;
@@ -138,8 +139,8 @@ static class QoderUsageTests
         var (r1, e1, s1) = await Talk(Cli);
         var (r2, e2, s2) = await Talk((f, m) => m == "daemon.initialize"
             ? [Ok(f, """{"daemon_protocol_version":2}"""), """{"type":"control_request","request_id":"cb-1","request":{"type":"daemon.auth.fetch_job_token"}}"""]
-            : m == "daemon.account_info" ? ["""{"type":"control_response","response":{"subtype":"error","request_id":"brimdeck-3","error":"no account"}}"""] : Cli(f, m));
-        var (_, eExp, _) = await Talk((f, m) => m == "daemon.get_usage_info" ? ["""{"type":"control_response","response":{"subtype":"error","request_id":"brimdeck-2","error":"Local login has expired."}}"""] : Cli(f, m));
+            : m == "daemon.account_info" ? ["""{"type":"control_response","response":{"subtype":"error","request_id":"orbit-3","error":"no account"}}"""] : Cli(f, m));
+        var (_, eExp, _) = await Talk((f, m) => m == "daemon.get_usage_info" ? ["""{"type":"control_response","response":{"subtype":"error","request_id":"orbit-2","error":"Local login has expired."}}"""] : Cli(f, m));
         var (_, eUnavail, _) = await Talk((f, m) => m == "daemon.get_usage_info" ? [Ok(f, """{"usage":null,"usage_error":"quota endpoint unavailable"}""")] : Cli(f, m));
         var refusal = s2.FirstOrDefault(f => f.Get("type").Text() == "control_response").Get("response");
         check("Qoder daemon JSON-RPC handles normal flow, refuses daemon callbacks, tolerates missing plan, and distinguishes sign-in vs usage errors",

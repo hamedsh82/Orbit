@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Interop;
@@ -8,7 +9,7 @@ internal static class CaptureChecks
 {
     public static void Run(Action<string, bool> check)
     {
-        var window = new Window { Title = "BrimDeck capture test", Width = 160, Height = 80,
+        var window = new Window { Title = "Orbit capture test", Width = 160, Height = 80,
             WindowStyle = WindowStyle.None, AllowsTransparency = true, Background = Brushes.Black,
             ShowInTaskbar = false, ShowActivated = false, Topmost = true };
         window.SourceInitialized += (_, _) => WindowsHost.ConfigureOverlay(window, false);

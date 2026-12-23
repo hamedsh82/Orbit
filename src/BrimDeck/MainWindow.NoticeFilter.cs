@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
@@ -98,7 +99,7 @@ public partial class MainWindow
         bool Idle() => _noticesSubscribed && !_expanded && !_preview && !NoticeCovering &&
             !_app.Exiting && Settings.NoticesPage && _app.MemoryPlan.WarmAtStart && _noticeFilter is null;
         if (!Idle()) return;
-        var text = new TextBox { Style = (Style)FindResource("PanelSelectableText"), Text = "BrimDeck" };
+        var text = new TextBox { Style = (Style)FindResource("PanelSelectableText"), Text = "Orbit" };
         text.Measure(new Size(240, 40));
         Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.ApplicationIdle, () =>
         {

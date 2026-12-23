@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Diagnostics;
 using System.Text;
 using System.Text.Json;
@@ -152,13 +153,13 @@ internal static class AgentSystemV2CoreTests
 
         // TomlHooks comment resilience, WslAgentHarnesses dsh discovery, WslTranscriptWatcher Rollback, ProcessAncestry
         var kimi = AgentHarnesses.Find("kimi")!;
-        string kimiInstalled = AgentHarnesses.Installed(kimi, "", @"C:\BrimDeck\brim.exe")!;
+        string kimiInstalled = AgentHarnesses.Installed(kimi, "", @"C:\Orbit\orbit-cli.exe")!;
         string afterRemove = AgentHarnesses.Removed(kimi, kimiInstalled.Replace("event = \"Stop\"", "event = \"Stop\"\n# note"))!;
         // A comment of the user's before their own table after BrimDeck's stays when BrimDeck's hooks are removed or written again.
         string withNote = kimiInstalled.TrimEnd() + "\n\n# my own hook\n[[hooks]]\nevent = \"Stop\"\ncommand = \"mine\"\n";
-        string noteRemoved = AgentHarnesses.Removed(kimi, withNote)!, noteRewritten = AgentHarnesses.Installed(kimi, withNote, @"C:\BrimDeck\brim.exe")!;
+        string noteRemoved = AgentHarnesses.Removed(kimi, withNote)!, noteRewritten = AgentHarnesses.Installed(kimi, withNote, @"C:\Orbit\orbit-cli.exe")!;
         bool notesKept = noteRemoved.ReplaceLineEndings("\n").Contains("# my own hook\n[[hooks]]", StringComparison.Ordinal) && noteRemoved.Contains("command = \"mine\"", StringComparison.Ordinal)
-            && !noteRemoved.Contains("brim.exe", StringComparison.Ordinal) && noteRewritten.Contains("# my own hook", StringComparison.Ordinal);
+            && !noteRemoved.Contains("orbit-cli.exe", StringComparison.Ordinal) && noteRewritten.Contains("# my own hook", StringComparison.Ordinal);
         bool dshWsl = WslAgentHarnesses.Evidence(AgentHarnesses.Find("dsh")!, @"\\wsl.localhost\Ubuntu\home\me").Any();
         var watcher = new WslTranscriptWatcher();
         var obs1 = watcher.ObserveTracked(new NoticeMessage { Type = NoticeTypes.Agent, AppId = "claude", AppName = "Claude", Session = "s1", Context = "p1", State = AgentSessionStates.Working }, T0);
@@ -174,7 +175,7 @@ internal static class AgentSystemV2CoreTests
             && afterA is { State: AgentState.Working, Call: null, PendingAskCount: 0 }
             && rWsl is { Namespace: "Ubuntu-24.04", ConnectionHealth: AgentConnectionHealth.Restored }
             && stack is { Label: AgentLabel.Failed, Front.Id: "f1" }
-            && !afterRemove.Contains("brim.exe", StringComparison.Ordinal) && notesKept
+            && !afterRemove.Contains("orbit-cli.exe", StringComparison.Ordinal) && notesKept
             && dshWsl && watcher.IsCurrent("claude\u0001s1", obs1!.Value.Generation) && hostsOk);
     }
 

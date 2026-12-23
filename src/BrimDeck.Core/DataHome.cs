@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
@@ -35,7 +36,7 @@ public sealed record DataPlaces
 // the ledger of the Windows banners earlier versions turned off (the uninstaller reads it there).
 public static class DataHome
 {
-    public const string FolderName = "BrimDeck", PlaceFile = "data-location.json";
+    public const string FolderName = "Orbit", PlaceFile = "data-location.json";
     // The request a move is started with and what it came to (DataMover), both kept in the default folder.
     public const string MoveRequestFile = "data-move.json", MoveResultFile = "data-move-result.json";
 

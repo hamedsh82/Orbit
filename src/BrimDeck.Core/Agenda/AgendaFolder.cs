@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
@@ -40,7 +41,7 @@ public sealed record AgendaFolderWrite(IReadOnlyList<AgendaFileOp> Failed, bool 
 // nothing is read or made, so no empty planner starts in its place, and the caller tries again later.
 public sealed class AgendaFolder(string dataFolder, bool mustExist = false)
 {
-    public const string FolderName = "agenda", Events = "events", Todos = "todos", Notes = "notes", Meta = ".brimdeck";
+    public const string FolderName = "agenda", Events = "events", Todos = "todos", Notes = "notes", Meta = ".orbit";
     private const string IndexName = "index.json", StateName = "state.json";
     // 2: a note's pictures (Key, type, size) are kept with it. 3: an event's full rule and its changed times. 4: a picture's line and width.
     // 5: a picture's place in its line.

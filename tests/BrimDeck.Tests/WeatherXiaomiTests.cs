@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Globalization;
 using BrimDeck.Core;
 
@@ -39,7 +40,7 @@ static class WeatherXiaomiTests
     public static async Task Run(Action<string, bool> check)
     {
         string originalRoot = WeatherFiles.Root;
-        string root = Path.Combine(Path.GetTempPath(), "brimdeck-weather-xiaomi-" + Guid.NewGuid().ToString("N"));
+        string root = Path.Combine(Path.GetTempPath(), "orbit-weather-xiaomi-" + Guid.NewGuid().ToString("N"));
         WeatherFiles.UseRoot(root);
         string language = Loc.Language;
         var xiaomiGet = XiaomiSource.Get;

@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using BrimDeck.Core;
 
 namespace BrimDeck.Native;
@@ -22,7 +23,7 @@ internal sealed class PushEvents : IDisposable
     public PushEvents(Action<string, DeviceBattery> received)
     {
         _received = received;
-        _loop = new("BrimDeck pushed batteries",
+        _loop = new("Orbit pushed batteries",
             (a, b) => a.Info.Path == b.Info.Path,
             OpenAll,
             HandleReport,

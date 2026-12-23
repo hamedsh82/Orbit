@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Net.Sockets;
 using MailKit;
 using MailKit.Net.Imap;
@@ -155,7 +156,7 @@ public sealed class MailWatch(MailEndpoint endpoint, Func<CancellationToken, Tas
         }
         // NetEase's mailboxes (163, 126) refuse to open the inbox ("Unsafe Login") unless the client has named itself.
         if (client.Capabilities.Contains(ImapCapability.Id))
-            await client.IdentifyAsync(new ImapImplementation { Name = "BrimDeck", Version = ApplicationVersion.Current, Vendor = "BrimDeck" }, stop).ConfigureAwait(false);
+            await client.IdentifyAsync(new ImapImplementation { Name = "Orbit", Version = ApplicationVersion.Current, Vendor = "Orbit" }, stop).ConfigureAwait(false);
         var inbox = client.Inbox;
         await inbox.OpenAsync(FolderAccess.ReadOnly, stop).ConfigureAwait(false);
         return inbox;

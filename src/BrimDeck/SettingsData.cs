@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.IO;
 using System.Windows;
 using System.Windows.Automation;
@@ -217,7 +218,7 @@ public sealed partial class SettingsWindow
         bool there = Reachable(to);
         if (!there) checks.Add(new(true, Loc.T("文件夹不存在，迁移时新建", "The folder does not exist; the move makes it")));
         else if (part is null)
-            checks.Add(DataHome.CanHoldData(to) ? new(true, Loc.T("文件夹为空，或是 BrimDeck 的数据文件夹", "The folder is empty, or holds BrimDeck's data"))
+            checks.Add(DataHome.CanHoldData(to) ? new(true, Loc.T("文件夹为空，或是 Orbit 的数据文件夹", "The folder is empty, or holds Orbit's data"))
                 : new(false, Loc.T("文件夹中有其他文件。数据位置中的所有文件都会随数据迁移，卸载时也会一并删除，请选择空文件夹或新文件夹",
                     "The folder holds other files. Everything in the data folder moves with the data and is deleted with it on uninstall; choose an empty or new folder")));
         checks.Add(Overlap(part, from, to));
@@ -227,9 +228,9 @@ public sealed partial class SettingsWindow
         bool linked = false;
         try { linked = there && (new DirectoryInfo(to).Attributes & FileAttributes.ReparsePoint) != 0; } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
         if (linked) checks.Add(new(false, Loc.T("这个文件夹是链接，不能使用", "This folder is a link and cannot be used")));
-        else if (DataHome.Same(to, install)) checks.Add(new(false, Loc.T("不能使用 BrimDeck 的安装目录本身，可以使用其中的文件夹", "BrimDeck's install folder itself cannot be used; a folder inside it can")));
-        else if (part is null && DataHome.Within(install, to)) checks.Add(new(false, Loc.T("不能使用包含 BrimDeck 安装目录的文件夹", "A folder that holds BrimDeck's install folder cannot be used")));
-        else checks.Add(new(true, Loc.T("不是链接，也不是 BrimDeck 的安装目录", "Not a link, and not BrimDeck's install folder")));
+        else if (DataHome.Same(to, install)) checks.Add(new(false, Loc.T("不能使用 Orbit 的安装目录本身，可以使用其中的文件夹", "Orbit's install folder itself cannot be used; a folder inside it can")));
+        else if (part is null && DataHome.Within(install, to)) checks.Add(new(false, Loc.T("不能使用包含 Orbit 安装目录的文件夹", "A folder that holds Orbit's install folder cannot be used")));
+        else checks.Add(new(true, Loc.T("不是链接，也不是 Orbit 的安装目录", "Not a link, and not Orbit's install folder")));
 
         bool existing = false; DateTime? saved = null; long existingSize = 0;
         try
@@ -283,7 +284,7 @@ public sealed partial class SettingsWindow
         {
             had = Native.DiskSpace.Existing(to);
             Directory.CreateDirectory(to);
-            string probe = Path.Combine(to, ".brimdeck-write-" + Guid.NewGuid().ToString("N") + ".tmp");
+            string probe = Path.Combine(to, ".orbit-write-" + Guid.NewGuid().ToString("N") + ".tmp");
             File.WriteAllText(probe, "");
             File.Delete(probe);
             return new(true, Loc.T("可以写入", "Can be written to"));
@@ -371,7 +372,7 @@ public sealed partial class SettingsWindow
             to = DataTargetPath(part, input.Text);
             if (to is null)
             {
-                checks.Children.Add(CheckLine(new(false, Loc.T(@"请输入完整的文件夹路径，例如 D:\BrimDeck", @"Enter a full folder path, such as D:\BrimDeck"))));
+                checks.Children.Add(CheckLine(new(false, Loc.T(@"请输入完整的文件夹路径，例如 D:\Orbit", @"Enter a full folder path, such as D:\Orbit"))));
                 return;
             }
             // The window opens on the current place: nothing to check until another is typed or chosen.
@@ -434,11 +435,11 @@ public sealed partial class SettingsWindow
     // The new place already holds data: use it, or put it aside and move the current data there.
     private void AskExisting(SyncDialogShell shell, DataPart? part, DataMoveRequest request, DataTarget target)
     {
-        string title = part is null ? Loc.T("新位置已有 BrimDeck 数据", "The new place already has BrimDeck data") : Loc.T("新位置已有这一项的数据", "The new place already has this part's data");
+        string title = part is null ? Loc.T("新位置已有 Orbit 数据", "The new place already has Orbit data") : Loc.T("新位置已有这一项的数据", "The new place already has this part's data");
         var body = new StackPanel();
         string what = target.Saved is { } saved
-            ? Loc.T($"{request.To} 中已有一份 BrimDeck 数据：设置最后保存于 {saved:yyyy-MM-dd HH:mm}，共 {DataMoveWindow.Size(target.ExistingSize)}。它可能来自重装系统之前，或另一台电脑。",
-                $"{request.To} already holds BrimDeck data: settings last saved {saved:yyyy-MM-dd HH:mm}, {DataMoveWindow.Size(target.ExistingSize)} in all. It may be from before Windows was reinstalled, or from another PC.")
+            ? Loc.T($"{request.To} 中已有一份 Orbit 数据：设置最后保存于 {saved:yyyy-MM-dd HH:mm}，共 {DataMoveWindow.Size(target.ExistingSize)}。它可能来自重装系统之前，或另一台电脑。",
+                $"{request.To} already holds Orbit data: settings last saved {saved:yyyy-MM-dd HH:mm}, {DataMoveWindow.Size(target.ExistingSize)} in all. It may be from before Windows was reinstalled, or from another PC.")
             : Loc.T($"{request.To} 中已有数据，共 {DataMoveWindow.Size(target.ExistingSize)}。", $"{request.To} already holds data, {DataMoveWindow.Size(target.ExistingSize)} in all.");
         var intro = TextLine(what, 12.5, TextPrimary); intro.TextWrapping = TextWrapping.Wrap; body.Children.Add(intro);
         var legend = TextLine(Loc.T("选择使用哪一份数据", "Which data to use"), 12, TextSecondary); legend.Margin = new Thickness(0, 14, 0, 8); body.Children.Add(legend);
@@ -457,7 +458,7 @@ public sealed partial class SettingsWindow
         Option(Loc.T("用当前数据替换", "Replace it with the current data"), part is null
             ? Loc.T($"新位置中原有的数据先移到旁边的 {aside} 文件夹保留，再迁移当前数据。", $"The data in the new place first moves to the {aside} folder beside it and is kept there; then the current data moves in.")
             : Loc.T($"新位置中原有的这一项数据先改名（名称后加上 .replaced-{DateTime.Now:yyyyMMdd}）保留，再迁移当前数据。", $"This part's data in the new place is first renamed (with .replaced-{DateTime.Now:yyyyMMdd} added) and kept; then the current data moves in."), false);
-        var restart = TextLine(Loc.T("两种方式都需要重启 BrimDeck。", "Either way BrimDeck restarts."), 12, TextSecondary); restart.Margin = new Thickness(0, 4, 0, 0); body.Children.Add(restart);
+        var restart = TextLine(Loc.T("两种方式都需要重启 Orbit。", "Either way Orbit restarts."), 12, TextSecondary); restart.Margin = new Thickness(0, 4, 0, 0); body.Children.Add(restart);
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 18, 0, 0) };
         var cancel = ActionButton(Loc.T("取消", "Cancel"), shell.Window.Close); cancel.Style = (Style)FindResource("SettingsOutlineButton");
         var go = ActionButton(Loc.T("继续", "Continue"), () => StartDataMove(shell.Window, request with { Mode = use.IsChecked == true ? "use" : "replace" }), true);
@@ -504,7 +505,7 @@ public sealed partial class SettingsWindow
             DataMove.Missing => Loc.T("找不到新位置，可能是磁盘被拔出或网络位置断开。", "The new place cannot be found. A drive may have been unplugged, or a network location disconnected."),
             DataMove.Mismatch => Loc.T($"核对时发现复制的文件与原文件大小不一致：{file}", $"A copy does not match its original in size: {file}"),
             DataMove.Exists => Loc.T($"新位置已有同名文件：{file}", $"The new place already has a file of the same name: {file}"),
-            "busy" => Loc.T("BrimDeck 没有在 60 秒内关闭。", "BrimDeck did not close within 60 seconds."),
+            "busy" => Loc.T("Orbit 没有在 60 秒内关闭。", "Orbit did not close within 60 seconds."),
             "source-unavailable" => Loc.T($"无法读取原位置 {file}。请检查磁盘连接和读取权限。", $"Cannot read the original folder {file}. Check the drive and read permissions."),
             _ => result.Detail.Length > 0 ? result.Detail : Loc.T("发生了未知错误。", "Something unexpected went wrong."),
         };
@@ -515,7 +516,7 @@ public sealed partial class SettingsWindow
         string title = Loc.T("迁移失败，已退回原位置", "The move failed; the data stays where it was");
         var shell = SyncDialog(title, 480);
         var body = shell.Body;
-        var first = TextLine(Loc.T($"BrimDeck 继续使用原位置 {result.From}，其中的数据没有改动。", $"BrimDeck goes on using {result.From}; the data there is unchanged."), 12.5, TextPrimary);
+        var first = TextLine(Loc.T($"Orbit 继续使用原位置 {result.From}，其中的数据没有改动。", $"Orbit goes on using {result.From}; the data there is unchanged."), 12.5, TextPrimary);
         first.TextWrapping = TextWrapping.Wrap; body.Children.Add(first);
         var reason = new StackPanel();
         reason.Children.Add(TextLine(Loc.T("原因", "Why"), 11.5, _palette.Negative));
@@ -556,8 +557,8 @@ public sealed partial class SettingsWindow
         var body = shell.Body;
         long size = leftover.Files.Sum(file => { try { var info = new FileInfo(Path.Combine(leftover.Folder, file.Path)); return info.Exists ? info.Length : 0; } catch (Exception) { return 0; } });
         string now = result?.Kind == "part" && result.Part is { } part ? DataHome.Folder(part) : DataHome.Root;
-        var intro = TextLine(Loc.T($"BrimDeck 现在使用 {now}。原位置 {leftover.Folder} 有 {leftover.Files.Count} 个文件没有删除，仍占用 {DataMoveWindow.Size(size)}：",
-            $"BrimDeck now uses {now}. {leftover.Files.Count} files in {leftover.Folder} could not be deleted and still take {DataMoveWindow.Size(size)}:"), 12.5, TextPrimary);
+        var intro = TextLine(Loc.T($"Orbit 现在使用 {now}。原位置 {leftover.Folder} 有 {leftover.Files.Count} 个文件没有删除，仍占用 {DataMoveWindow.Size(size)}：",
+            $"Orbit now uses {now}. {leftover.Files.Count} files in {leftover.Folder} could not be deleted and still take {DataMoveWindow.Size(size)}:"), 12.5, TextPrimary);
         intro.TextWrapping = TextWrapping.Wrap; body.Children.Add(intro);
         var list = new StackPanel { Margin = new Thickness(0, 10, 0, 0) };
         foreach (var file in leftover.Files.Take(8))
@@ -577,7 +578,7 @@ public sealed partial class SettingsWindow
         }
         body.Children.Add(list);
         var note = TextLine(Loc.T("这些文件已不再使用，可以手动删除。删除之前，关于页的“数据存储”中会一直显示这条提醒；下次启动时也会自动重试删除。",
-            "These files are no longer used and can be deleted by hand. Until then the About page's data storage shows this; BrimDeck also tries again at its next start."), 12, TextSecondary);
+            "These files are no longer used and can be deleted by hand. Until then the About page's data storage shows this; Orbit also tries again at its next start."), 12, TextSecondary);
         note.TextWrapping = TextWrapping.Wrap; note.Margin = new Thickness(0, 12, 0, 0); body.Children.Add(note);
         var status = TextLine("", 12, _palette.Negative); status.TextWrapping = TextWrapping.Wrap; status.Margin = new Thickness(0, 8, 0, 0); status.Visibility = Visibility.Collapsed;
         AutomationProperties.SetLiveSetting(status, AutomationLiveSetting.Polite);

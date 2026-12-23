@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
@@ -80,7 +81,7 @@ internal sealed class NoteEditor : Grid
         document.PagePadding = new Thickness(0);
         InputMethod.SetIsInputMethodEnabled(Box, true);
         AutomationProperties.SetName(Box, Loc.T("便签", "Note"));
-        _line = new Border { Width = 2, CornerRadius = new CornerRadius(1), Background = UI.Brush(look.Accent), Visibility = Visibility.Collapsed };
+        _line = new SolarBorder { Width = 2, CornerRadius = new CornerRadius(1), Background = UI.Brush(look.Accent), Visibility = Visibility.Collapsed };
         _marks.Children.Add(_line);
         Children.Add(Box); Children.Add(_marks);
 
@@ -787,12 +788,12 @@ internal sealed class NotePictureView : Grid
         // Room above it and right of it: apart from the line above and from what follows it in its line.
         Margin = new Thickness(0, NoteEditor.Gap, NoteEditor.Gap, 0);
         double corner = look.Corner(8);
-        _face = new Border
+        _face = new SolarBorder
         {
             CornerRadius = new CornerRadius(corner), Background = UI.Brush(look.Fill), BorderBrush = UI.Brush(look.Hex("hover")), BorderThickness = new Thickness(1),
             Cursor = Cursors.Hand
         };
-        _mark = new Border { CornerRadius = new CornerRadius(corner), Background = UI.Brush(AgendaDraw.Tint(look.Accent, .45)), IsHitTestVisible = false, Visibility = Visibility.Collapsed };
+        _mark = new SolarBorder { CornerRadius = new CornerRadius(corner), Background = UI.Brush(AgendaDraw.Tint(look.Accent, .45)), IsHitTestVisible = false, Visibility = Visibility.Collapsed };
         _remove = Round("M7 7l10 10M17 7L7 17", 10, Loc.T("删除图片", "Delete picture"), () => _editor.Remove(this));
         _remove.HorizontalAlignment = HorizontalAlignment.Right; _remove.VerticalAlignment = VerticalAlignment.Top; _remove.Margin = new Thickness(0, 4, 4, 0);
         _handle = Grip(corner);
@@ -885,7 +886,7 @@ internal sealed class NotePictureView : Grid
 
     private static Button Round(string glyph, double size, string name, Action click)
     {
-        var face = new Border { Width = 18, Height = 18, CornerRadius = new CornerRadius(9), Background = UI.Brush("#99000000"), Child = AgendaDraw.CentredIcon(glyph, size, "#FFFFFFFF") };
+        var face = new SolarBorder { Width = 18, Height = 18, CornerRadius = new CornerRadius(9), Background = UI.Brush("#99000000"), Child = AgendaDraw.CentredIcon(glyph, size, "#FFFFFFFF") };
         return AgendaDraw.Bare(face, name, click, (over, down) => face.Background = UI.Brush(down ? "#E6000000" : over ? "#CC000000" : "#99000000"));
     }
 

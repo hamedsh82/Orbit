@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Automation.Peers;
@@ -160,7 +161,7 @@ public sealed partial class SettingsWindow
         {
             if (Keyboard.FocusedElement is not UIElement focused) focused = handle;
             (UIElementAutomationPeer.FromElement(focused) ?? UIElementAutomationPeer.CreatePeerForElement(focused))?.RaiseNotificationEvent(
-                AutomationNotificationKind.ActionCompleted, AutomationNotificationProcessing.ImportantMostRecent, text, "BrimDeck.Reorder");
+                AutomationNotificationKind.ActionCompleted, AutomationNotificationProcessing.ImportantMostRecent, text, "Orbit.Reorder");
         }
         bool listening = false;
         handle.Loaded += (_, _) =>

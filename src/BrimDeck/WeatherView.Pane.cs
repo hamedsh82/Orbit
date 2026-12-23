@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
@@ -368,7 +369,7 @@ internal sealed partial class WeatherView
         string status = WeatherText.WarningStatusText(warning, now);
         if (status.Length > 0)
         {
-            var pill = new Border
+            var pill = new SolarBorder
             {
                 CornerRadius = new CornerRadius(Look.Corner(5)),
                 Background = UI.Brush(AgendaDraw.Tint(toneHex, tone == WarningTone.Yellow ? .15 : .17)),
@@ -414,7 +415,7 @@ internal sealed partial class WeatherView
                 lineBlock.Margin = new Thickness(0, 4, 0, 0);
                 cardStack.Children.Add(lineBlock);
             }
-            var card = new Border
+            var card = new SolarBorder
             {
                 Margin = new Thickness(0, 10, 0, 2),
                 Padding = new Thickness(10, 7, 10, 8),

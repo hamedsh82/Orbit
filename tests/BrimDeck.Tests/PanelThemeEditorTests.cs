@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Text.Json;
 using BrimDeck.Core;
 
@@ -78,7 +79,7 @@ internal static class PanelThemeEditorTests
         var expected = PanelThemes.Build("edited", PanelThemes.ApplyDraft(templateFile, edits));
         check("WriteDraft edits only changed lines, preserves comments, and reads back identically to ApplyDraft",
             lines.Length == writtenLines.Length && lines.Zip(writtenLines).Count(pair => pair.First != pair.Second) == 4
-            && written.Contains("// BrimDeck", StringComparison.Ordinal)
+            && written.Contains("// Orbit", StringComparison.Ordinal)
             && reread.WrittenColors.All(pair => expected.WrittenColors[pair.Key] == pair.Value)
             && reread.WrittenApps.All(pair => expected.WrittenApps[pair.Key] == pair.Value)
             && PanelThemes.EffectKeys.All(key => PanelThemes.Effect(reread.Effects, key) == PanelThemes.Effect(expected.Effects, key))

@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
@@ -409,7 +410,7 @@ public partial class MainWindow
 
     private FrameworkElement MusicLyricsSplitGrip(MusicLayout layout, MusicColumns columns, double inset, bool cover)
     {
-        var line = new Border
+        var line = new SolarBorder
         {
             Width = 1,
             HorizontalAlignment = HorizontalAlignment.Center,

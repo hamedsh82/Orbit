@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.ComponentModel;
 using System.Runtime.InteropServices;
 using System.Text;
@@ -29,7 +30,7 @@ internal sealed class TaskbarFlashWatch : IDisposable
         _shellHook = RegisterWindowMessage("SHELLHOOK");
         // A hidden pop-up window that is never shown (the tool window style keeps it off the taskbar): a message-only window
         // is not sent shell hook messages.
-        _window = new HwndSource(new HwndSourceParameters("BrimDeck.TaskbarFlash") { WindowStyle = unchecked((int)0x80000000), ExtendedWindowStyle = 0x80 | 0x08000000, Width = 0, Height = 0 });
+        _window = new HwndSource(new HwndSourceParameters("Orbit.TaskbarFlash") { WindowStyle = unchecked((int)0x80000000), ExtendedWindowStyle = 0x80 | 0x08000000, Width = 0, Height = 0 });
         _window.AddHook(Hook);
         if (_shellHook == 0 || !RegisterShellHookWindow(_window.Handle))
         {

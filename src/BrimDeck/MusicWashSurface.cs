@@ -1,4 +1,6 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Windows;
+using System.Windows.Media.Animation;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 
@@ -59,10 +61,28 @@ internal sealed class MusicWashSurface : FrameworkElement
         Mix();
     }
 
-    // The glow as MusicVisuals.CoverGlow gives it: a gradient across the box.
-    public void SetGlow(Brush? glow)
+    // Keep the displayed gradient alive through a metadata refresh. If another
+    // change interrupts the animation, use the currently painted stop colours.
+    public void SetGlow(Brush? glow, bool transition = false)
     {
         if (ReferenceEquals(_glowAsked, glow)) return;
+        if (transition && _glowAsked is RadialGradientBrush previous && glow is RadialGradientBrush next
+            && previous.GradientStops.Count == next.GradientStops.Count)
+        {
+            var blend = next.Clone();
+            for (int i = 0; i < blend.GradientStops.Count; i++)
+            {
+                var stop = blend.GradientStops[i];
+                var start = previous.GradientStops[i].Color;
+                if (start == stop.Color) continue;
+                stop.BeginAnimation(GradientStop.ColorProperty, new ColorAnimation(start,stop.Color,TimeSpan.FromMilliseconds(560))
+                {
+                    FillBehavior = FillBehavior.Stop,
+                    EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut }
+                });
+            }
+            glow = blend;
+        }
         _glowAsked = glow;
         _glow = null;
         Mix();
@@ -103,6 +123,13 @@ internal sealed class MusicWashSurface : FrameworkElement
     {
         double s = _scrim.Color.A / 255d;
         double a = _cover[0].ImageSource is null ? 0 : Math.Clamp(Fade(0), 0, 1), b = _cover[1].ImageSource is null ? 0 : Math.Clamp(Fade(1), 0, 1);
+        // A is the base and B the overlay. Keep their combined coverage intact
+        // throughout an image crossfade, including when B is being retired.
+        if (a > 0 && b > 0 && _cover[0].ImageSource!=null && _cover[1].ImageSource!=null)
+        {
+            b /= a+b;
+            a = 1;
+        }
         double afterScrim = 1 - o * s, afterB = afterScrim - o * (1 - s) * b;
         return (afterB > 1e-9 ? o * (1 - s) * (1 - b) * a / afterB : 0, afterScrim > 1e-9 ? o * (1 - s) * b / afterScrim : 0, s);
     }
@@ -131,7 +158,7 @@ internal sealed class MusicWashSurface : FrameworkElement
         }
         else if (_showGlow && _glowAsked is not null && Level > 0)
         {
-            dc.DrawGeometry(_glow ??= Across(_glowAsked, Math.Clamp(Level, 0, 1)), null, shape);
+            dc.DrawGeometry(_glow ??= Across(_glowAsked, Math.Clamp(Level, 0, 1), live:true), null, shape);
             _drewGlow = true;
         }
     }
@@ -164,9 +191,13 @@ internal sealed class MusicWashSurface : FrameworkElement
 
     // The glow's gradient is given relative to the box it fills. A fill of the outline would take the outline's bounds for
     // that box, so the gradient is placed in the element's own box instead.
-    private Brush Across(Brush asked, double opacity)
+    private Brush Across(Brush asked, double opacity, bool live=false)
     {
-        var brush = asked.Clone();
+        var brush = asked.CloneCurrentValue();
+        // Changes to the outline can resize this brush on every animation frame.
+        // Share the running stop clocks, except for frozen snapshots taken by Draw.
+        if (live && asked is RadialGradientBrush source && brush is RadialGradientBrush current)
+            current.GradientStops = source.GradientStops;
         if (brush is RadialGradientBrush { MappingMode: BrushMappingMode.RelativeToBoundingBox } glow)
         {
             glow.MappingMode = BrushMappingMode.Absolute;

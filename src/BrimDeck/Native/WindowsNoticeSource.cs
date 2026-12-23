@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Runtime.InteropServices;
 using BrimDeck.Core.Notices;
 using Microsoft.Win32;
@@ -31,7 +32,7 @@ public enum NoticeSourceState
 // Missed (WindowsNoticeList). Events are raised on a worker thread.
 internal sealed class WindowsNoticeSource : IDisposable
 {
-    public const string OwnAppId = "BrimDeck.Desktop";
+    public const string OwnAppId = "Orbit.Desktop";
     // A reading Windows does not answer (seen after waking) is given up, and the listener taken again (life-L5).
     private static readonly TimeSpan ReadLimit = TimeSpan.FromSeconds(15);
     // The same for one notification a log entry named: a lookup takes milliseconds, so one that has not returned by then has

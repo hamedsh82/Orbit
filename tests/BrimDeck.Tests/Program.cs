@@ -1,10 +1,11 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 var passed = 0;
 void Check(string name, bool condition)
 {
     if (!condition) throw new InvalidOperationException("FAIL: " + name);
     Console.WriteLine("PASS: " + name); passed++;
 }
-var root = Path.Combine(Path.GetTempPath(), "BrimDeck-Tests-" + Guid.NewGuid().ToString("N"));
+var root = Path.Combine(Path.GetTempPath(), "Orbit-Tests-" + Guid.NewGuid().ToString("N"));
 Directory.CreateDirectory(root);
 try
 {
@@ -94,7 +95,7 @@ try
     DaylightTests.Run(root, Check);
     PanelThemeEditorTests.Run(root, Check);
     PixelBlocksTests.Run(root, Check);
-    ThemeCoverageTests.Run(Check, Environment.GetEnvironmentVariable("BRIMDECK_THEME_REPORT") == "1");
+    ThemeCoverageTests.Run(Check, Environment.GetEnvironmentVariable("ORBIT_THEME_REPORT") == "1");
     DisplayLayoutTests.Run(Check);
     ProfileTests.Run(Check);
     MediaAppTargetTests.Run(Check);
@@ -200,5 +201,5 @@ try
 finally
 {
     // A unique test-owned directory, verified before recursive cleanup.
-    if (Path.GetFullPath(root).StartsWith(Path.GetFullPath(Path.GetTempPath()), StringComparison.OrdinalIgnoreCase) && Path.GetFileName(root).StartsWith("BrimDeck-Tests-")) Directory.Delete(root, true);
+    if (Path.GetFullPath(root).StartsWith(Path.GetFullPath(Path.GetTempPath()), StringComparison.OrdinalIgnoreCase) && Path.GetFileName(root).StartsWith("Orbit-Tests-")) Directory.Delete(root, true);
 }

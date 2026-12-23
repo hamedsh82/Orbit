@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Collections.Concurrent;
 using System.Globalization;
 using System.Net;
@@ -48,7 +49,7 @@ public static class QianwenUsage
     public static Edition For(ProviderId id) => id == ProviderId.QwenCloud ? International : China;
     public const string CsData = "https://cs-data.qianwenai.com/cli/api.json";
     public const string SoloCode = "sfm_tokenplansolo_public_cn";
-    private const string UserAgent = "BrimDeck/1.0";
+    private const string UserAgent = "Orbit/1.0";
 
     public sealed record Session(string AccessToken, DateTimeOffset? ExpiresAt, string Account)
     {

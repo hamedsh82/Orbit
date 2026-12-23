@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
@@ -87,7 +88,7 @@ internal sealed class PasteHelper : IDisposable
                 done.SetResult(process?.Id);
             }
             catch (Exception error) when (error is Win32Exception or InvalidOperationException) { done.SetResult(null); }
-        }) { IsBackground = true, Name = "BrimDeck paste helper start" };
+        }) { IsBackground = true, Name = "Orbit paste helper start" };
         thread.SetApartmentState(ApartmentState.STA);
         thread.Start();
         return done.Task;

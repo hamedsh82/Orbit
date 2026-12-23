@@ -1,0 +1,9 @@
+Orbit, 1.0.0
+Independently maintained by hamedsh82. Based on BrimDeck v1.4.3 by MoFeng2223
+and contributors, https://github.com/MoFeng2223/BrimDeck (Apache-2.0).
+Changes include local playback, Solar Hijri dates, privacy indicators, live
+alerts, visual design, product identity, default settings and packaging.
+Iranian calendar references: Calendar Center, Institute of Geophysics,
+University of Tehran, official calendars for 1405 and 1406.
+See LICENSE, ThirdPartyNotices.txt and Licenses for component terms.
+Third-party trademarks belong to their owners. No endorsement is implied.

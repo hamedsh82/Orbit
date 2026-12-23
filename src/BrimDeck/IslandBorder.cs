@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -10,6 +11,14 @@ public sealed class IslandBorder : Border
     // A faint inner rim keeps the outline readable over wallpapers of the surface's own tone; the pen is twice the rim width
     // because the layout clip removes the outer half of the stroke.
     private static readonly Brush DefaultRim = CreateRim();
+    public static readonly DependencyProperty ContinuityProperty = DependencyProperty.Register(
+        nameof(Continuity), typeof(double), typeof(IslandBorder),
+        new FrameworkPropertyMetadata(0d, FrameworkPropertyMetadataOptions.AffectsRender | FrameworkPropertyMetadataOptions.AffectsArrange));
+    public double Continuity
+    {
+        get => (double)GetValue(ContinuityProperty);
+        set => SetValue(ContinuityProperty, value);
+    }
     public static readonly DependencyProperty ShoulderRadiusProperty = DependencyProperty.Register(
         nameof(ShoulderRadius), typeof(double), typeof(IslandBorder),
         new FrameworkPropertyMetadata(0d, FrameworkPropertyMetadataOptions.AffectsRender | FrameworkPropertyMetadataOptions.AffectsArrange));
@@ -83,7 +92,7 @@ public sealed class IslandBorder : Border
     internal ClipKind ActiveClip => ActiveClipSpec.Kind;
 
     private Pen? _rim;
-    private (Size Size, double Shoulder, CornerRadius Corners, double Inset, double Step, double Rim)? _outlineKey;
+    private (Size Size, double Shoulder, CornerRadius Corners, double Inset, double Step, double Rim, double Bend)? _outlineKey;
     private Geometry _outline = Geometry.Empty;
     private (Geometry Light, Geometry TopLight, Geometry Shade)? _bevel;
     // What the outline was made from, and the rim without its edge at y = 0 with that edge on its own (OpenRim). The open rim is
@@ -224,7 +233,7 @@ public sealed class IslandBorder : Border
         if (_openRim is { } made) return made;
         var (w, h, shoulder, corners, inset, stairs) = _made;
         var open = stairs is not null ? OpenTopPolygon(stairs)
-            : (BuildOutline(w, h, shoulder, corners, inset, openTop: true), BuildTopEdge(w, h, shoulder, corners, inset));
+            : (BuildOutline(w, h, shoulder, corners, inset, openTop: true, bend: Continuity), BuildTopEdge(w, h, shoulder, corners, inset));
         _openRim = open;
         return open;
     }
@@ -409,13 +418,12 @@ public sealed class IslandBorder : Border
         var (_, top) = OpenRim();
         return top.IsEmpty() ? Geometry.Empty : TopRing(outline, top);
     }
-    private static Geometry BuildInnerRing(double w, double h, CornerRadius corners, double insetBy, double rimWidth, bool openTop)
+    private Geometry BuildInnerRing(double w, double h, CornerRadius corners, double insetBy, double rimWidth, bool openTop)
     {
         if (OutlineFrame.Of(w, h, 0, corners, insetBy) is not { } o || !(rimWidth > 0)) return Geometry.Empty;
         double rw = rimWidth;
         if (rw * 2 >= o.W || (openTop ? rw >= o.H : rw * 2 >= o.H))
-            return BuildOutline(w, h, 0, corners, insetBy);
-        const double k = .5522847498307936;
+            return BuildOutline(w, h, 0, corners, insetBy, bend: Continuity);
         var geometry = new StreamGeometry();
         if (!openTop)
         {
@@ -425,8 +433,8 @@ public sealed class IslandBorder : Border
             double ibr = Math.Clamp(o.Br - rw, 0, lim), ibl = Math.Clamp(o.Bl - rw, 0, lim);
             using (var path = geometry.Open())
             {
-                WriteRoundedRect(path, 0, 0, o.W, o.H, o.Tl, o.Tr, o.Br, o.Bl, k);
-                WriteRoundedRect(path, rw, rw, iw, ih, itl, itr, ibr, ibl, k);
+                WriteRoundedRect(path, 0, 0, o.W, o.H, o.Tl, o.Tr, o.Br, o.Bl);
+                WriteRoundedRect(path, rw, rw, iw, ih, itl, itr, ibr, ibl);
             }
         }
         else
@@ -438,22 +446,18 @@ public sealed class IslandBorder : Border
                 path.BeginFigure(new Point(o.W, 0), true, true);
                 path.LineTo(new Point(o.W, o.H - o.Br), true, false);
                 if (o.Br > 0)
-                    path.BezierTo(new Point(o.W, o.H - o.Br * (1 - k)), new Point(o.W - o.Br * (1 - k), o.H),
-                        new Point(o.W - o.Br, o.H), true, true);
+                    Turn(path, o.W, o.H, o.Br, 1, Continuity);
                 path.LineTo(new Point(o.Bl, o.H), true, false);
                 if (o.Bl > 0)
-                    path.BezierTo(new Point(o.Bl * (1 - k), o.H), new Point(0, o.H - o.Bl * (1 - k)),
-                        new Point(0, o.H - o.Bl), true, true);
+                    Turn(path, 0, o.H, o.Bl, 2, Continuity);
                 path.LineTo(new Point(0, 0), true, false);
                 path.LineTo(new Point(rw, 0), true, false);
                 path.LineTo(new Point(rw, o.H - rw - ibl), true, false);
                 if (ibl > 0)
-                    path.BezierTo(new Point(rw, o.H - rw - ibl * (1 - k)), new Point(rw + ibl * (1 - k), o.H - rw),
-                        new Point(rw + ibl, o.H - rw), true, true);
+                    Turn(path, rw, o.H - rw, ibl, 2, Continuity, reverse: true);
                 path.LineTo(new Point(o.W - rw - ibr, o.H - rw), true, false);
                 if (ibr > 0)
-                    path.BezierTo(new Point(o.W - rw - ibr * (1 - k), o.H - rw), new Point(o.W - rw, o.H - rw - ibr * (1 - k)),
-                        new Point(o.W - rw, o.H - rw - ibr), true, true);
+                    Turn(path, o.W - rw, o.H - rw, ibr, 1, Continuity, reverse: true);
                 path.LineTo(new Point(o.W - rw, 0), true, false);
             }
         }
@@ -461,26 +465,54 @@ public sealed class IslandBorder : Border
         geometry.Freeze();
         return geometry;
     }
-    private static void WriteRoundedRect(StreamGeometryContext path, double x, double y, double w, double h,
-        double tl, double tr, double br, double bl, double k)
+    // Each half has zero curvature at the straight edge. Mirrored handles keep the
+    // tangent and curvature continuous at the 45 degree join, including the inner rim.
+    private static void Turn(StreamGeometryContext path,double x,double y,double r,int quadrant,double bend,bool reverse=false)
+    {
+        if(r<=0)return;
+        // The inner edge of an open rim is traversed counterclockwise.
+        // Reverse the tangent controls without moving the corner to the other side.
+        Point P(double u,double v)
+        {
+            var (a,b) = reverse ? (v,u) : (u,v);
+            return quadrant switch {
+                0=>new(x-r*a,y+r*b), 1=>new(x-r*b,y-r*a),
+                2=>new(x+r*a,y-r*b), _=>new(x+r*b,y+r*a)
+            };
+        }
+        // The compact endpoint is the original quarter-circle cubic. Split
+        // it at t=.5 before blending, so the two segments never jump at rest.
+        const double c = 1 - .5522847498307936;
+        if (bend <= 0)
+        {
+            path.BezierTo(P(c,0), P(0,c), P(0,1), true, true);
+            return;
+        }
+        // Inner controls use the gentler continuous profile at .5. The open
+        // panel keeps the same radius and pulls the diagonal closer to the corner.
+        double t = Math.Min(1, 2 * bend), extra = Math.Clamp(2 * bend - 1, 0, 1);
+        double a = (1+c)/2 * (1-t) + .645*t - .035*extra;
+        double b = (1+2*c)/4 * (1-t) + .435*t - .055*extra;
+        double d = c/4 * (1-t), m = (b+d)/2;
+        path.BezierTo(P(a,0), P(b,d), P(m,m), true, true);
+        path.BezierTo(P(d,b), P(0,a), P(0,1), true, true);
+    }
+    private void WriteRoundedRect(StreamGeometryContext path, double x, double y, double w, double h,
+        double tl, double tr, double br, double bl)
     {
         path.BeginFigure(new Point(x + tl, y), true, true);
         path.LineTo(new Point(x + w - tr, y), true, false);
         if (tr > 0)
-            path.BezierTo(new Point(x + w - tr * (1 - k), y), new Point(x + w, y + tr * (1 - k)),
-                new Point(x + w, y + tr), true, true);
+            Turn(path, x + w, y, tr, 0, Continuity);
         path.LineTo(new Point(x + w, y + h - br), true, false);
         if (br > 0)
-            path.BezierTo(new Point(x + w, y + h - br * (1 - k)), new Point(x + w - br * (1 - k), y + h),
-                new Point(x + w - br, y + h), true, true);
+            Turn(path, x + w, y + h, br, 1, Continuity);
         path.LineTo(new Point(x + bl, y + h), true, false);
         if (bl > 0)
-            path.BezierTo(new Point(x + bl * (1 - k), y + h), new Point(x, y + h - bl * (1 - k)),
-                new Point(x, y + h - bl), true, true);
+            Turn(path, x, y + h, bl, 2, Continuity);
         path.LineTo(new Point(x, y + tl), true, false);
         if (tl > 0)
-            path.BezierTo(new Point(x, y + tl * (1 - k)), new Point(x + tl * (1 - k), y),
-                new Point(x + tl, y), true, true);
+            Turn(path, x, y, tl, 3, Continuity);
     }
     private Geometry Ring(Geometry outline, Geometry rimOutline)
     {
@@ -580,7 +612,7 @@ public sealed class IslandBorder : Border
     private Geometry Outline()
     {
         double dpi = VisualTreeHelper.GetDpi(this).PixelsPerDip, step = PixelStairs.Step(Pixel, dpi);
-        var key = (RenderSize, ShoulderRadius, CornerRadius, Inset, step, RimWidth);
+        var key = (RenderSize, ShoulderRadius, CornerRadius, Inset, step, RimWidth, Continuity);
         if (_outlineKey == key) return _outline;
         _outlineKey = key;
         // Stepped, the inset (the shadow caster's) is whole device pixels too, so its steps stay on them at 125 % or 175 %.
@@ -599,17 +631,17 @@ public sealed class IslandBorder : Border
 
     // The outline, stepped for a pixel theme (with its steps, for OpenRim), and its bevel split into the edges facing up or left
     // other than the top edge, the top edge (so TopRimOpacity can fade or leave it out) and the edges facing down or right.
-    private static (Geometry Outline, IReadOnlyList<Point>? Stairs, (Geometry Light, Geometry TopLight, Geometry Shade)? Bevel) Shape(double w, double h, double shoulder, CornerRadius corners, double inset, double step, double rimWidth, double dpi)
+    private (Geometry Outline, IReadOnlyList<Point>? Stairs, (Geometry Light, Geometry TopLight, Geometry Shade)? Bevel) Shape(double w, double h, double shoulder, CornerRadius corners, double inset, double step, double rimWidth, double dpi)
     {
-        if (step <= 0) return (BuildOutline(w, h, shoulder, corners, inset), null, null);
+        if (step <= 0) return (BuildOutline(w, h, shoulder, corners, inset, bend: Continuity), null, null);
         var stairs = BuildStairs(w, h, shoulder, corners, inset, step);
         return (Polygon(stairs), stairs, rimWidth > 0 && stairs.Count >= 3 ? Bevel(stairs, PixelStairs.Step(rimWidth, dpi)) : null);
     }
 
     // The smooth outline flattened into straight edges, turned into steps (PixelStairs.Build).
-    private static IReadOnlyList<Point> BuildStairs(double w, double h, double shoulderRadius, CornerRadius corners, double insetBy, double step)
+    private IReadOnlyList<Point> BuildStairs(double w, double h, double shoulderRadius, CornerRadius corners, double insetBy, double step)
     {
-        var smooth = BuildOutline(w, h, shoulderRadius, corners, insetBy);
+        var smooth = BuildOutline(w, h, shoulderRadius, corners, insetBy, bend: Continuity);
         if (smooth.IsEmpty()) return [];
         // The flattened copy keeps the inset as its own transform (or has it applied already, leaving none): only that transform
         // is applied, as applying the smooth outline's as well would move the shadow's copy in twice.
@@ -700,12 +732,11 @@ public sealed class IslandBorder : Border
     // notices draw the same outline (IslandNotice), so that they start and end exactly on the island. openTop leaves out the
     // top edge between the shoulders or the top corners, as a line for the rim to be drawn along: it starts where that edge
     // ends and stops where it began (BuildTopEdge gives the edge alone). Frozen.
-    internal static Geometry BuildOutline(double w, double h, double shoulderRadius, CornerRadius corners, double insetBy = 0, bool openTop = false)
+    internal static Geometry BuildOutline(double w, double h, double shoulderRadius, CornerRadius corners, double insetBy = 0, bool openTop = false, double bend = 0)
     {
         if (OutlineFrame.Of(w, h, shoulderRadius, corners, insetBy) is not { } f) return Geometry.Empty;
         (w, h) = (f.W, f.H);
         double shoulder = f.Shoulder, shoulderDepth = f.Depth, left = f.Left, right = f.Right, bl = f.Bl, br = f.Br, tl = f.Tl, tr = f.Tr;
-        const double k = .5522847498307936; // Cubic approximation of a circular quadrant.
         var geometry = new StreamGeometry();
         using (var path = geometry.Open())
         {
@@ -727,14 +758,11 @@ public sealed class IslandBorder : Border
             // A square corner has no curve: an open outline would otherwise start on a curve of no length, which gives its
             // end no direction.
             else if (tr > 0)
-                path.BezierTo(new Point(w - tr * (1 - k), 0), new Point(w, tr * (1 - k)),
-                    new Point(w, tr), true, true);
+                Turn(path, w, 0, tr, 0, bend);
             path.LineTo(new Point(right, h - br), true, false);
-            path.BezierTo(new Point(right, h - br * (1 - k)), new Point(right - br * (1 - k), h),
-                new Point(right - br, h), true, true);
+            Turn(path, right, h, br, 1, bend);
             path.LineTo(new Point(left + bl, h), true, false);
-            path.BezierTo(new Point(left + bl * (1 - k), h), new Point(left, h - bl * (1 - k)),
-                new Point(left, h - bl), true, true);
+            Turn(path, left, h, bl, 2, bend);
             path.LineTo(new Point(left, shoulder > 0 ? shoulderDepth : tl), true, false);
             if (shoulder > 0)
             {
@@ -744,8 +772,7 @@ public sealed class IslandBorder : Border
                     new Point(0, 0), true, true);
             }
             else if (tl > 0)
-                path.BezierTo(new Point(0, tl * (1 - k)), new Point(tl * (1 - k), 0),
-                    new Point(tl, 0), true, true);
+                Turn(path, 0, 0, tl, 3, bend);
         }
         if (f.Inset > 0) geometry.Transform = new TranslateTransform(f.Inset, f.Top);
         geometry.Freeze();

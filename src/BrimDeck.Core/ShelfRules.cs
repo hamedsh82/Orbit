@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Net;
 using System.Net.Sockets;
 using System.Text.RegularExpressions;
@@ -240,7 +241,7 @@ public static class ShelfRules
     };
     public static string Example(TextFormat format) => format switch
     {
-        TextFormat.Email => "name@example.com", TextFormat.Phone => "138 0013 8000", TextFormat.Path => @"D:\Projects\BrimDeck",
+        TextFormat.Email => "name@example.com", TextFormat.Phone => "138 0013 8000", TextFormat.Path => @"D:\Projects\Orbit",
         TextFormat.IpAddress => "192.168.1.10:8080", TextFormat.Number => "1,280.50", _ => "5e43f0f"
     };
     public static string Name(FileKind kind) => kind switch

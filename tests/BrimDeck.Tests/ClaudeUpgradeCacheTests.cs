@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Net;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -51,7 +52,7 @@ static class ClaudeUpgradeCacheTests
             && ClaudeQuotaCache.Parse(saved, Start.AddMinutes(5), "account-a", "org-personal") is { Plan: "Pro" }
             && ClaudeQuotaCache.Parse(saved, Start.AddMinutes(5), "account-a", "org-team", earlierReading: true) is null);
 
-        var path = Path.Combine(Path.GetTempPath(), "brimdeck-upgrade-" + Guid.NewGuid().ToString("N") + ".json");
+        var path = Path.Combine(Path.GetTempPath(), "orbit-upgrade-" + Guid.NewGuid().ToString("N") + ".json");
         try
         {
             File.WriteAllText(path, earlier);

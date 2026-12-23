@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+<defs>
+<linearGradient id="glass" x1="0.15" y1="0" x2="0.8" y2="1"><stop stop-color="#292a32"/><stop offset="1" stop-color="#101117"/></linearGradient>
+<linearGradient id="orbit" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff"/><stop offset=".46" stop-color="#c1ccff"/><stop offset="1" stop-color="#8d75ff"/></linearGradient>
+<radialGradient id="star" cx=".28" cy=".2" r=".84"><stop stop-color="#fff"/><stop offset="1" stop-color="#a9f6e5"/></radialGradient>
+</defs>
+<path d="M512 4 C808 4 873 4 954 83 C1020 152 1020 232 1020 512 S1020 874 950 944 C874 1020 802 1020 512 1020 S149 1020 74 944 C4 874 4 795 4 512 S4 152 70 83 C151 4 216 4 512 4Z" fill="url(#glass)" stroke="#ffffff" stroke-opacity=".13" stroke-width="6"/>
+<g transform="rotate(-36 512 512)">
+<ellipse cx="512" cy="512" rx="233" ry="233" fill="none" stroke="url(#orbit)" stroke-width="94"/>
+<path d="M211 437 C58 537 179 615 511 615 C780 615 987 558 816 442" stroke="#181923" stroke-width="102" fill="none" stroke-linecap="round"/>
+<path d="M223 449 C75 537 202 615 511 615 C770 615 968 556 827 455" stroke="#f3f5ff" stroke-width="44" fill="none" stroke-linecap="round"/>
+<circle cx="839" cy="451" r="63" fill="url(#star)"/>
+</g></svg>

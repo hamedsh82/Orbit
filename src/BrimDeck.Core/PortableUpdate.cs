@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.ComponentModel;
 using System.Diagnostics;
 
@@ -16,13 +17,13 @@ namespace BrimDeck.Core;
 // be replaced, the old files are restored, FailureFile records why, and the old version starts again.
 public static class PortableUpdate
 {
-    public const string ListFile = "BrimDeck.portable";
+    public const string ListFile = "Orbit.portable";
     public const string FailureFile = "restart-failure.txt";
     public const string Declined = "declined";
     public const string Failed = "failed";
     public const string HelperArgument = "--portable-update";
     public const string ElevatedArgument = "--portable-replace";
-    private const string BackupPrefix = ".brimdeck-update-";
+    private const string BackupPrefix = ".orbit-update-";
     // A backup is the only copy of the old files until they are back or the new ones are in place; then this file is written into it
     // and it is deleted. A later update deletes only a leftover backup that has it: one without it (the helper ended part way, or the
     // file could not be written) may hold old files found nowhere else, so it stays.

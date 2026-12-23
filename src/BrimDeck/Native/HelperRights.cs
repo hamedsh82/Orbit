@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.IO;
 using System.IO.Pipes;
 using System.Reflection;
@@ -57,7 +58,7 @@ internal static class HelperRights
     public static uint? ClientOf(PipeStream pipe) => GetNamedPipeClientProcessId(pipe.SafePipeHandle.DangerousGetHandle(), out uint pid) ? pid : null;
 
     // A pipe name no other program can guess beforehand.
-    public static string PipeName(string kind) => "BrimDeck." + kind + "." + Environment.ProcessId + "." + Guid.NewGuid().ToString("N");
+    public static string PipeName(string kind) => "Orbit." + kind + "." + Environment.ProcessId + "." + Guid.NewGuid().ToString("N");
 
     [DllImport("kernel32")] private static extern IntPtr GetCurrentProcess();
     [DllImport("kernel32", SetLastError = true)] private static extern IntPtr OpenProcess(uint access, bool inherit, uint pid);

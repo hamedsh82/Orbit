@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Buffers.Binary;
 using System.Globalization;
 using System.Security.Cryptography;
@@ -386,7 +387,7 @@ public static class NoticeProtocol
     // The pipe is per user and per logon session: one user's senders never reach another session's BrimDeck.
     // The user's SID is hashed only to keep the name short and free of characters a pipe name cannot hold.
     public static string PipeName(int sessionId, string userSid)
-        => $"BrimDeck.Notices.{sessionId}.{Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(userSid)))[..16]}";
+        => $"Orbit.Notices.{sessionId}.{Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(userSid)))[..16]}";
 
     public static byte[] Serialize(NoticeMessage message) => JsonSerializer.SerializeToUtf8Bytes(message, NoticeJson.Default.NoticeMessage);
     public static NoticeMessage? Deserialize(ReadOnlySpan<byte> json)

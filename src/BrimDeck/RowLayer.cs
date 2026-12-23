@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Interop;
@@ -76,7 +77,7 @@ internal sealed class RowPiece(Action lost, Action<RowPiece> paint)
 // frame as everything around it.
 internal sealed unsafe class RowLayer
 {
-    public static bool Enabled { get; private set; } = Environment.GetEnvironmentVariable("BRIMDECK_ROW_LAYER") != "0";
+    public static bool Enabled { get; private set; } = Environment.GetEnvironmentVariable("ORBIT_ROW_LAYER") != "0";
     private static readonly List<RowLayer> Layers = [];
     // Until when (Eased.Now) no piece is taken: a move of the island under way (Hold).
     private static double _heldUntil;
@@ -933,7 +934,7 @@ internal sealed unsafe class RowLayer
         // showing at once whatever it has been told so far, which is a row without its content while the row is being
         // built anew (a frame of an empty island about once in twenty lines of lyrics, 2026-12-10).
         public const uint Quietly = SWP_NOZORDER | SWP_NOACTIVATE | SWP_NOREDRAW | SWP_NOCOPYBITS;
-        private const string ClassName = "BrimDeckRowLayer";
+        private const string ClassName = "OrbitRowLayer";
         private static WndProc? s_proc;
         private static ushort s_class;
 

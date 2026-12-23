@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Text;
 using BrimDeck.Core;
 using BrimDeck.Core.Notices;
@@ -80,13 +81,13 @@ internal static class BrimCliTests
     {
         var close = Brim("notify", "close", "deploy", "-s", "ci");
         var old = NotifyCommandLine.Parse(["close", "deploy", "-s", "ci"]);
-        check("brim: notify send/close, BRIM_SOURCE precedence, and wire equivalence with brim-notify",
+        check("orbit-cli: notify send/close, BRIM_SOURCE precedence, and wire equivalence with orbit-cli-notify",
             Brim("notify", "send", "Done", "All tests passed") is { Kind: NotifyCommandKind.Send, Message: { Title: "Done", Body: "All tests passed", AppName: BrimCommandLine.DefaultSource, Origin: "cli" } }
             && BrimCommandLine.Parse(["notify", "send", "x"], "Claude Code").Message?.AppName == "Claude Code"
             && BrimCommandLine.Parse(["notify", "send", "x", "-s", "ci"], "Claude Code").Message?.AppName == "ci"
             && Encoding.UTF8.GetString(NoticeProtocol.Serialize(close.Message!)) == Encoding.UTF8.GetString(NoticeProtocol.Serialize(old.Message!)));
 
-        check("brim: timer, stopwatch, event, run, status, help, version and unknown verb errors",
+        check("orbit-cli: timer, stopwatch, event, run, status, help, version and unknown verb errors",
             Brim("timer", "start", "25m", "Tea").Message is { Kind: NoticeTimes.Countdown, Title: "Tea", InMs: 25 * 60_000 }
             && Brim("timer", "stop", "tea").Message is { Stop: true, ReplaceId: "tea" }
             && Brim("stopwatch", "start", "Build").Message?.Kind == NoticeTimes.Stopwatch && Brim("stopwatch", "stop", "b").Message?.Stop == true
@@ -95,7 +96,7 @@ internal static class BrimCliTests
             && Brim("status", "--json") is { Kind: NotifyCommandKind.Status, JsonOutput: true }
             && Brim().Kind == NotifyCommandKind.Help && Brim("--version").Kind == NotifyCommandKind.Version
             && Brim("Done").Kind == NotifyCommandKind.Error && Brim("timer", "pause").Kind == NotifyCommandKind.Error
-            && NotifyCommandLine.Parse(["Done"]).Message is { Title: "Done", AppName: "brim-notify" });
+            && NotifyCommandLine.Parse(["Done"]).Message is { Title: "Done", AppName: "orbit-cli-notify" });
     }
 
     private static void Options(Action<string, bool> check)
@@ -127,14 +128,14 @@ internal static class BrimCliTests
     {
         var send = Brim("notify", "send", "--json", "-", "-l", "3");
         var file = NoticeProtocol.Deserialize("""{"title":"From file","body":"b","appName":"Hook","level":"plain","distro":"Ubuntu","nativeId":"7","stop":true,"actions":[{"key":"ok","label":"OK"}]}"""u8)!;
-        var whole = NotifyCommandLine.Combine(file, send.Message!, "brim");
-        var copyOnly = NotifyCommandLine.Combine(NoticeProtocol.Deserialize("""{"title":"t","actions":[{"key":"c","label":"Copy","type":"copy","value":"1"}]}"""u8)!, new NoticeMessage(), "brim");
+        var whole = NotifyCommandLine.Combine(file, send.Message!, "orbit-cli");
+        var copyOnly = NotifyCommandLine.Combine(NoticeProtocol.Deserialize("""{"title":"t","actions":[{"key":"c","label":"Copy","type":"copy","value":"1"}]}"""u8)!, new NoticeMessage(), "orbit-cli");
         check("JSON: CLI overrides file, drops privileged fields, infers Wait, and rejects empty notices",
             send is { Kind: NotifyCommandKind.Send, JsonInput: "-" }
             && whole is { Title: "From file", Body: "b", AppName: "Hook", Level: "persistent", Distro: null, NativeId: null, Stop: null, Origin: "cli", Wait: true }
-            && copyOnly is { Wait: null, AppName: "brim" }
-            && NotifyCommandLine.Combine(NoticeProtocol.Deserialize("""{"level":"plain"}"""u8)!, new NoticeMessage(), "brim") is null
-            && NotifyCommandLine.Combine(NoticeProtocol.Deserialize("{}"u8)!, new NoticeMessage { Title = "t" }, "brim") is { Title: "t" });
+            && copyOnly is { Wait: null, AppName: "orbit-cli" }
+            && NotifyCommandLine.Combine(NoticeProtocol.Deserialize("""{"level":"plain"}"""u8)!, new NoticeMessage(), "orbit-cli") is null
+            && NotifyCommandLine.Combine(NoticeProtocol.Deserialize("{}"u8)!, new NoticeMessage { Title = "t" }, "orbit-cli") is { Title: "t" });
     }
 
     // What is piped in or read from a file in the PC's code page rather than UTF-8. Run after MailTests: reading such bytes
@@ -295,7 +296,7 @@ internal static class BrimCliTests
     // Merged from CommandPathTests.cs: PATH registry entry detection, addition, and removal.
     private static void PathRegistry(Action<string, bool> check)
     {
-        const string app = @"C:\Users\Li\AppData\Local\Programs\BrimDeck";
+        const string app = @"C:\Users\Li\AppData\Local\Programs\Orbit";
         static string Expand(string text) => text.Replace("%LOCALAPPDATA%", @"C:\Users\Li\AppData\Local", StringComparison.OrdinalIgnoreCase).Replace("%TOOLS%", @"D:\tools", StringComparison.OrdinalIgnoreCase);
         string path = @"C:\Windows\system32;C:\Windows;%TOOLS%\bin;""C:\Program Files\Some;Tool\bin""";
 
@@ -303,13 +304,13 @@ internal static class BrimCliTests
             !CommandPath.Contains(path, app, Expand) && !CommandPath.Contains(null, app, Expand)
             && CommandPath.Contains(path + ";" + app.ToUpperInvariant() + "\\", app, Expand)
             && CommandPath.Contains("\"" + app.Replace('\\', '/') + "\";" + path, app, Expand)
-            && CommandPath.Contains(path + @";%LOCALAPPDATA%\Programs\BrimDeck", app, Expand)
+            && CommandPath.Contains(path + @";%LOCALAPPDATA%\Programs\Orbit", app, Expand)
             && !CommandPath.Contains(app + "2;" + app + @"\bin", app, Expand)
             && CommandPath.Contains(path, @"C:\Program Files\Some;Tool\bin", Expand) && !CommandPath.Contains(path, @"C:\Program Files\Some", Expand));
 
         check("PATH: With appends once, preserves existing entries, and quotes paths containing semicolons",
             CommandPath.With(path, app, Expand) == path + ";" + app && CommandPath.With(null, app, Expand) == app
-            && CommandPath.With(@"%LOCALAPPDATA%\Programs\BrimDeck;" + path, app, Expand) == @"%LOCALAPPDATA%\Programs\BrimDeck;" + path
+            && CommandPath.With(@"%LOCALAPPDATA%\Programs\Orbit;" + path, app, Expand) == @"%LOCALAPPDATA%\Programs\Orbit;" + path
             && CommandPath.With(@"C:\Windows", @"D:\a;b", Expand) == @"C:\Windows;""D:\a;b""");
 
         check("PATH: Without removes all spellings leaving other entries intact and round-trips With",

@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using BrimDeck.Protocol;
 
 namespace BrimDeck.Core.Notices;
@@ -36,7 +37,7 @@ public static class NoticeEntries
     private static string Origin(Notice notice) => notice.Origin switch
     {
         NoticeOrigin.Windows when notice.AppKey.StartsWith("flash:", StringComparison.Ordinal) => "taskbar",
-        NoticeOrigin.Internal => "brimdeck",
+        NoticeOrigin.Internal => "orbit",
         var origin => origin.ToString().ToLowerInvariant()
     };
 }

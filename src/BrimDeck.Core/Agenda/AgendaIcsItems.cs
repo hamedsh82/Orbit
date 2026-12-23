@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -38,11 +39,11 @@ public sealed record AgendaFileItem
 // creation and completion times are kept beside CREATED and COMPLETED, which are UTC, so a change of the PC's zone moves nothing.
 public static class AgendaIcsItems
 {
-    private const string XCreated = "X-BRIMDECK-CREATED", XDone = "X-BRIMDECK-DONE", XOrder = "X-BRIMDECK-ORDER", XExtra = "X-BRIMDECK-EXTRA";
-    private const string XNotice = "X-BRIMDECK-SOURCE-NOTICE", XApp = "X-BRIMDECK-SOURCE-APP", XAppName = "X-BRIMDECK-SOURCE-APPNAME",
-        XSender = "X-BRIMDECK-SOURCE-SENDER", XIcon = "X-BRIMDECK-SOURCE-ICON";
+    private const string XCreated = "X-ORBIT-CREATED", XDone = "X-ORBIT-DONE", XOrder = "X-ORBIT-ORDER", XExtra = "X-ORBIT-EXTRA";
+    private const string XNotice = "X-ORBIT-SOURCE-NOTICE", XApp = "X-ORBIT-SOURCE-APP", XAppName = "X-ORBIT-SOURCE-APPNAME",
+        XSender = "X-ORBIT-SOURCE-SENDER", XIcon = "X-ORBIT-SOURCE-ICON";
     private static readonly string[] Kinds = ["VEVENT", "VTODO", "VJOURNAL"];
-    public static string ProductId => "-//BrimDeck//Planner//" + (Loc.IsEnglish ? "EN" : "ZH");
+    public static string ProductId => "-//Orbit//Planner//" + (Loc.IsEnglish ? "EN" : "ZH");
 
     private static string Untitled => Loc.T("（无标题）", "(No title)");
 
@@ -79,7 +80,7 @@ public static class AgendaIcsItems
             && string.Equals(property.Param("VALUE")?.Trim(), "BINARY", StringComparison.OrdinalIgnoreCase);
 
     // Where BrimDeck puts a picture among the note's words and how wide (AgendaPicture.Line, Width), as parameters of its ATTACH.
-    private const string XLine = "X-BRIMDECK-LINE", XColumn = "X-BRIMDECK-COLUMN", XWidth = "X-BRIMDECK-WIDTH";
+    private const string XLine = "X-ORBIT-LINE", XColumn = "X-ORBIT-COLUMN", XWidth = "X-ORBIT-WIDTH";
 
     private static IEnumerable<(string Type, byte[] Bytes, int? Line, double? Width, int? Column)> Pictures(IcsComponent note)
     {

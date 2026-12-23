@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Net.Sockets;
 using System.Text;
 using System.Text.Json;
@@ -176,8 +177,8 @@ internal static class CloudyConnectionTests
             await Until(() => connection.Snapshot is null);
             Volatile.Write(ref socketPlayer, null);
             Volatile.Write(ref nullReply, false);
-            await Until(() => connection.Error?.Contains("BrimDeck") == true);
-            check("A newer Cloudy protocol is reported instead of failing silently", connection.Error?.Contains("BrimDeck") == true && connection.Snapshot is null);
+            await Until(() => connection.Error?.Contains("Orbit") == true);
+            check("A newer Cloudy protocol is reported instead of failing silently", connection.Error?.Contains("Orbit") == true && connection.Snapshot is null);
             connection.Enabled = false;
             check("Disabling Cloudy releases its route", connection.Snapshot == null && connection.ProcessId == null && connection.Error == null);
         }

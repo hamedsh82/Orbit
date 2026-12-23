@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.IO;
 using System.Windows.Threading;
 using BrimDeck.Core;
@@ -15,7 +16,7 @@ namespace BrimDeck;
 // each other. Everything here runs on the UI thread; the sources hand over to it.
 internal sealed partial class NoticeCenter : IDisposable
 {
-    public const string TestAppKey = "brimdeck:test";
+    public const string TestAppKey = "orbit:test";
     private readonly App _app;
     private readonly Dispatcher _dispatcher;
     private readonly PromptTimer _attentionTimer;
@@ -635,7 +636,7 @@ internal sealed partial class NoticeCenter : IDisposable
     // other notice, handed over inside the process. Its key is BrimDeck's own (NoticeKeys.Internal), which no sender can take.
     public NoticeOutcome Post(NoticeInput input)
     {
-        if (input.Origin != NoticeOrigin.Internal || !input.AppKey.StartsWith(NoticeKeys.InternalPrefix, StringComparison.Ordinal)) throw new ArgumentException("Not a notice of BrimDeck's own.", nameof(input));
+        if (input.Origin != NoticeOrigin.Internal || !input.AppKey.StartsWith(NoticeKeys.InternalPrefix, StringComparison.Ordinal)) throw new ArgumentException("Not a notice of Orbit's own.", nameof(input));
         return _enabled ? Receive(input) : new(NoticeReceipt.Filtered, null, false, "notices-off");
     }
 
@@ -1008,7 +1009,7 @@ internal sealed partial class NoticeCenter : IDisposable
         bool plain = level == NoticeLevel.Plain;
         Receive(new NoticeInput
         {
-            Origin = NoticeOrigin.Test, AppKey = TestAppKey, AppName = "BrimDeck", InstanceKey = "test:" + Guid.NewGuid().ToString("N"),
+            Origin = NoticeOrigin.Test, AppKey = TestAppKey, AppName = "Orbit", InstanceKey = "test:" + Guid.NewGuid().ToString("N"),
             Title = plain ? Loc.T("轻提示示例", "Subtle notice") : Loc.T("通知测试", "Notice test"),
             Body = plain
                 ? Loc.T("切歌、剪贴板、配额和设备电量提醒会按此样式显示。", "Track changes, clipboard, quota and battery notices show like this.")

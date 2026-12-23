@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using BrimDeck.Core;
 
 internal static class BodianTests
@@ -60,11 +61,11 @@ internal static class BodianTests
             late.Track is { Playing: true, Played.TotalSeconds: 30 } && late.Track.At == t0.AddSeconds(4)
             && late.Apply(At(BodianLogKind.Stopped, 6)).Track is { Playing: false, Played.TotalSeconds: 32 });
         var own = stepped.Seek(TimeSpan.FromSeconds(1.6), t0.AddSeconds(1));
-        check("BrimDeck's own seek sets the position exactly, and the bar's report of it, a step in look, keeps it",
+        check("Orbit's own seek sets the position exactly, and the bar's report of it, a step in look, keeps it",
             own.Track is { Played.TotalSeconds: 1.6 } && own.Track.At == t0.AddSeconds(1)
             && own.ApplySlider(2, t0.AddSeconds(1.05)).Track is { Played.TotalSeconds: 1.6 } confirmed && confirmed.At == t0.AddSeconds(1));
         var far = stepped.Seek(TimeSpan.FromSeconds(60.3), t0.AddSeconds(10)).ApplySlider(60, t0.AddSeconds(10.1));
-        check("After BrimDeck's own seek the bar's next step puts the position exactly again",
+        check("After Orbit's own seek the bar's next step puts the position exactly again",
             far.Track is { Played.TotalSeconds: 60.3 } && far.ApplySlider(61, t0.AddSeconds(10.9)).Track is { Played.TotalSeconds: 60.7 });
         check("A seek past the song's end stops at its length",
             stepped.Seek(TimeSpan.FromSeconds(500), t0.AddSeconds(2)).Track is { Played.TotalSeconds: 100 });

@@ -1,3 +1,5 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
+// Modified for Solar Extras.
 using System.Windows;
 using System.Windows.Automation.Peers;
 using System.Windows.Automation.Provider;
@@ -268,7 +270,7 @@ public partial class MainWindow : Window
         };
         AttachMusicGestures();
         // A right click in a text box gives its editing menu instead of the settings (OfferTextMenu).
-        MouseRightButtonUp += (_, e) => { if (_moveArmed) { CancelMove(); e.Handled = true; return; } if (OfferTextMenu(e) || !_expanded || !Settings.RightClickSettings) return; _app.OpenSettings(); e.Handled = true; };
+        MouseRightButtonUp += (_, e) => { if(LocalActive && _expanded && IsMusicPage && _localPage!="Playing" && MusicContent.IsMouseOver)return; if (_moveArmed) { CancelMove(); e.Handled = true; return; } if (OfferTextMenu(e) || !_expanded || !Settings.RightClickSettings) return; _app.OpenSettings(); e.Handled = true; };
         // A pinned panel is not closed by Esc; Esc still ends what it ends inside the panel (a search, an edit).
         PreviewKeyDown += (_, e) => { if (e.Key != Key.Escape) return; if (!_expandPinned) { SetExpanded(false, keyboard: true); e.Handled = true; } else if (ShelfEscape() || AgendaEscape() || NoticeSearchEscape()) e.Handled = true; };
         // A scale change moves the window to a rectangle Windows suggests; the island is centred again.
@@ -544,7 +546,7 @@ public partial class MainWindow : Window
         NoteCollapsedWidth(shapeBefore, dipBefore);
         // Page widths are unscaled; drawn at the panel's scale they fit the work area less 12 DIP each side.
         double Fit(double width) => Math.Max(240, Math.Min(width, (work.Width / scale - 24) / _scale));
-        _pageWidth = Fit(DeckPages.Size(Settings, CurrentPage).Width);
+        _pageWidth = Fit(MusicAwareSize().Width);
         // The widest shown page as it fits this monitor, measured as _pageWidth is (SetExpanded centres on it). A drag resizes
         // only the page that shows, which SetExpanded takes from _pageWidth; this is set again when the size is saved (ApplySettings).
         var largest = DeckPages.Largest(Settings);
@@ -707,7 +709,27 @@ public partial class MainWindow : Window
     private CollapsedShape ShapeFor(CompactStyle style)
     {
         var asks = ShapeAsks;
-        double? wanted = Settings.CompactAutoWidth(style) && !double.IsNaN(asks.Wanted) ? asks.Wanted : null;
+        if (style == CompactStyle.Line || _preview || NoticeHoldsWidth)
+            return ResolveSolarShape(style, asks);
+        if (_solarCard != null) return ResolveSolarShape(style, (SolarWidth, SolarWidth, double.NaN));
+        var ordinary = ResolveSolarShape(style, asks);
+        if (_solarPrivacy == 0) return ordinary;
+
+        // Reserve the marker outside the original row, including when fixed width
+        // or a minimum width wins over the preferred width. Never ask the music
+        // layout to distribute those pixels among its slots.
+        double slot = PrivacySlot;
+        double room = CompactContentWidth(ordinary) + slot;
+        var wider = ResolveSolarShape(style, (asks.Wanted + slot, Math.Max(room, asks.Required + slot), asks.Column));
+        return PrivacyContent(ordinary, wider, slot);
+    }
+
+    internal static CollapsedShape PrivacyContent(CollapsedShape ordinary, CollapsedShape wider, double slot) =>
+        wider with { ContentWidth = Math.Min(CompactContentWidth(ordinary), Math.Max(0, CompactContentWidth(wider) - slot)) };
+
+    private CollapsedShape ResolveSolarShape(CompactStyle style, (double Wanted, double Required, double Column) asks)
+    {
+        double? wanted = (_solarCard!=null || Settings.CompactAutoWidth(style)) && !double.IsNaN(asks.Wanted) ? asks.Wanted : null;
         // The capsule or the notch the line opens into takes the line's place (MainWindow.Peek.cs).
         if (style == CompactStyle.Capsule && CapsuleFromLine)
         {
@@ -846,9 +868,27 @@ public partial class MainWindow : Window
     // On the bottom, left and right edges the panel's top is a free side, rounded as a floating capsule panel's is, so it keeps the
     // same space above its header (CollapsedLimits.FloatingHeaderExtra) rather than the 4 DIPs under the screen edge.
     // A capsule docked with the bottom hangs its panel from there, as a notch on that edge does.
+    // A window rule can temporarily replace a capsule with a line. The line
+    // determines the compact anchor, but must not dock its parent's panel.
+    private bool FloatingPanel => Collapsed.Style == CompactStyle.Capsule ||
+        Collapsed.Style == CompactStyle.Line && (Settings.Style == CompactStyle.Capsule ||
+        Settings.Style == CompactStyle.Line && Settings.LineOpens == IndicatorOpens.Capsule);
+
     private PanelPlacement PanelFor(double pageHeight)
     {
-        var panel = Collapsed.Style == CompactStyle.Capsule && _frame.Edge != ScreenEdge.Top ? new PanelPlacement(0, 0) : CollapsedGeometry.Panel(Collapsed, WorkDip, pageHeight * _scale, PanelBottom);
+        if(FloatingPanel){
+            // Preserve a lowered capsule's anchor. Near an edge keep a visible gap and
+            // let PageHeight shrink an oversized panel before it crosses the work area.
+            double start=PanelBridgeStart;
+            double extra=CollapsedLimits.FloatingHeaderExtra+2;
+            double space=Math.Max(0,PanelBottom-start-extra);
+            double minimum=Math.Min(8*_scale,space*.15);
+            double anchor = Collapsed.Style == CompactStyle.Line ? Settings.CapsuleTop : Collapsed.Surface.Y-start;
+            double desired=Math.Max(minimum,anchor);
+            double offset=Math.Min(desired,Math.Max(minimum,space-pageHeight*_scale));
+            return new PanelPlacement(start+offset,extra);
+        }
+        var panel = CollapsedGeometry.Panel(Collapsed,WorkDip,pageHeight*_scale,PanelBottom);
         return _frame.Edge == ScreenEdge.Top ? panel : panel with { HeaderExtra = panel.HeaderExtra + CollapsedLimits.FloatingHeaderExtra };
     }
     // The lowest bottom edge of a panel below a lowered capsule: the work area's bottom, even when that is the monitor's bottom
@@ -860,7 +900,21 @@ public partial class MainWindow : Window
     // panel (a wide notch or capsule) or reach the screen edge above it.
     // The open monitor page's grips reach a little outside it (ResizeGrips.PanelArea); they count as the panel.
     private bool InsideOpenPanel(Point screenPoint) => ScreenBounds(Island).Contains(screenPoint) || CompactHoverScreenRect().Contains(screenPoint)
-        || PanelGrips && PresentationSource.FromVisual(Stage) is not null && Contains(ResizeGrips.PanelArea(IslandBox()), Stage.PointFromScreen(screenPoint));
+        || InsidePanelExtension(screenPoint);
+
+    private bool InsidePanelExtension(Point screenPoint)
+    {
+        if (PresentationSource.FromVisual(Stage) is null) return false;
+        var point = Stage.PointFromScreen(screenPoint);
+        var box = IslandBox();
+        if (PanelGrips && Contains(ResizeGrips.PanelArea(box), point)) return true;
+        return FloatingPanel && box.Width > 0 && InPanelBridge(box, point, PanelBridgeStart, _scale);
+    }
+
+    private double PanelBridgeStart => _frame.Edge == ScreenEdge.Top ? Math.Max(0, WorkDip.Y) : 0;
+    internal static bool InPanelBridge(DipRect box, Point point, double start, double scale) =>
+        box.Y - start <= CollapsedHover.BridgeMaxGap * Math.Max(1, scale) + 1 &&
+        point.X >= box.X && point.X <= box.Right && point.Y >= start && point.Y <= box.Y;
     private static bool Contains(DipRect r, Point p) => p.X >= r.X && p.X <= r.Right && p.Y >= r.Y && p.Y <= r.Bottom;
     // Implemented by the compact layout in its own file, if present. It runs on every shape change, so it must be safe to call
     // repeatedly with the same values.
@@ -1302,7 +1356,7 @@ public partial class MainWindow : Window
         // whether the surface was last laid out as the line is kept apart.
         bool fromIndicator = _laidOutIndicator && !expanded && !line;
         _laidOutIndicator = indicator;
-        double wantedHeight = DeckPages.Size(Settings, CurrentPage).Height;
+        double wantedHeight = MusicAwareSize().Height;
         var panel = PanelFor(wantedHeight);
         double panelTop = panel.Top, headerExtra = panel.HeaderExtra;
         double pageHeight = PageHeight(wantedHeight, panel);
@@ -1316,7 +1370,7 @@ public partial class MainWindow : Window
         double width = expanded ? pageWidth : shape.Surface.Width;
         double height = expanded ? (across ? _pageWidth * _scale : pageHeight * _scale + headerExtra) : shape.Surface.Height;
         // Every compact style opens into the same panel, hanging from the screen edge or, below a lowered capsule, rounded all round.
-        double panelRadius = PanelRadius;
+        double panelRadius = Math.Min(PanelRadius*1.62,Math.Min(height,width)*.26);
         var radius = expanded ? panelTop > 0 ? new CornerRadius(panelRadius) : new CornerRadius(0, 0, panelRadius, panelRadius)
             : new CornerRadius(shape.TopRadius, shape.TopRadius, shape.BottomRadius, shape.BottomRadius);
         double gap = expanded ? panelTop : shape.Surface.Y;
@@ -1402,6 +1456,8 @@ public partial class MainWindow : Window
         // once the form has nearly settled.
         bool reshaping = expanded && wasExpanded, booting = _booting && !expanded && duration > 0, morphing = _morphingShape && !expanded && duration > 0;
         _booting = false; _morphingShape = false;
+        bool springBack=_solarReturn && !turning && !expanded && !morphing && !booting && !line && duration>0 && carried==0;
+        if(springBack)duration=Math.Clamp((int)(duration*1.10),320,610);
         if (booting) duration = (int)(duration * BootSwell);
         if (morphing) duration = (int)(duration * 1.3);
         // How long the panel's closing runs: a notice that arrives meanwhile waits for it (MainWindow.Notices.cs). A closing
@@ -1421,7 +1477,7 @@ public partial class MainWindow : Window
         if (!expanded) SettleClip(duration);
         // The opening spring is most of the way there within a fifth of the move, so the content follows soon after it.
         Track content = expanded ? new(.12, .8) : new(0, .30);
-        Track surface = reshaping || morphing || booting || expanded || resizing ? new(0, 1) : new(PanelMotion.CloseSurfaceStart(redirect || carried > 0), line ? .92 : 1);
+        Track surface = springBack || reshaping || morphing || booting || expanded || resizing ? new(0, 1) : new(PanelMotion.CloseSurfaceStart(redirect || carried > 0), line ? .92 : 1);
         // Between forms the corners turn early: a notch becoming a capsule rounds its flat top long before it has its new size,
         // rather than showing a square top over round bottom corners for most of the move. The outline draws no top corners
         // while it has shoulders (IslandBorder), so the two take turns: leaving the notch, the shoulders draw in first and the
@@ -1450,7 +1506,7 @@ public partial class MainWindow : Window
         bool bounce = !booting && expanded && !reshaping && !keyboard && duration > 0 && HasRoomToBounce(width, height, left, gap);
         IEasingFunction easeOut = Soft.Out, easeInOut = Soft.InOut, corners = morphing ? Soft.Follow : reshaping ? Soft.InOut : expanded || booting ? Soft.Out
             : resizing ? resizeUnderWay ? Soft.Out : Soft.InOut : Soft.Drawer;
-        IEasingFunction settle = bounce ? Soft.Bounce : corners;
+        IEasingFunction settle = springBack ? new SolarSpring(HoverZone.Margin.Left, Island.Width, left, width, VisualTreeHelper.GetDpi(Island).DpiScaleX) : bounce ? Soft.Bounce : corners;
         Animate(ExpandedContent, OpacityProperty, expanded ? 1 : 0, duration, content, easeOut,
             !expanded && ExpandedContent.Visibility == Visibility.Visible ? () => { if (!_expanded) { ExpandedContent.Visibility = Visibility.Hidden; RefreshIslandClip(); } } : null);
         // The content only fades, in and out on the same track and curve (motion-review F13: what leaves eases out as what arrives
@@ -1476,6 +1532,7 @@ public partial class MainWindow : Window
         // The row built for the new width travels there with the surface's ends rather than standing there from the start.
         if (resize is not null && !line && !across) SlideCompactRow(width - fromWidth, duration, surface, settle, resize);
         Animate(Island, HeightProperty, height, duration, surface, settle, completed: _noticeOpening ? FinishNoticeOpening : null);
+        Animate(Island, IslandBorder.ContinuityProperty, expanded ? 1 : 0, duration, cornerTrack, corners);
         Animate(Island, IslandBorder.ShoulderRadiusProperty, expanded ? 0 : shape.Shoulder, duration, shoulderTrack, corners);
         // Compact notch and capsule hover over their full bounding box from the screen edge; the open panel uses its own outline.
         Animate(HoverExtension, HeightProperty, double.IsFinite(box.Height) ? Math.Max(0, box.Height) : 0, duration, surface, settle);
@@ -1530,8 +1587,10 @@ public partial class MainWindow : Window
         }
         // The line's playback progress, hidden while the surface was the boot's dot, comes back with the compact content.
         Animate(MusicIndicator, OpacityProperty, 1, duration, compact, easeOut);
-        // The unread dot past the indicator's end comes and goes with the compact content too (MainWindow.LineDot.cs).
-        PlaceLineDot(indicator, width, height, gap, duration, compact, easeOut);
+        // The marker separates from the settled line once its closing and tint tracks finish.
+        // Change the sensor anchor before the first frame of the size transition.
+        PlaceSolarMarker(shape, expanded, duration, Settings.SolarExtras.Motion);
+        PlaceLineDot(indicator, width, height, gap, duration);
         Animate(ShadowHost, OpacityProperty, !expanded && !line ? 1 : 0, duration, shadow, easeOut);
         // The surface stays opaque throughout; it loses its rim and turns grey only once it has the indicator's shape.
         Animate(Island, IslandBorder.MaterialOpacityProperty, indicator ? 0 : 1, duration, rim, easeOut);

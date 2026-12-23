@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using BrimDeck.Core.Notices;
 
 // Replaying a toast's own activation (ToastActivation): persisted launch survival (b8c62a9c), link validation,
@@ -26,7 +27,7 @@ internal static class ToastActivationTests
         var newer = link with { Launch = link.Launch + "x=1;" };
         hub.Receive(Input("windows:QQ:7:1", newer) with { Body = "第三条" }, t0.AddSeconds(9));
 
-        var folder = Path.Combine(Path.GetTempPath(), "brimdeck-toast-" + Guid.NewGuid().ToString("N"));
+        var folder = Path.Combine(Path.GetTempPath(), "orbit-toast-" + Guid.NewGuid().ToString("N"));
         try
         {
             var history = new NoticeHistory(folder, new NoticeHistory.PlainProtector());

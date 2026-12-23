@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -33,8 +34,8 @@ public static class ClaudeQuotaCache
     private static readonly JsonSerializerOptions Options = new() { Converters = { new System.Text.Json.Serialization.JsonStringEnumConverter() } };
 
     // A one-way hash of the account id, enough to tell two accounts apart without naming either. "" when the id is unknown.
-    public static string AccountHash(string account) => Hash("BrimDeck Claude account ", account);
-    public static string OrganizationHash(string organization) => Hash("BrimDeck Claude organization ", organization);
+    public static string AccountHash(string account) => Hash("Orbit Claude account ", account);
+    public static string OrganizationHash(string organization) => Hash("Orbit Claude organization ", organization);
     private static string Hash(string purpose, string id) => string.IsNullOrWhiteSpace(id) ? ""
         : Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(purpose + id.Trim().ToLowerInvariant())))[..32];
 

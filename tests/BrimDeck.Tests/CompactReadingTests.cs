@@ -1,4 +1,5 @@
-﻿using System.Text.Json;
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
+using System.Text.Json;
 using BrimDeck.Core;
 
 // The collapsed readings' table: migration from old modes/colors/part orders, presets, widths, level colors, and panel-child safety.

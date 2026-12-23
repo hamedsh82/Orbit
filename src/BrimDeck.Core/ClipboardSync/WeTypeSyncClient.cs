@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Net.Http;
 using System.Security.Cryptography;
 using System.Text;
@@ -12,7 +13,7 @@ namespace BrimDeck.Core.ClipboardSync;
 
 public sealed class WeTypeIdentity
 {
-    public string DeviceName { get; set; } = "BrimDeck " + Environment.MachineName;
+    public string DeviceName { get; set; } = "Orbit " + Environment.MachineName;
     // This device's name as the paired devices show it; another device may have renamed it.
     public string DisplayName { get; set; } = "";
     public List<string> PeerNames { get; set; } = [];
@@ -24,7 +25,7 @@ public sealed class WeTypeIdentity
     public bool Paired { get; set; }
     public static string CreateDeviceCode()
     {
-        string prefix = "AND" + "BrimDeck;Windows;standalone"[..17] + Guid.NewGuid().ToString("N")[..12];
+        string prefix = "AND" + "Orbit;Windows;standalone"[..17] + Guid.NewGuid().ToString("N")[..12];
         return prefix + Convert.ToHexString(MD5.HashData(Encoding.ASCII.GetBytes(prefix + "aI0wC6qT1nB3nN5r")));
     }
 }
@@ -53,7 +54,7 @@ public sealed partial class WeTypeSyncClient(WeTypeIdentity identity, Action sav
     private ulong _group;
     private HashSet<ulong> _members = [];
     private static readonly ECDomainParameters Domain = new(SecNamedCurves.GetByName("secp128r1"));
-    private string DeviceInfo => "BrimDeck;Windows;standalone;BrimDeck;sdk 34;PHONE";
+    private string DeviceInfo => "Orbit;Windows;standalone;Orbit;sdk 34;PHONE";
     private long Stamp => DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() + _offset;
 
     public static byte[] Crypt(byte[] key, byte[] bytes, bool encrypt)

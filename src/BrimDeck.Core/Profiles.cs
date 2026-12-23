@@ -1,3 +1,6 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
+// Modified for Solar Extras.
+// Modified for BrimDeck Solar (Jalali display).
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
@@ -85,7 +88,7 @@ public static class Profiles
         nameof(DeckSettings.NoticeHistory), nameof(DeckSettings.NoticeHistoryHours), nameof(DeckSettings.NoticeHotkey),
         nameof(DeckSettings.NoticeApps), nameof(DeckSettings.NoticeAppsListed), nameof(DeckSettings.NoticeClockUnlisted), nameof(DeckSettings.AgentDesktopOn), nameof(DeckSettings.AgentHarnessesFound), nameof(DeckSettings.AgentWslFound), nameof(DeckSettings.AgentApprovalsHeld), nameof(DeckSettings.AgentQuestionsHeld), nameof(DeckSettings.AgentHarnessesSeen), nameof(DeckSettings.AgentStyles), nameof(DeckSettings.AgentStyleOf), nameof(DeckSettings.MailAccounts),
         nameof(DeckSettings.AgendaStripMode), nameof(DeckSettings.AgendaStripEvents), nameof(DeckSettings.AgendaStripTodos), nameof(DeckSettings.AgendaStripNote), nameof(DeckSettings.AgendaStripEventForm), nameof(DeckSettings.AgendaStripTodoForm),
-        nameof(DeckSettings.AgendaWeekStart), nameof(DeckSettings.AgendaEventMinutes), nameof(DeckSettings.AgendaRemindTimed), nameof(DeckSettings.AgendaRemindAllDay), nameof(DeckSettings.AgendaSnoozeMinutes),
+        nameof(DeckSettings.SolarExtras), nameof(DeckSettings.SolarCalendar), nameof(DeckSettings.SolarWeekStart), nameof(DeckSettings.AgendaWeekStart), nameof(DeckSettings.AgendaEventMinutes), nameof(DeckSettings.AgendaRemindTimed), nameof(DeckSettings.AgendaRemindAllDay), nameof(DeckSettings.AgendaSnoozeMinutes),
         nameof(DeckSettings.AgendaLeftTodos), nameof(DeckSettings.AgendaDoneTodos), nameof(DeckSettings.AgendaFromNotices), nameof(DeckSettings.AgendaRemindOthers)
     };
 

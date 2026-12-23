@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
@@ -36,8 +37,8 @@ internal abstract class FileTransferDialog : Window
     protected FileTransferDialog(SettingsTheme theme, string title)
     {
         Palette = new SettingsPalette(SettingsPalette.IsDark(theme));
-        Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri("/BrimDeck;component/SettingsResources.xaml", UriKind.Relative) });
-        Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri("/BrimDeck;component/NeteaseControlResources.xaml", UriKind.Relative) });
+        Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri("/Orbit;component/SettingsResources.xaml", UriKind.Relative) });
+        Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri("/Orbit;component/NeteaseControlResources.xaml", UriKind.Relative) });
         Palette.Apply(Resources); Style = (Style)FindResource(typeof(Window));
         Title = title; Width = 360; SizeToContent = SizeToContent.Height;
         WindowStartupLocation = WindowStartupLocation.CenterScreen; ShowInTaskbar = true;

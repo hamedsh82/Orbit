@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.IO.Compression;
 using System.Net;
 using System.Text;
@@ -117,7 +118,7 @@ internal static class LyricMatchTests
 
     private static async Task KugouLocal(Action<string, bool> check)
     {
-        string folder = Path.Combine(Path.GetTempPath(), "BrimDeck.Tests.Kugou." + Guid.NewGuid().ToString("N"));
+        string folder = Path.Combine(Path.GetTempPath(), "Orbit.Tests.Kugou." + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(folder);
         try
         {

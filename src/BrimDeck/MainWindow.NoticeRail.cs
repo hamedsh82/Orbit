@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
@@ -65,7 +66,7 @@ public partial class MainWindow
     {
         // As high as a row unfolded (its padding and its two lines), its icon in the same place.
         double rowHeight = 7 + NoticeLines.RowTitleLine + NoticeLines.RowGap + NoticeLines.RowPreviewLine + 7;
-        var row = new Border
+        var row = new SolarBorder
         {
             CornerRadius = new CornerRadius(PanelTheme.Corner(10)), Width = RailRowWidth, Height = rowHeight, Padding = new Thickness(8, (rowHeight - 24) / 2, 8, 0),
             HorizontalAlignment = HorizontalAlignment.Left, Cursor = Cursors.Hand

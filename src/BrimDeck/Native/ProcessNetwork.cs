@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using BrimDeck.Core;
@@ -13,7 +14,7 @@ namespace BrimDeck.Native;
 // ProcessTrace reader thread.
 internal sealed class ProcessNetwork : IDisposable
 {
-    private const string SessionPrefix = "BrimDeck Net";
+    private const string SessionPrefix = "Orbit Net";
     private static readonly string Session = $"{SessionPrefix} {Environment.ProcessId}";
     private static readonly Guid TcpIp = new("2F07E2EE-15DB-40F1-90EF-9D7BA282188A");
     private const uint TcpIpData1 = 0x2F07E2EE;
@@ -228,7 +229,7 @@ internal sealed class ProcessNetwork : IDisposable
         _reader = new Thread(() => ProcessTrace([trace], 1, IntPtr.Zero, IntPtr.Zero))
         {
             IsBackground = true,
-            Name = "BrimDeck network events"
+            Name = "Orbit network events"
         };
         _reader.Start();
 

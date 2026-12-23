@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.IO;
 using System.Windows;
 using System.Windows.Media;
@@ -42,7 +43,7 @@ internal static class AgendaPictures
     public static bool Offered(IDataObject data) =>
         data.GetDataPresent(DataFormats.FileDrop, false) || data.GetDataPresent(DataFormats.Bitmap) || data.GetDataPresent("PNG", false);
 
-    private static readonly System.Net.Http.HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(10), DefaultRequestHeaders = { { "User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) BrimDeck" } } };
+    private static readonly System.Net.Http.HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(10), DefaultRequestHeaders = { { "User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Orbit" } } };
 
     // The picture at an address taken from copied HTML (an <img>'s src): a web address (http, https), the picture written into the
     // address (data:), or a file (file:, as Word gives for its pictures). Null when it cannot be had or is not a picture; reading

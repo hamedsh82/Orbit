@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.IO;
 using System.Runtime.InteropServices;
 using BrimDeck.Core;
@@ -13,7 +14,7 @@ internal static class BrimCommand
     private const string UserKey = "Environment", MachineKey = @"SYSTEM\CurrentControlSet\Control\Session Manager\Environment", Value = "Path";
 
     public static string Folder => Path.TrimEndingDirectorySeparator(AppContext.BaseDirectory);
-    public static string File => Path.Combine(AppContext.BaseDirectory, "brim.exe");
+    public static string File => Path.Combine(AppContext.BaseDirectory, "orbit-cli.exe");
     public static bool Installed => System.IO.File.Exists(File);
     // The brim.exe written into the coding agents' hooks: File, or for development the one BRIMDECK_HOOK_BRIM names (HookBrim).
     public static string HookFile => BrimDeck.Core.Agents.HookBrim.Choose(File, Environment.GetEnvironmentVariable(BrimDeck.Core.Agents.HookBrim.Variable), System.IO.File.Exists);
@@ -37,7 +38,7 @@ internal static class BrimCommand
                 {
                     string folder = Environment.ExpandEnvironmentVariables(entry.Trim('"'));
                     if (folder.Length == 0 || !Path.IsPathFullyQualified(folder) || folder.StartsWith(@"\\", StringComparison.Ordinal)) continue;
-                    if (System.IO.File.Exists(Path.Combine(folder, "brim.exe"))) return true;
+                    if (System.IO.File.Exists(Path.Combine(folder, "orbit-cli.exe"))) return true;
                 }
         }
         catch (Exception ex) when (ex is System.Security.SecurityException or UnauthorizedAccessException or IOException or ArgumentException) { }

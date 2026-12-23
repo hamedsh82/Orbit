@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 namespace BrimDeck.Protocol;
 
 // Which build of the WSL agent a distribution needs (W15). BrimDeck ships one per runtime identifier, under
@@ -5,7 +6,7 @@ namespace BrimDeck.Protocol;
 // loaders it has (Probe), and Select picks the build from them. Logic without I/O, so that it can be tested.
 public static class WslPlatform
 {
-    public const string AgentName = "brimdeck-agent";
+    public const string AgentName = "orbit-agent";
     // Every build BrimDeck publishes (scripts/Publish-Release.ps1 publishes exactly these).
     public static readonly string[] Rids = ["linux-x64", "linux-arm64", "linux-musl-x64", "linux-musl-arm64"];
     // Before W15 the only build, linux-x64, lay directly in <BrimDeck>\wsl; still used for linux-x64 when its own folder is

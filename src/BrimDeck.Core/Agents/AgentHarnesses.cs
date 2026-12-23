@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using BrimDeck.Protocol;
@@ -171,7 +172,7 @@ public static class AgentHarnesses
     // most NoticeProtocol.MaxTimeoutMs), so the tool never cancels the hook before BrimDeck lets it go.
     public const int WaitingTimeoutSeconds = (int)(NoticeProtocol.MaxTimeoutMs / 1000) + 60;
     // The name of BrimDeck's hook in a settings file of named hooks (HookFileShape.Named).
-    public const string HookName = "brimdeck";
+    public const string HookName = "orbit";
 
     // Claude Code asks a question through PermissionRequest as it asks for an approval, beside its own prompt: no PreToolUse
     // hook waits for one, which would hold Claude Code's prompt up. StopFailure ends a turn the API refused, in place of Stop.
@@ -246,14 +247,14 @@ public static class AgentHarnesses
 
     // Kiro standalone v1 hook manifest (~/.kiro/hooks/brimdeck.json).
     private static readonly AgentPlugin KiroPlugin = new(
-        "{\n  \"version\": \"v1\",\n  \"_managedBy\": \"brimdeck\",",
+        "{\n  \"version\": \"v1\",\n  \"_managedBy\": \"orbit\",",
         brim =>
         {
             string cmd = EscapeJsonString(FormatCommandLine(["hook", AgentHookFormats.Kiro], HookCommandStyle.Cmd, brim));
-            return "{\n  \"version\": \"v1\",\n  \"_managedBy\": \"brimdeck\",\n  \"hooks\": [\n"
-                + $"    {{ \"name\": \"brimdeck-pre-tool\", \"trigger\": \"PreToolUse\", \"action\": {{ \"type\": \"command\", \"command\": \"{cmd}\" }}, \"timeout\": {WaitingTimeoutSeconds}, \"enabled\": true }},\n"
-                + $"    {{ \"name\": \"brimdeck-post-tool\", \"trigger\": \"PostToolUse\", \"action\": {{ \"type\": \"command\", \"command\": \"{cmd}\" }}, \"timeout\": 10, \"enabled\": true }},\n"
-                + $"    {{ \"name\": \"brimdeck-stop\", \"trigger\": \"Stop\", \"action\": {{ \"type\": \"command\", \"command\": \"{cmd}\" }}, \"timeout\": 10, \"enabled\": true }}\n"
+            return "{\n  \"version\": \"v1\",\n  \"_managedBy\": \"orbit\",\n  \"hooks\": [\n"
+                + $"    {{ \"name\": \"orbit-pre-tool\", \"trigger\": \"PreToolUse\", \"action\": {{ \"type\": \"command\", \"command\": \"{cmd}\" }}, \"timeout\": {WaitingTimeoutSeconds}, \"enabled\": true }},\n"
+                + $"    {{ \"name\": \"orbit-post-tool\", \"trigger\": \"PostToolUse\", \"action\": {{ \"type\": \"command\", \"command\": \"{cmd}\" }}, \"timeout\": 10, \"enabled\": true }},\n"
+                + $"    {{ \"name\": \"orbit-stop\", \"trigger\": \"Stop\", \"action\": {{ \"type\": \"command\", \"command\": \"{cmd}\" }}, \"timeout\": 10, \"enabled\": true }}\n"
                 + "  ]\n}\n";
         });
 
@@ -354,7 +355,7 @@ public static class AgentHarnesses
             p => [Path.Combine(p.Under("CODEX_HOME", ".codex"), "config.toml"), Path.Combine(p.Under("CODEX_HOME", ".codex"), "sessions")],
             // Codex runs a hook's command through PowerShell (seen in its CLI and app, 2026-11-28): a quoted path alone is a string.
             HookFileShape.Nested, HookCommandStyle.PowerShell, CodexHooks, Approvals: true, Questions: false,
-            AfterInstall: [() => Loc.T("在 Codex 中输入 /hooks（桌面版在“设置 › 钩子”），审阅并信任 BrimDeck 的 Hooks。", "In Codex, enter /hooks (desktop app: Settings › Hooks), then review and trust BrimDeck’s hooks.")],
+            AfterInstall: [() => Loc.T("在 Codex 中输入 /hooks（桌面版在“设置 › 钩子”），审阅并信任 Orbit 的 Hooks。", "In Codex, enter /hooks (desktop app: Settings › Hooks), then review and trust Orbit’s hooks.")],
             // Its question (request_user_input, in plan mode) only reaches a hook that cannot answer it.
             Forms: [new(null, AgentAnswer.Choice, AgentAnswer.Notice, () => Loc.T("计划模式下提问时岛上显示提醒，需在 Codex 中回答", "The island tells you when it asks in plan mode; answer in Codex"))]),
         new("antigravity", "Antigravity", AgentHookFormats.Antigravity, () => Loc.T("桌面版、IDE、命令行", "Desktop app, IDE, CLI"),
@@ -367,7 +368,7 @@ public static class AgentHarnesses
             p => [Path.Combine(p.Local, "Programs", "cursor", "Cursor.exe"), Path.Combine(p.Home, ".cursor", "cli-config.json"), Path.Combine(p.Home, ".cursor", "hooks.json"), Path.Combine(p.EditorData("Cursor"), "User", "globalStorage", "state.vscdb"), .. p.OnPath("cursor-agent.cmd"), .. p.OnPath("cursor-agent.exe"), .. p.OnPath("cursor.cmd")],
             HookFileShape.Flat, HookCommandStyle.PowerShell, CursorHooks, Approvals: true, Questions: false, Versioned: true),
         new("copilot", "GitHub Copilot", AgentHookFormats.Copilot, () => Loc.T("Copilot 桌面版、CLI、VS Code", "Copilot app, CLI, VS Code"),
-            p => Path.Combine(p.Under("COPILOT_HOME", ".copilot"), "hooks", "brimdeck.json"),
+            p => Path.Combine(p.Under("COPILOT_HOME", ".copilot"), "hooks", "orbit.json"),
             p => [Path.Combine(p.Under("COPILOT_HOME", ".copilot"), "hooks"), p.Under("COPILOT_HOME", ".copilot"), Path.Combine(p.EditorData("Code"), "User", "globalStorage", "github.copilot-chat"), Path.Combine(p.EditorData("Code - Insiders"), "User", "globalStorage", "github.copilot-chat"), .. p.OnPath("copilot.exe"), .. p.OnPath("copilot.cmd")],
             HookFileShape.Flat, HookCommandStyle.PowerShell, CopilotHooks, Approvals: true, Questions: false, Versioned: true, CopilotFormat: true,
             AfterInstall: [() => Loc.T("请新建 Copilot 会话。VS Code 的 Copilot 模式会自动读取钩子，本地模式可在 chat.hookFilesLocations 中加入 ~/.copilot/hooks。", "Start a new Copilot session. VS Code Copilot sessions load user hooks automatically. For Local sessions, add ~/.copilot/hooks to chat.hookFilesLocations.")]),
@@ -384,7 +385,7 @@ public static class AgentHarnesses
             p => [Path.Combine(p.Home, ".augment"), .. p.OnPath("auggie.cmd"), .. p.OnPath("auggie.exe")],
             HookFileShape.Nested, HookCommandStyle.Shell, AugmentHooks, Approvals: true, Questions: false, Async: false, TimeoutInMilliseconds: true),
         new("kiro", "Kiro", AgentHookFormats.Kiro, () => Loc.T("编辑器、命令行", "Editor, CLI"),
-            p => Path.Combine(p.Under("KIRO_HOME", ".kiro"), "hooks", "brimdeck.json"),
+            p => Path.Combine(p.Under("KIRO_HOME", ".kiro"), "hooks", "orbit.json"),
             p => [p.Under("KIRO_HOME", ".kiro"), Path.Combine(p.EditorData("Kiro"), "User", "globalStorage", "state.vscdb"), .. p.OnPath("kiro.cmd"), .. p.OnPath("kiro.exe")],
             HookFileShape.PluginFile, HookCommandStyle.Cmd, [], Approvals: true, Questions: false, Plugin: KiroPlugin),
         ClaudeLike("codeagent", "CodeAgent", () => Loc.T("命令行", "CLI"), ".cac", "CODEAGENT3_CONFIG_DIR",
@@ -493,7 +494,7 @@ public static class AgentHarnesses
         string trimmed = path.Trim().Trim('"', '\'');
         if (trimmed.Length == 0) return false;
         string name = Path.GetFileName(trimmed.Replace('/', '\\'));
-        return name.Equals("brim.exe", StringComparison.OrdinalIgnoreCase) || name.Equals("brim", StringComparison.OrdinalIgnoreCase);
+        return name.Equals("orbit-cli.exe", StringComparison.OrdinalIgnoreCase) || name.Equals("orbit-cli", StringComparison.OrdinalIgnoreCase);
     }
 
     private static string QuotePosix(string value)
@@ -893,7 +894,7 @@ internal static class TomlHooks
 // (<file>.brimdeck-backup); a file that is not JSON is left as it is.
 public static class AgentHookFiles
 {
-    public const string BackupSuffix = ".brimdeck-backup";
+    public const string BackupSuffix = ".orbit-backup";
 
     // brim as a tool that runs its hooks through Git Bash or cmd is given it: a path with spaces in its short form where the
     // volume has short names, which no shell needs to quote (a tool may hand cmd the quotes escaped, which cmd does not read).
@@ -957,14 +958,14 @@ public static class AgentHookFiles
             if (text is null && missingIsDone) return null;
             // The settings page shows the file's path beside the reason.
             if (change(text) is not { } changed)
-                return plugin ? Loc.T("同名文件不是 BrimDeck 写入的，BrimDeck 没有修改它。", "A file of the same name that BrimDeck did not write was left as it is.")
-                    : emptyGoes ? Loc.T("设置文件的格式无法识别，BrimDeck 没有修改它。", "The settings file is in a form BrimDeck does not know, so BrimDeck left it as it is.")
-                    : Loc.T("设置文件不是有效的 JSON，BrimDeck 没有修改它。", "The settings file is not valid JSON, so BrimDeck left it as it is.");
+                return plugin ? Loc.T("同名文件不是 Orbit 写入的，Orbit 没有修改它。", "A file of the same name that Orbit did not write was left as it is.")
+                    : emptyGoes ? Loc.T("设置文件的格式无法识别，Orbit 没有修改它。", "The settings file is in a form Orbit does not know, so Orbit left it as it is.")
+                    : Loc.T("设置文件不是有效的 JSON，Orbit 没有修改它。", "The settings file is not valid JSON, so Orbit left it as it is.");
             if (changed == text) return null;
             if ((plugin || emptyGoes) && changed.Length == 0) { if (text is not null) File.Delete(file); return null; }
             Directory.CreateDirectory(Path.GetDirectoryName(file)!);
             if (text is not null && !plugin && !File.Exists(file + BackupSuffix)) File.Copy(file, file + BackupSuffix);
-            string temporary = file + ".brimdeck-tmp";
+            string temporary = file + ".orbit-tmp";
             File.WriteAllText(temporary, changed, new System.Text.UTF8Encoding(false));
             File.Move(temporary, file, overwrite: true);
             return null;

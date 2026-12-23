@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Text.Json;
 
 namespace BrimDeck.Core.Agents;
@@ -15,9 +16,9 @@ namespace BrimDeck.Core.Agents;
 //   one line "question → answer" for each question, then its guidance line.
 public static class CommandCodeMod
 {
-    public const string FileName = "brimdeck.ts";
+    public const string FileName = "orbit.ts";
     // The first line of the file: how BrimDeck knows the file is its own, to update or delete it.
-    public const string Marker = "// BrimDeck mod for Command Code";
+    public const string Marker = "// Orbit mod for Command Code";
 
     public static readonly AgentPlugin Plugin = new(Marker, Text);
 

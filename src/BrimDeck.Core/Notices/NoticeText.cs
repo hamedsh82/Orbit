@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Globalization;
 
 namespace BrimDeck.Core.Notices;
@@ -72,6 +73,6 @@ public static class NoticeText
     public static string OriginName(NoticeOrigin origin, string? distro) => origin switch
     {
         NoticeOrigin.Windows => "Windows", NoticeOrigin.Wsl => "WSL" + (distro is { Length: > 0 } ? " · " + distro : ""),
-        NoticeOrigin.Cli => "brim-notify" + (distro is { Length: > 0 } ? " · " + distro : ""), _ => "BrimDeck"
+        NoticeOrigin.Cli => "orbit-cli-notify" + (distro is { Length: > 0 } ? " · " + distro : ""), _ => "Orbit"
     };
 }

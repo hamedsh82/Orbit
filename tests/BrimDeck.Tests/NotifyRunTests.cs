@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Diagnostics;
 using System.Text;
 using BrimDeck.Protocol;
@@ -18,19 +19,19 @@ internal static class NotifyRunTests
     {
         var files = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
         {
-            @"C:\BrimDeck\git.exe", @"C:\tools\git.exe", @"C:\scripts\build.bat", @"C:\scripts\tool.py", @"C:\work\make.exe", @"C:\work\run.cmd"
+            @"C:\Orbit\git.exe", @"C:\tools\git.exe", @"C:\scripts\build.bat", @"C:\scripts\tool.py", @"C:\work\make.exe", @"C:\work\run.cmd"
         };
         const string path = @"C:\tools;relative\dir;""C:\scripts"";;", pathExt = ".COM;.EXE;.BAT;.CMD";
         string? Find(string name, string p = path, string? skip = null) => WindowsPrograms.Find(name, p, pathExt, files.Contains, skip)?.ToLowerInvariant();
-        check("Program search resolves PATH/PATHEXT/explicit paths, skips BrimDeck folder & relative entries, and rejects wildcards/bare files",
+        check("Program search resolves PATH/PATHEXT/explicit paths, skips Orbit folder & relative entries, and rejects wildcards/bare files",
             Find("git") == @"c:\tools\git.exe" && Find("build") == @"c:\scripts\build.bat" && Find("build.bat") == @"c:\scripts\build.bat"
             && Find("tool.py", @"C:\scripts") == @"c:\scripts\tool.py" && Find(@"C:\work\make") == @"c:\work\make.exe" && Find(@"C:\work\run.cmd") == @"c:\work\run.cmd"
             && Find("make") is null && Find("") is null && Find("g*t") is null
             && WindowsPrograms.Find("x", @"relative", pathExt, name => name.EndsWith(@"relative\x.exe", StringComparison.OrdinalIgnoreCase)) is null
             && WindowsPrograms.Find("tool", @"C:\scripts", pathExt, name => name == @"C:\scripts\tool") is null
-            && Find("git", @"C:\BrimDeck;C:\tools", @"C:\BrimDeck\") == @"c:\tools\git.exe"
-            && Find("git", @"""C:\BrimDeck\"";C:\tools", @"C:\brimdeck") == @"c:\tools\git.exe"
-            && Find("git", @"C:\BrimDeck;C:\tools") == @"c:\brimdeck\git.exe");
+            && Find("git", @"C:\Orbit;C:\tools", @"C:\Orbit\") == @"c:\tools\git.exe"
+            && Find("git", @"""C:\Orbit\"";C:\tools", @"C:\orbit") == @"c:\tools\git.exe"
+            && Find("git", @"C:\Orbit;C:\tools") == @"c:\orbit\git.exe");
 
         check("Direct-run executables vs cmd scripts and reparsing builtins (call/start refused)",
             WindowsPrograms.RunsDirectly(@"C:\tools\git.exe") && WindowsPrograms.RunsDirectly(@"C:\x\a.COM")
@@ -50,7 +51,7 @@ internal static class NotifyRunTests
     private static void CmdThroughCmd(Action<string, bool> check)
     {
         if (!OperatingSystem.IsWindows()) return;
-        var folder = Path.Combine(Path.GetTempPath(), "BrimDeck-wsl2-" + Guid.NewGuid().ToString("N"));
+        var folder = Path.Combine(Path.GetTempPath(), "Orbit-wsl2-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(folder);
         try
         {
@@ -102,7 +103,7 @@ internal static class NotifyRunTests
         Console.SetError(TextWriter.Null);
         try
         {
-            check("brim-notify exit codes: unreachable, refused, delivered, filtered",
+            check("orbit-cli-notify exit codes: unreachable, refused, delivered, filtered",
                 NotifyCli.Report(null, "x") == NotifyCli.Unreachable && NotifyCli.Report(NoticeProtocol.Reply(NoticeResults.Rejected, "bad-time"), "x") == NotifyCli.Refused
                 && NotifyCli.Report(NoticeProtocol.Reply(NoticeResults.Accepted), "x") == 0 && NotifyCli.Report(NoticeProtocol.Reply(NoticeResults.Filtered), "x") == 0);
         }

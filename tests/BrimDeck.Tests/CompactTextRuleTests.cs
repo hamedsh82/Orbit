@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using System.Text.RegularExpressions;
 using BrimDeck.Core;
 
@@ -71,7 +72,7 @@ static class CompactTextRuleTests
             lineCheck.Contains("Allowed = CompactText.Tolerance", StringComparison.Ordinal));
         var unknown = Enum.GetValues<CompactPart>().Where(part => !Measured.ContainsKey(part)).ToList();
         var missing = Measured.Where(part => !lineCheck.Contains(part.Value, StringComparison.Ordinal)).Select(part => part.Key).ToList();
-        check("Collapsed row text: every part of the row is measured by the line check (tests/BrimDeck.IslandChecks, \"line\")" + (unknown.Count + missing.Count > 0
+        check("Collapsed row text: every part of the row is measured by the line check (tests/Orbit.IslandChecks, \"line\")" + (unknown.Count + missing.Count > 0
             ? $" ({string.Join(", ", unknown.Concat(missing))}: build it in CompactLineChecks.Parts and enter it in CompactTextRuleTests.Measured)" : ""),
             unknown.Count == 0 && missing.Count == 0);
     }

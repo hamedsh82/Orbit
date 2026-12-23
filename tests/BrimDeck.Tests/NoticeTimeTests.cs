@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 using BrimDeck.Core;
 using BrimDeck.Core.Notices;
 using BrimDeck.Protocol;
@@ -79,7 +80,7 @@ internal static class NoticeTimeTests
 
         var back = NoticeProtocol.Deserialize(NoticeProtocol.Serialize(new NoticeMessage { Kind = "event", At = "15:00", LeadMs = 600000, Until = "16:00", Stop = false }));
         var mail = FreedesktopNotifications.ToNotice(["thunderbird", 0u, "", "New mail", "From Ann", new List<object>(), new Dictionary<object, object> { ["category"] = new DBusVariant("s", "email.arrived") }, -1], 1);
-        check("Wire & CLI: round-trips time fields, maps D-Bus email.arrived, and parses brim-notify timer/stopwatch/event/stop/--kind",
+        check("Wire & CLI: round-trips time fields, maps D-Bus email.arrived, and parses orbit-cli-notify timer/stopwatch/event/stop/--kind",
             back is { Kind: "event", At: "15:00", LeadMs: 600000, Until: "16:00", Stop: false } && mail is { Kind: NoticeTimes.Mail, Category: "message" }
             && NotifyCommandLine.Parse(["timer", "25m", "番茄"]).Message is { Kind: "countdown", InMs: 1_500_000, Title: "番茄" }
             && NotifyCommandLine.Parse(["timer", "--at", "15:30", "开会", "-r", "meet"]).Message is { At: "15:30", ReplaceId: "meet" }
@@ -119,7 +120,7 @@ internal static class NoticeTimeTests
             && NoticeClock.Advance(slept, TimeNow.AddMinutes(12)) == TimeNow.AddMinutes(10) && slept.Stage == 2);
     }
 
-    private static NoticeInput Timed(NoticeMessage message, DateTimeOffset now, string source = "brim-notify")
+    private static NoticeInput Timed(NoticeMessage message, DateTimeOffset now, string source = "orbit-cli-notify")
     {
         message.AppName ??= source;
         message.EventId ??= Guid.NewGuid().ToString("N");
@@ -156,7 +157,7 @@ internal static class NoticeTimeTests
             && hub.Receive(Timed(new NoticeMessage { Kind = "stopwatch", Stop = true, ReplaceId = "tea" }, TimeNow, "quiet"), TimeNow).Receipt == NoticeReceipt.Filtered
             && keptBeforeDue && !keeper.Notices.Contains(week));
 
-        var root = Path.Combine(Path.GetTempPath(), "BrimDeck-TimeTests-" + Guid.NewGuid().ToString("N"));
+        var root = Path.Combine(Path.GetTempPath(), "Orbit-TimeTests-" + Guid.NewGuid().ToString("N"));
         try
         {
             var history = new NoticeHistory(root, new NoticeHistory.PlainProtector());

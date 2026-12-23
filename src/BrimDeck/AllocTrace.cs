@@ -1,3 +1,4 @@
+// Modified by hamedsh82 for Orbit, based on BrimDeck 1.4.3.
 #if MEM_BENCH
 using System.Collections.Concurrent;
 using System.Diagnostics.Tracing;
@@ -17,8 +18,8 @@ internal sealed class AllocTrace : EventListener
 
     internal static void Start()
     {
-        var spec = Environment.GetEnvironmentVariable("BRIMDECK_ALLOC_TRACE");
-        var output = Environment.GetEnvironmentVariable("BRIMDECK_ALLOC_TRACE_OUT");
+        var spec = Environment.GetEnvironmentVariable("ORBIT_ALLOC_TRACE");
+        var output = Environment.GetEnvironmentVariable("ORBIT_ALLOC_TRACE_OUT");
         if (string.IsNullOrWhiteSpace(spec) || string.IsNullOrWhiteSpace(output)) return;
         var parts = spec.Split(',');
         int wait = int.Parse(parts[0]), record = int.Parse(parts[1]);
