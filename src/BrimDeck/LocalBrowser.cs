@@ -205,9 +205,13 @@ public partial class MainWindow
         }
         var mini=LGrid(-1,0,-1,-1,-1,-1);mini.Margin=new(8,7,8,0);
         LP(mini,MusicVisuals.Cover(Library.Cover,36,7,look:Look));
-        var details=new StackPanel{Margin=new Thickness(10,0,5,0)};
-        details.Children.Add(LT(Library.Song?.Title??"Local Music",13,LInk,true));
-        details.Children.Add(LT(_browserStatus!=""?_browserStatus:Library.Song?.Artist??Library.Status,11,LSoft));
+        // Anchor each label to the same physical edge without reversing mixed Persian/Latin text.
+        var details=new StackPanel{Margin=new Thickness(10,0,5,0),FlowDirection=FlowDirection.LeftToRight};
+        var title=LT(Library.Song?.Title??"Local Music",13,LInk,true);
+        var artist=LT(_browserStatus!=""?_browserStatus:Library.Song?.Artist??Library.Status,11,LSoft);
+        title.HorizontalAlignment=artist.HorizontalAlignment=HorizontalAlignment.Left;
+        details.Children.Add(title);
+        details.Children.Add(artist);
         var open=LB(details,"Now Playing",()=>{_browserStatus="";LocalGo("Playing");},0,40);open.HorizontalContentAlignment=HorizontalAlignment.Stretch;LP(mini,open,1);
         var pos=LT("",12,LSoft);_localTick+=()=>pos.Text=LocalCatalog.Time(Library.Position);LP(mini,pos,2);
         LP(mini,Transport(MediaCommand.Previous,true),3);LP(mini,Transport(MediaCommand.PlayPause,true),4);LP(mini,Transport(MediaCommand.Next,true),5);

@@ -174,6 +174,7 @@ public partial class MainWindow
     private void PanelWheel(object sender, MouseWheelEventArgs e)
     {
         if (Settings.MouseWheel == MouseWheelAction.None || !_expanded || _preview || _detailPopup is not null || ToolbarMenuOpen) return;
+        if (TurnRibbonAtPointer(-e.Delta)) { e.Handled = true; return; }
         if (Settings.MouseWheel == MouseWheelAction.Volume) { WheelVolume(e.Delta); e.Handled = true; return; }
         var shown = DeckPages.Visible(Settings);
         if (shown.Count < 2) return;

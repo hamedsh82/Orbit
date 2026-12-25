@@ -148,6 +148,7 @@ public partial class MainWindow
     // The horizontal wheel: answers whether the panel took it.
     private bool MusicWheelSwipe(int delta)
     {
+        if (TurnRibbonAtPointer(delta)) return true;
         if (!GesturesAllowed || Settings.MusicSwipeLeft == MusicGestureAction.None && Settings.MusicSwipeRight == MusicGestureAction.None
             || !ScreenBounds(Island).Contains(WindowsHost.Cursor())) return false;
         int step = _swipe.Feed(delta, DateTimeOffset.UtcNow);

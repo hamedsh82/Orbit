@@ -32,10 +32,10 @@ public partial class MainWindow
         var size=DeckPages.Size(Settings,CurrentPage);
         if(!IsMusicPage||!LocalActive)return size;
         return _localPage!="Playing"?(Math.Max(690,size.Width),400):
-            (Math.Max(540,size.Width),_localLyrics?400:PlayerHeight);
+            (Math.Max(540,size.Width),_localLyrics?400:PlayerHeight+(Library.Song==null?0:DrawerHeight));
     }
     void SwitchLocal(bool enabled){
-        _localPage="Playing";_localLyrics=false;
+        _localPage="Playing";_localLyrics=_showNext=_showAlbums=false;
         Library.Select(enabled);
         if(IsMusicPage&&_expanded)ShowPage(DeckPage.Music,true);
     }
@@ -45,12 +45,14 @@ public partial class MainWindow
         _musicRenderKey="";
         if(LocalActive){
             var p=Library;
+            bool resizeDrawers=DrawerHeight>0 && IsMusicPage && _expanded && _localPage=="Playing" &&
+                Math.Abs(ContentCanvas.Height-MusicAwareSize().Height)>.5;
             bool shrink=_localLyrics&&!p.ReadingTags&&!p.HasLyrics;
             if(shrink)_localLyrics=false;
             var track=p.Track;
             if(!ReferenceEquals(_visibleLyrics,p.Lines)||p.Status!=_visibleStatus||
                 (_localPage!="Playing"&&(_lastFavorite!=p.Favorite||_lastQueueVersion!=p.Revision)))_localKey="";
-            if(shrink&&IsMusicPage&&_localPage=="Playing"&&_expanded)ShowPage(DeckPage.Music,true);
+            if((shrink||resizeDrawers)&&IsMusicPage&&_localPage=="Playing"&&_expanded)ShowPage(DeckPage.Music,true);
             if(track!=null&&_mediaTrack?.Id=="orbit-cli-local"&&_mediaTrack.SongId==track.SongId&&_mediaTrack.State==track.State&&ReferenceEquals(_mediaCover,p.Cover)){
                 _mediaTrack=track;
                 if(IsMusicPage&&_expanded)RenderLocal();
@@ -122,7 +124,7 @@ public partial class MainWindow
         if(value.TrimStart().FirstOrDefault() is >= '\u0590' and <= '\u08ff')t.FlowDirection=FlowDirection.RightToLeft;
         return t;
     }
-    Button LB(FrameworkElement child,string title,Action click,double width=0,double height=30,bool selected=false){
+    Button LB(FrameworkElement child,string title,Action click,double width=0,double height=30,bool selected=false,bool dimOnPress=true){
         var b=new Button{Content=child,ToolTip=title,Height=height,Cursor=Cursors.Hand,Focusable=false,
             Background=selected?LWash:Brushes.Transparent,BorderThickness=new(0),Padding=new(0),
             HorizontalContentAlignment=HorizontalAlignment.Center,VerticalContentAlignment=VerticalAlignment.Center};
@@ -136,9 +138,11 @@ public partial class MainWindow
         b.Template=new ControlTemplate(typeof(Button)){VisualTree=outer};
         AutomationProperties.SetName(b,title);
         b.FocusVisualStyle=null;
-        b.PreviewMouseLeftButtonDown+=(_,_)=>b.Opacity=.65;
-        b.LostMouseCapture+=(_,_)=>b.Opacity=1;
-        b.PreviewMouseLeftButtonUp+=(_,_)=>b.Opacity=1;
+        if (dimOnPress) {
+            b.PreviewMouseLeftButtonDown+=(_,_)=>b.Opacity=.65;
+            b.LostMouseCapture+=(_,_)=>b.Opacity=1;
+            b.PreviewMouseLeftButtonUp+=(_,_)=>b.Opacity=1;
+        }
         b.Click+=(_,_)=>click();
         return b;
     }
@@ -165,7 +169,7 @@ public partial class MainWindow
             icon=new Viewbox{Width=size,Height=size,Child=canvas};
         }
         var result=LB(icon,title,click,width,Math.Max(29,size+9));
-        if(on&&name=="lyrics")result.Background=LWash;
+
         return result;
     }
     Button Transport(MediaCommand cmd,bool mini=false){
@@ -202,21 +206,34 @@ public partial class MainWindow
         _localKey=key;_localTick=null;_localUpdate=null;_musicEqualizer=null;_musicSeek=null;
         _musicTitle?.SetScrolling(false);_musicTitle=null;
         MusicContent.Margin=new Thickness(18,6,18,14);
-        MusicContent.Children.Clear();
+        if (_localPage != "Playing" || !_showAlbums || Library.Song == null) _albumRibbon = null;
+        if (_localPage != "Playing" || !_showNext || Library.Song == null) _queueRibbon = null;
+        // Metadata and artwork arrive separately. Keep the two ribbons in the same
+        // live visual tree across both updates so their text never unloads.
+        bool retain = _localPage=="Playing" && Library.Song != null && _drawerArea != null &&
+            _playerGrid?.Parent == MusicContent && _playerTheme == Look.Generation;
+        if (!retain) {
+            ReleaseDrawerHost();
+            MusicContent.Children.Clear();
+        }
         var body=_localPage=="Playing"?NowLocal():LocalBrowser();
         body.SnapsToDevicePixels=true;
         TextOptions.SetTextFormattingMode(body,TextFormattingMode.Display);
         TextOptions.SetTextRenderingMode(body,TextRenderingMode.Grayscale);
-        MusicContent.Children.Add(body);
+        if (!retain) MusicContent.Children.Add(body);
         _localTick?.Invoke();
     }
     FrameworkElement NowLocal(){
         var p=Library;
-        var root=new Grid();
-        root.RowDefinitions.Add(new(){Height=new GridLength(1,GridUnitType.Star)});
+        // Toolbar, outer margins and transport have fixed heights. Only the bottom slot changes.
+        var root=_playerGrid ??= new Grid { VerticalAlignment=VerticalAlignment.Top, ClipToBounds=true };
+        _playerTheme = Look.Generation;
+        for (int i = root.Children.Count - 1; i >= 0; --i)
+            if (root.Children[i] != _drawerArea) root.Children.RemoveAt(i);
+        root.RowDefinitions.Clear();
+        root.RowDefinitions.Add(new(){Height=new GridLength(PlayerHeight-40-20-44)});
+        root.RowDefinitions.Add(new(){Height=new GridLength(44)});
         root.RowDefinitions.Add(new(){Height=GridLength.Auto});
-        var lyricRow=new RowDefinition{Height=new GridLength(0)};
-        root.RowDefinitions.Add(lyricRow);
         var song=p.Song;
         if(song==null){
             var empty=new StackPanel{VerticalAlignment=VerticalAlignment.Center};
@@ -253,20 +270,24 @@ public partial class MainWindow
         };
         cover.PreviewMouseRightButtonUp+=(_,e)=>e.Handled=true;
         details.Children.Add(title);
-        void Link(string text,Action go,double pt){
-            var b=LB(LT(text,pt,pt>=14?LSoft:UI.Brush(Look.Tertiary)),text,go,0,pt+6);b.HorizontalContentAlignment=HorizontalAlignment.Stretch;details.Children.Add(b);
+        if (!string.IsNullOrWhiteSpace(song.Artist))
+        {
+            var artist = LB(LT(song.Artist, 14, LSoft), song.Artist,
+                () => Browse("Artists", song.Artists.FirstOrDefault() ?? song.Artist), 0, 20);
+            artist.HorizontalContentAlignment = HorizontalAlignment.Stretch;
+            details.Children.Add(artist);
         }
-        Link(song.Artist,()=>Browse("Artists",song.Artists.FirstOrDefault()??song.Artist),14);
-        Link(song.Album,()=>Browse("Albums",song.AlbumKey),12);
         details.Children.Add(LocalTimeline(song));
         LP(head,details,1);LP(root,head);
         var strip=LGrid(0,-1,0);
         var left=LH();left.Children.Add(Symbol("library","Library",()=>LocalGo("Library"),false,35,18));
+        MusicDrawers(root,left);
         if(p.HasLyrics){
             var words=LyricPanel();
             LP(root,words,0,2);
             var toggle=Symbol("lyrics","Lyrics",()=>{
                 _localLyrics=!_localLyrics;
+                if(_localLyrics)_showNext=_showAlbums=false;
                 ShowPage(DeckPage.Music,true);
                 _localUpdate?.Invoke();
             },_localLyrics,35,18);
@@ -275,26 +296,21 @@ public partial class MainWindow
             void UpdateWords(){
                 bool visible=_localLyrics;
                 // The rest of the view keeps the exact same available height on both sides of the transition.
-                double extra=visible?Math.Max(0,ContentCanvas.Height-PlayerHeight):0;
-                if(lyricRow.Height.Value!=extra)lyricRow.Height=new GridLength(extra);
-                if(previous==visible)return;
-                previous=visible;
-                words.Visibility=visible?Visibility.Visible:Visibility.Collapsed;
-                toggle.Background=visible?LWash:Brushes.Transparent;
+                if (visible) words.Height = Math.Max(0, ContentCanvas.Height - PlayerHeight);
+                if (previous == visible) return;
+                RevealMusicPane(words, visible, previous.HasValue);
+                previous = visible;
                 if(toggle.Content is Viewbox {Child:Canvas glyph} && glyph.Children[0] is System.Windows.Shapes.Path path)
                     path.Stroke=visible?LActive:LSoft;
-                if(visible&&Animates){
-                    words.BeginAnimation(OpacityProperty,new DoubleAnimation(0,1,TimeSpan.FromMilliseconds(270)){
-                        BeginTime=TimeSpan.FromMilliseconds(45),EasingFunction=new SineEase{EasingMode=EasingMode.EaseOut},FillBehavior=FillBehavior.Stop});
-                }
             }
             UpdateWords();_localUpdate+=UpdateWords;
         }
-        left.Children.Add(Symbol("queue","Queue",()=>LocalGo("Queue"),false,35,19));LP(strip,left);
+        LP(strip,left);
         var controls=LH();foreach(var cmd in new[]{MediaCommand.Previous,MediaCommand.PlayPause,MediaCommand.Next})controls.Children.Add(Transport(cmd));
         LP(strip,controls,1);
         var right=LH();right.HorizontalAlignment=HorizontalAlignment.Right;
         if(p.Status!=""){var warn=LT(p.Status,11,LSoft);warn.MaxWidth=78;warn.ToolTip=p.Status;right.Children.Add(warn);}
+
         right.Children.Add(LocalMode(false));right.Children.Add(LocalMode(true));LP(strip,right,2);LP(root,strip,0,1);
 
         return root;

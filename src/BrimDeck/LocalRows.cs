@@ -50,8 +50,8 @@ public partial class MainWindow
         return rows;
     }
     static readonly SemaphoreSlim _imageSlots=new(3);
-    FrameworkElement LocalThumb(LocalSong? song,string? custom=null){
-        var host=new Grid{Width=34,Height=34,Margin=new(3,0,9,0)};LP(host,MusicVisuals.Cover(null,34,6,look:Look));
+    FrameworkElement LocalThumb(LocalSong? song,string? custom=null,double size=34,double? corner=null){
+        var host=new Grid{Width=size,Height=size,Margin=new(3,0,9,0)};LP(host,MusicVisuals.Cover(null,size,corner??size*.175,look:Look));
         host.Loaded+=async (_,_)=>{
             if(host.Tag!=null)return;
             await _imageSlots.WaitAsync();
@@ -61,7 +61,7 @@ public partial class MainWindow
                     if(custom!=null)try{if(new FileInfo(custom).Length<24000000)return LocalCatalog.Decode(File.ReadAllBytes(custom),88);}catch{}
                     return song!=null?Library.Artwork(song,88):null;
                 });
-                if(img!=null){host.Children.Clear();LP(host,MusicVisuals.Cover(img,34,6,look:Look));host.Tag=true;}
+                if(img!=null){host.Children.Clear();LP(host,MusicVisuals.Cover(img,size,corner??size*.175,look:Look));host.Tag=true;}
             }catch{}finally{_imageSlots.Release();}
         };
         return host;

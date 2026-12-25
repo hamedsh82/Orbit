@@ -1442,13 +1442,12 @@ public partial class MainWindow : Window
         Island.BorderThickness = new Thickness(0);
         // On a side edge the page keeps its width as well (MainWindow.Edge.cs).
         if (across) ExpandedContent.Width = _pageWidth;
-        ExpandedContent.Height = pageHeight;
+        SetPageViewport(pageHeight, expanded && wasExpanded && !instant && Animates && !_preview);
         // The page and its header start headerExtra below the panel's top edge. The header row keeps its own height, so its
         // controls keep their size tier. Collapsing keeps the offset the content had, so it fades out without moving.
         if (expanded) ExpandedContent.Margin = new Thickness(0, headerExtra, 0, 0);
         // Lay out in device-independent pixels. Column typography adapts to its available space.
         ContentCanvas.Width = _pageWidth;
-        ContentCanvas.Height = pageHeight;
         // Prepare the focus before the first frame. The retained list waits for the height track to finish.
         if (expanded && !wasExpanded && !_preview && CurrentPage == DeckPage.Notices && _app.Notices is not null)
         {

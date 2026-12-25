@@ -684,8 +684,8 @@ public partial class MainWindow
         ShowPageContent(DeckPage.Music);
         SyncMusicWash();
         ModelToolbar.Visibility = Visibility.Collapsed; ApplicationPages.Visibility = Visibility.Collapsed; ClockLabel.Visibility = Visibility.Visible;
-        if(LocalActive){ReleaseVolume();RenderLocal();return;}
-        _localKey="";_localTick=null;_localUpdate=null;
+        if(LocalActive){ReleaseVolume();ApplyPageHeader(PanelHeader.For(40,18));RenderLocal();return;}
+        _localKey="";_localTick=null;_localUpdate=null;_albumRibbon=null;_queueRibbon=null;ReleaseDrawerHost();
         double h = ContentCanvas.Height, w = ContentCanvas.Width;
         var track = _mediaTrack;
         if (_seeking && _seekTrack is { } seeking && track is not null && SameMediaSong(seeking, track))
