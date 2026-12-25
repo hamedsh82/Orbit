@@ -85,8 +85,8 @@
                 <Button x:Name="AIUsageButton" Style="{StaticResource PageIconOnly}" Width="28" Height="24"
                         Click="AIUsage_Click">
                   <Viewbox Width="16" Height="16"><Canvas Width="24" Height="24">
-                    <Path Data="M 4,21 L 4,16 M 9,21 L 9,13 M 14,21 L 14,15 M 19,21 L 19,10 M 3,12 L 9,6 L 14,10 L 21,3 M 16,3 L 21,3 L 21,8"
-                          Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.65" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
+                    <Path Data="M10 7L9.484 8.394C8.808 10.222 8.47 11.136 7.803 11.803C7.136 12.47 6.222 12.808 4.394 13.484L3 14L4.394 14.516C6.222 15.192 7.136 15.53 7.803 16.197C8.47 16.864 8.808 17.778 9.484 19.606L10 21L10.516 19.606C11.192 17.778 11.53 16.864 12.197 16.197C12.864 15.53 13.778 15.192 15.606 14.516L17 14L15.606 13.484C13.778 12.808 12.864 12.47 12.197 11.803C11.53 11.136 11.192 10.222 10.516 8.394Z M18 3L17.779 3.597C17.489 4.381 17.344 4.773 17.058 5.058C16.773 5.344 16.381 5.489 15.597 5.779L15 6L15.597 6.221C16.381 6.511 16.773 6.656 17.058 6.942C17.344 7.227 17.489 7.619 17.779 8.403L18 9L18.221 8.403C18.511 7.619 18.656 7.227 18.942 6.942C19.227 6.656 19.619 6.511 20.403 6.221L21 6L20.403 5.779C19.619 5.489 19.227 5.344 18.942 5.058C18.656 4.773 18.511 4.381 18.221 3.597Z"
+                          Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
                   </Canvas></Viewbox>
                 </Button>
                 <Button x:Name="MusicPageButton" Style="{StaticResource PageIconOnly}" Width="28" Height="24" Margin="1,0,0,0" Click="MusicPage_Click">
@@ -96,7 +96,7 @@
                   <Viewbox Width="16" Height="16"><Canvas Width="24" Height="24"><Path Data="M 2,12.5 H 6.5 L 9.5,5 L 14.5,19 L 17.5,12.5 H 22" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.65" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/></Canvas></Viewbox>
                 </Button>
                 <Button x:Name="ShelfPageButton" Style="{StaticResource PageIconOnly}" Width="28" Height="24" Margin="1,0,0,0" Click="ShelfPage_Click">
-                  <Viewbox Width="16" Height="16"><Canvas Width="24" Height="24"><Path x:Name="ShelfPageIcon" Data="M 8.5,4.5 H 6.5 A 2,2 0 0 0 4.5,6.5 V 19.5 A 2,2 0 0 0 6.5,21.5 H 17.5 A 2,2 0 0 0 19.5,19.5 V 6.5 A 2,2 0 0 0 17.5,4.5 H 15.5 M 9.5,2.5 H 14.5 A 1,1 0 0 1 15.5,3.5 V 5.5 A 1,1 0 0 1 14.5,6.5 H 9.5 A 1,1 0 0 1 8.5,5.5 V 3.5 A 1,1 0 0 1 9.5,2.5 Z M 8.5,11.5 H 15.5 M 8.5,15.5 H 13" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.65" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/></Canvas></Viewbox>
+                  <Viewbox Width="16" Height="16"><Canvas Width="24" Height="24"><Path x:Name="ShelfPageIcon" Data="M10 6H14C16 6 16 5 16 4C16 2 15 2 14 2H10C9 2 8 2 8 4C8 6 9 6 10 6Z M14 22H9C4 22 3 20 3 16V10C3 5.44 4.67 4.2 8 4.02 M16 4.02C19.33 4.2 21 5.43 21 10V15 M21 19V22H18 M15 16L20.96 21.96" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/></Canvas></Viewbox>
                 </Button>
                 <!-- The cloud with the sun fills more of its box than the other pages' icons: drawn at 14 in their 16, its ink's top and
                      bottom meet theirs. -->
@@ -112,8 +112,8 @@
                      box's top right corner, and the bell is cut 1 DIP around it (UpdateNoticeBadge). -->
                 <Button x:Name="NoticesPageButton" Style="{StaticResource PageIconOnly}" Width="28" Height="24" Margin="1,0,0,0" Click="NoticesPage_Click" Visibility="Collapsed">
                   <Grid Width="16" Height="16">
-                    <Path x:Name="NoticesBell" Data="M 2,12.5 H 14 M 3.5,12.5 V 6 A 4.5,4.5 0 0 1 12.5,6 V 12.5 M 6.5,13 A 1.5,1.5 0 0 0 9.5,13" Stretch="None"
-                          Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1"/>
+                    <Path x:Name="NoticesBell" Data="M8.013 1.94C5.807 1.94 4.013 3.733 4.013 5.94V7.867C4.013 8.273 3.84 8.893 3.633 9.24L2.867 10.513C2.393 11.3 2.72 12.173 3.587 12.467C6.46 13.427 9.56 13.427 12.433 12.467C13.24 12.2 13.593 11.247 13.153 10.513L12.387 9.24C12.187 8.893 12.013 8.273 12.013 7.867V5.94C12.013 3.74 10.213 1.94 8.013 1.94Z M6.78 2.133C6.973 1.64 7.453 1.293 8.013 1.293C8.573 1.293 9.053 1.64 9.247 2.133 M10.013 12.707C10.013 13.807 9.113 14.707 8.013 14.707C6.907 14.707 6.013 13.807 6.013 12.707" Stretch="None"
+                          Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
                     <Path x:Name="NoticesBadge" Fill="{DynamicResource PanelAccent}" Visibility="Collapsed" IsHitTestVisible="False">
                       <Path.Data><EllipseGeometry Center="14,2" RadiusX="2" RadiusY="2"/></Path.Data>
                     </Path>
@@ -205,7 +205,7 @@
                       <Viewbox Width="15" Height="15"><Canvas Width="24" Height="24"><Path Data="M 10.5,3.5 A 7,7 0 1 1 10.5,17.5 A 7,7 0 1 1 10.5,3.5 Z M 15.6,15.6 L 21,21" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/></Canvas></Viewbox>
                     </Button>
                   </StackPanel>
-                  <Button x:Name="SettingsButton" Grid.Column="1" VerticalAlignment="Center" Style="{StaticResource PanelSettingsButton}" Content="&#xE713;" FontFamily="{StaticResource FontIconMdl2}" FontSize="16" Click="Settings_Click"/>
+                  <Button x:Name="SettingsButton" Visibility="Collapsed" IsHitTestVisible="False" Grid.Column="1" VerticalAlignment="Center" Style="{StaticResource PanelSettingsButton}" Content="&#xE713;" FontFamily="{StaticResource FontIconMdl2}" FontSize="16" Click="Settings_Click"/>
                 </Grid>
               </Grid>
           </local:ClipGrid>
