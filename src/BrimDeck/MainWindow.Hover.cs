@@ -84,7 +84,7 @@ public partial class MainWindow
         CompactPart.Devices => new(DeckPage.Devices),
         CompactPart.Rings => new(DeckPage.Usage),
         CompactPart.Transfer => new(DeckPage.Clipboard, Files: true),
-        CompactPart.Notices => new(DeckPage.Notices),
+        CompactPart.Notices => new(null),
         CompactPart.Agents => new(DeckPage.Notices),
         CompactPart.Agenda => new(DeckPage.Agenda),
         CompactPart.Weather => new(DeckPage.Weather),

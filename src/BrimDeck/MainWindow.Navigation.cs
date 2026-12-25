@@ -34,12 +34,11 @@ public partial class MainWindow
         DeckPage? hover = part is { Page: { } chosen } && DeckPages.Shown(Settings, chosen) ? chosen : null;
         if (hover is not null && part!.Files && _hotkeyPage is null) _shelfFront = ShelfSide.Files;
         // A page hotkey opens on its page and remembers it, as choosing it on the page switch does (MainWindow.Hotkeys.cs).
-        // Opened from the file transfer's count on the island, the panel opens on the clipboard and file transfer page; from the
-        // unread notices' count, on the notices page; from the planner's part, on the planner page, on today and switched to the
+        // Opened from the file transfer's count on the island, the panel opens on the clipboard and file transfer page; from the planner's part, on the planner page, on today and switched to the
         // kind under the pointer (event, to-dos or note).
         var agendaView = _hotkeyPage is null && DeckPages.Shown(Settings, DeckPage.Agenda) ? PointerAgendaView() : null;
         var wanted = _hotkeyPage ?? hover ?? (DeckPages.Shown(Settings, DeckPage.Clipboard) && OpensOnTransfer() ? DeckPage.Clipboard : (DeckPage?)null)
-            ?? (DeckPages.Shown(Settings, DeckPage.Notices) && (PointerOnNotices() || PointerOnAgents()) ? DeckPage.Notices : (DeckPage?)null)
+            ?? (DeckPages.Shown(Settings, DeckPage.Notices) && PointerOnAgents() ? DeckPage.Notices : (DeckPage?)null)
             ?? (agendaView is not null ? DeckPage.Agenda : (DeckPage?)null) ?? DeckPages.Opening(Settings.DefaultPage) ?? _page;
         if (wanted == DeckPage.Agenda && agendaView is { } view) OpenAgendaFromStrip(view);
         if (wanted != _page && DeckPages.Shown(Settings, wanted)) SelectPage(wanted, remember: _hotkeyPage is not null);
