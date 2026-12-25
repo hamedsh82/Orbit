@@ -48,8 +48,8 @@ public partial class MainWindow
     private const int LyricTranslationRows = 2;
     private TextAlignment _lyricAlign;
     // A line change's move, in milliseconds.
-    private const int LyricMove = 320;
-    private static readonly CubicEase LyricSlideEase = Freeze(new CubicEase { EasingMode = EasingMode.EaseInOut });
+    private const int LyricMove = 405;
+    private static readonly SineEase LyricSlideEase = Freeze(new SineEase { EasingMode = EasingMode.EaseInOut });
     private static readonly SineEase LyricFadeEase = Freeze(new SineEase { EasingMode = EasingMode.EaseInOut });
     private static T Freeze<T>(T value) where T : Freezable { value.Freeze(); return value; }
     // The equalizer at the top right of the column layout (MusicColumns): whether text from a height of the area down to another
@@ -122,18 +122,22 @@ public partial class MainWindow
 
     private TextBlock LyricNeighbor(Brush brush, double size, double lineHeight, TextAlignment align)
     {
-        var block = new BrowserLabel
+        var block = new TextBlock
         {
             FontSize = size,
             Foreground = brush,
             Height = lineHeight,
             LineHeight = lineHeight,
             LineStackingStrategy = LineStackingStrategy.BlockLineHeight,
-            TextAlignment = align,
+            TextAlignment = TextAlignment.Left,
+            FlowDirection = FlowDirection.RightToLeft,
+            FontFamily = PlannerType.Face,
+            FontWeight = FontWeights.Medium,
             TextWrapping = TextWrapping.NoWrap,
             TextTrimming = TextTrimming.CharacterEllipsis,
             VerticalAlignment = VerticalAlignment.Center,
         };
+        PlannerType.Smooth(block);
         return block;
     }
 
@@ -148,7 +152,7 @@ public partial class MainWindow
         _lyricDimLine = c.LyricLine; _lyricDimFont = c.Lyric;
         _lyricTransFont = _lyricDimFont; _lyricTransLine = _lyricDimLine;
         _lyricCurLine = currentLine; _lyricCurFont = currentFont;
-        _lyricAlign = align;
+        _lyricAlign = TextAlignment.Right;
         _lyricViewHeight = Math.Max(currentLine, height);
         // Keep a row for the translation even while the current line is a credit or a pause.
         _lyricBilingual = Settings.MusicLyricsTranslation && _lyrics.HasTranslations && _lyricViewHeight >= currentLine + _lyricTransLine;
@@ -162,6 +166,14 @@ public partial class MainWindow
         _lyricLeaving = null;
 
         _lyricView = new ClipGrid { ClipToBounds = true };
+        if (others > 0) {
+            double fade = Math.Min(.15, _lyricDimLine * .75 / _lyricViewHeight);
+            _lyricView.OpacityMask = new LinearGradientBrush(new GradientStopCollection {
+                new(_lyricBeforeCount > 0 ? Colors.Transparent : Colors.Black, 0),
+                new(Colors.Black, fade), new(Colors.Black, 1 - fade),
+                new(_lyricAfterCount > 0 ? Colors.Transparent : Colors.Black, 1)
+            }, 90);
+        }
         _lyricView.SizeChanged += (_, e) => { if (e.WidthChanged) FitLyricCurrentHost(); };
         _lyricView.Children.Add(_lyricStack = NewLyricStack(out _lyricShift, out _lyricCurrShift, out _lyricRest, out _lyricRestShift));
         var view = new ClipBorder
@@ -195,8 +207,7 @@ public partial class MainWindow
         {
             FontSize = _lyricCurFont,
             Height = _lyricCurLine,
-            FontWeight = FontWeights.SemiBold,
-            CenterWhenFits = _lyricAlign == TextAlignment.Center,
+            LyricFace = true, FontWeight = FontWeights.Medium, CenterWhenFits = false,
             Wrap = true,
             WrapLines = _lyricWrapLines,
             ScrollAllowed = false,
@@ -217,7 +228,7 @@ public partial class MainWindow
             FontSize = _lyricTransFont,
             Height = 0,
             Foreground = _lyricCurrent.Foreground,
-            CenterWhenFits = _lyricAlign == TextAlignment.Center,
+            LyricFace = true, FontWeight = FontWeights.Medium, CenterWhenFits = false,
             Wrap = true,
             ScrollAllowed = false,
             Backdrop = Look.MarqueeBackdrop,
@@ -225,7 +236,12 @@ public partial class MainWindow
             PanelLayer = PanelLayerOn,
             Visibility = Visibility.Collapsed,
         };
-        if (_lyricTranslation is not null) currentHost.Children.Add(_lyricTranslation);
+        PlannerType.Smooth(_lyricCurrent);
+        if (_lyricTranslation is not null)
+        {
+            PlannerType.Smooth(_lyricTranslation);
+            currentHost.Children.Add(_lyricTranslation);
+        }
         stack.Children.Add(new Decorator { Child = currentHost, RenderTransform = currentShift });
         restShift = new TranslateTransform();
         rest = new ClipStack();
@@ -384,8 +400,8 @@ public partial class MainWindow
         bool instrumental = _lyrics.Instrumental && _lyrics.Lines.Count == 0;
         if (instrumental || !Settings.MusicLyricsTranslation || !_lyrics.HasTranslations)
         {
-            var text = UI.Line(instrumental ? "♪" : string.Join("\n", _lyrics.Lines.Select(lyric => lyric.Text)), font, Look.Secondary);
-            text.TextWrapping = TextWrapping.Wrap; text.TextAlignment = align;
+            var text = PlannerType.Words(instrumental ? "♪" : string.Join("\n", _lyrics.Lines.Select(lyric => lyric.Text)), font, line, Look.Secondary);
+            text.TextWrapping = TextWrapping.Wrap; text.TextAlignment = TextAlignment.Left;
             text.LineHeight = line; text.LineStackingStrategy = LineStackingStrategy.BlockLineHeight;
             return text;
         }
@@ -394,13 +410,13 @@ public partial class MainWindow
         double transLine = Math.Round(line * .9, MidpointRounding.AwayFromZero);
         foreach (var lyric in _lyrics.Lines)
         {
-            var text = UI.Line(lyric.Text, font, Look.Secondary);
-            text.TextWrapping = TextWrapping.Wrap; text.TextAlignment = align;
+            var text = PlannerType.Words(lyric.Text, font, line, Look.Secondary);
+            text.TextWrapping = TextWrapping.Wrap; text.TextAlignment = TextAlignment.Left;
             text.LineHeight = line; text.LineStackingStrategy = LineStackingStrategy.BlockLineHeight;
             panel.Children.Add(text);
             if (lyric.Translation.Length == 0) continue;
-            var trans = UI.Line(lyric.Translation, transFont, Look.Secondary);
-            trans.TextWrapping = TextWrapping.Wrap; trans.TextAlignment = align;
+            var trans = PlannerType.Words(lyric.Translation, transFont, transLine, Look.Secondary);
+            trans.TextWrapping = TextWrapping.Wrap; trans.TextAlignment = TextAlignment.Left;
             trans.LineHeight = transLine; trans.LineStackingStrategy = LineStackingStrategy.BlockLineHeight;
             trans.Margin = new Thickness(0, 0, 0, 2);
             panel.Children.Add(trans);

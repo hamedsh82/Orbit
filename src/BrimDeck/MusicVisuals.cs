@@ -593,7 +593,10 @@ internal sealed class MusicMarquee : FrameworkElement
     // The look of the panel this element is drawn in (PanelLook.Of); the main look outside a panel.
     private PanelLook Look => PanelLook.Of(this);
     private FontWeight _weight = FontWeights.Normal;
-    private Typeface _typeface => Fonts.Face(UiFontRole.Panel, _weight);
+    internal bool LyricFace { get; init; }
+    private static readonly Lazy<Typeface> LyricTypeface = new(() =>
+        new Typeface(PlannerType.Face, FontStyles.Normal, FontWeights.Medium, FontStretches.Normal));
+    private Typeface _typeface => LyricFace ? LyricTypeface.Value : Fonts.Face(UiFontRole.Panel, _weight);
     // Width of the edge fade, and the scroll speed in DIP per second.
     internal const double Edge = 6, Speed = 24;
     private readonly TranslateTransform _shift = new();
@@ -1457,7 +1460,7 @@ internal sealed class MusicMarquee : FrameworkElement
             if (width > 0) WrapAt(text, width);
             else { text.MaxLineCount = Math.Max(1, WrapLines); text.Trimming = TextTrimming.WordEllipsis; }
             _wrapWidth = width > 0 ? width : -1;
-            text.TextAlignment = CenterWhenFits ? TextAlignment.Center : TextAlignment.Left;
+            text.TextAlignment = LyricFace ? TextAlignment.Right : CenterWhenFits ? TextAlignment.Center : TextAlignment.Left;
         }
         if (Tail.Length > 0)
         {

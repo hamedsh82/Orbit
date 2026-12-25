@@ -358,29 +358,92 @@ public partial class MainWindow
         _localTick+=()=>{if(!rail.IsMouseCaptured&&Math.Abs(value-Library.Position)>.008)Paint(Library.Position,true);};
         return g;
     }
+    // The animation clock advances independently of the player's coarse position ticks.
+    internal sealed class LyricViewport : ScrollViewer
+    {
+        private static readonly DependencyProperty PositionProperty = DependencyProperty.Register(
+            "Position", typeof(double), typeof(LyricViewport), new PropertyMetadata(0d,
+                (owner, args) => ((LyricViewport)owner).ScrollToVerticalOffset((double)args.NewValue)));
+        private double _goal = double.NaN;
+        private long _manualUntil;
+        internal LyricViewport()
+        {
+            VerticalAlignment = VerticalAlignment.Top;
+            HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled;
+            VerticalScrollBarVisibility = ScrollBarVisibility.Hidden;
+            Background = Brushes.Transparent;
+            NoticeFade.Edges(this, 26);
+            PreviewMouseWheel += (_, e) => {
+                if (e.Delta == 0) return;
+                _manualUntil = Environment.TickCount64 + 4000;
+                // Release the synced line once. Subsequent wheel steps build on the
+                // current glide rather than snapping back to the last player tick.
+                if (!double.IsNaN(_goal)) {
+                    _goal = double.NaN;
+                    SetValue(PositionProperty, VerticalOffset);
+                    BeginAnimation(PositionProperty, null);
+                }
+                if (ScrollableHeight < 1) e.Handled = true;
+            };
+            _ = new WheelGlide(this, 44, fullRate: true);
+        }
+
+        internal void Follow(double target, bool animate)
+        {
+            if (ViewportHeight <= 0 || Environment.TickCount64 < _manualUntil) return;
+            target = Math.Clamp(target, 0, ScrollableHeight);
+            if (Math.Abs(target - _goal) < .25) return;
+            double start = VerticalOffset;
+            _goal = target;
+            SetValue(PositionProperty, target);
+            if (!animate || Math.Abs(target - start) < 1)
+            {
+                BeginAnimation(PositionProperty, null);
+                ScrollToVerticalOffset(target);
+                return;
+            }
+            // Keep a seek across many verses short, even in a long LRC file.
+            double distance = Math.Min(ViewportHeight * .85, Math.Abs(target - start));
+            start = target + Math.Sign(start - target) * distance;
+            BeginAnimation(PositionProperty, new DoubleAnimation(start, target, TimeSpan.FromMilliseconds(440)) {
+                EasingFunction = LyricSlideEase, FillBehavior = FillBehavior.Stop
+            });
+        }
+    }
+
     FrameworkElement LyricPanel(){
         var lines=Library.Lines;var stack=new StackPanel{Margin=new(12,10,12,16)};
-        var view=new ScrollViewer{Content=stack,VerticalScrollBarVisibility=ScrollBarVisibility.Hidden};
+        var view=new LyricViewport{Content=stack};
         var labels=new List<TextBlock>();
+        const double muted = .56;
         foreach(var line in lines){
-            var t=LT(line.Text,19,line.At<0?LInk:LSoft,true);t.TextWrapping=TextWrapping.Wrap;t.Margin=new(0,6,0,6);
+            var t=new TextBlock { Text=line.Text, FontFamily=PlannerType.Face, FontSize=18.5,
+                FontWeight=FontWeights.Medium, Foreground=LInk, Opacity=line.At<0?1:muted,
+                FlowDirection=FlowDirection.RightToLeft, TextAlignment=TextAlignment.Left,
+                HorizontalAlignment=HorizontalAlignment.Stretch, TextWrapping=TextWrapping.Wrap, Margin=new(0,6,0,6) };
+            PlannerType.Smooth(t);
             if(line.At>=0){t.Cursor=Cursors.Hand;t.MouseLeftButtonUp+=(_,e)=>{e.Handled=true;Library.Seek(line.At);};}
             labels.Add(t);stack.Children.Add(t);
         }
-        int last=-1;double target=0;long manual=0;
-        view.PreviewMouseWheel+=(_,_)=>manual=Environment.TickCount64+4000;
+        int last=-1;
+        void Emphasize(int i, double to){
+            var t=labels[i];
+            double from=t.Opacity;
+            t.Opacity=to;
+            t.BeginAnimation(OpacityProperty, Animates && t.IsLoaded
+                ? new DoubleAnimation(from,to,TimeSpan.FromMilliseconds(305)) {
+                    EasingFunction=LyricFadeEase,FillBehavior=FillBehavior.Stop } : null);
+        }
         _localTick+=()=>{
             if(!_localLyrics||!ReferenceEquals(lines,Library.Lines))return;
             int at=Library.Index;
             if(at!=last){
-                if(last>=0){labels[last].Foreground=LSoft;labels[last].FontSize=19;}
-                if(at>=0){labels[at].Foreground=LInk;labels[at].FontSize=22;}
+                if(last>=0)Emphasize(last,muted);
+                if(at>=0)Emphasize(at,1);
                 last=at;
             }
-            if(at>=0&&view.IsLoaded&&Environment.TickCount64>manual){
-                target=labels[at].TranslatePoint(new Point(),stack).Y-view.ViewportHeight*.32;
-                view.ScrollToVerticalOffset(view.VerticalOffset+(target-view.VerticalOffset)*(Animates?.57:1));
-            }
+            if(at>=0&&view.IsLoaded)
+                view.Follow(labels[at].TranslatePoint(new Point(),stack).Y-view.ViewportHeight*.32, Animates);
         };
         return view;
     }
