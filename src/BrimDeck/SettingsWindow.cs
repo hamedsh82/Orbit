@@ -545,7 +545,7 @@ public sealed partial class SettingsWindow : Window, IKeepsAppFonts
                 help: Loc.T("打开后，Windows 不会再给 Orbit 降速，电脑繁忙时面板和动画更流畅，但耗电会增加。",
                     "When on, Windows no longer slows Orbit down, so the panel and animations stay smoother on a busy PC, at the cost of more power.")),
             Row(Loc.T("退出 Orbit", "Exit Orbit"), ActionButton(Loc.T("退出", "Exit"), _app.ExitApplication)));
-        SectionTitle(Loc.T("外观与语言", "Appearance and language"));
+        SectionTitle("Appearance");
         var themes = new UniformGrid { Columns=3,Width=292 };
         foreach(var theme in Enum.GetValues<SettingsTheme>())
         {
@@ -553,16 +553,6 @@ public sealed partial class SettingsWindow : Window, IKeepsAppFonts
             var choice=new RadioButton { Style=(Style)FindResource("SettingsSegment"),Content=name,IsChecked=S.Theme==theme,GroupName="Theme" };
             AutomationProperties.SetName(choice,name); choice.Checked+=(_,_)=> { Change(s=>s.Theme=theme); RebuildTheme(); }; themes.Children.Add(choice);
         }
-        // Each language is named in itself. Choosing one rebuilds the window in it, as a theme change does.
-        (string Value, string Name)[] languages = [(Loc.Chinese, "简体中文"), (Loc.English, "English")];
-        var language = new ComboBox { Width=150,Style=(Style)FindResource("SettingsCombo"),ItemsSource=languages.Select(l=>l.Name).ToList(),
-            SelectedIndex=Math.Max(0,Array.FindIndex(languages,l=>l.Value==S.Language)) };
-        AutomationProperties.SetName(language,Loc.T("语言", "Language")); AutomationProperties.SetAutomationId(language,"language"); PopupMotion.Attach(language);
-        language.SelectionChanged+=(_,_)=>
-        {
-            if(language.SelectedIndex<0||languages[language.SelectedIndex].Value==S.Language) return;
-            var value=languages[language.SelectedIndex].Value; Change(s=>s.Language=value); RebuildTheme();
-        };
         // The scale BrimDeck is drawn at, collapsed and expanded alike (PanelScales); sizes set elsewhere are before it.
         var scales = PanelScales.Choices;
         var scale = new ComboBox { Width=150,Style=(Style)FindResource("SettingsCombo"),ItemsSource=scales.Select(value=>value+"%").ToList(),
@@ -605,7 +595,7 @@ public sealed partial class SettingsWindow : Window, IKeepsAppFonts
             followRow = Toggle(Loc.T("字体应用到设置窗口", "Apply font to settings window"), S.SettingsFollowsFont,
                 on => { Change(s => s.SettingsFollowsFont = on); RebuildTheme(); });
         }
-        Group(Row(Loc.T("主题", "Theme"),SegmentBorder(themes)),Row(Loc.T("语言", "Language"),language),Row(Loc.T("缩放", "Scale"),scale),BackgroundTransparencyRow(),ContentTransparencyRow(),
+        Group(Row(Loc.T("主题", "Theme"),SegmentBorder(themes)),Row(Loc.T("缩放", "Scale"),scale),BackgroundTransparencyRow(),ContentTransparencyRow(),
             fontRow,followRow,Row(Loc.T("字体预览", "Font preview"),fontSample));
         Interaction(); WindowRules();
     }
@@ -1488,8 +1478,7 @@ public sealed partial class SettingsWindow : Window, IKeepsAppFonts
         Group(Row(Loc.T("当前版本", "Current version"),version),
             Row(Loc.T("开源许可证", "License"),TextLine("Apache License 2.0",12,TextSecondary)),
             Row(Loc.T("项目主页", "Homepage"),Link("GitHub ↗","https://github.com/hamedsh82/Orbit")),
-            Row(Loc.T("问题与建议", "Issues and suggestions"),Link(Loc.T("提交反馈 ↗", "Send feedback ↗"),"https://github.com/hamedsh82/Orbit/issues")),
-            Row("Upstream", Link("BrimDeck · MoFeng2223 ↗","https://github.com/MoFeng2223/BrimDeck")));
+            Row(Loc.T("问题与建议", "Issues and suggestions"),Link(Loc.T("提交反馈 ↗", "Send feedback ↗"),"https://github.com/hamedsh82/Orbit/issues")));
 
         DataStorage();
     }

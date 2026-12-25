@@ -100,37 +100,13 @@ SetupLogging=yes
 Compression={#Compression}
 SolidCompression=yes
 OutputBaseFilename={#AppName}-{#AppVersion}-Setup
-; The language follows the Windows display language without asking: Chinese, Simplified or Traditional, shows
-; Simplified Chinese and anything else English. A reinstall does not reuse the language of the earlier installer.
 ShowLanguageDialog=no
 UsePreviousLanguage=no
 
-; English comes first, so a display language without a match falls back to it. Setup never matches a Traditional
-; Chinese display language to a Simplified Chinese entry (it compares the code pages, 950 and 936), so "cht" carries
-; Traditional Chinese's language ID and shows the Simplified Chinese texts.
 [Languages]
 Name: "en"; MessagesFile: "compiler:Default.isl"
-Name: "chs"; MessagesFile: "compiler:Languages\ChineseSimplified.isl"
-Name: "cht"; MessagesFile: "compiler:Languages\ChineseSimplified.isl"
 
-[LangOptions]
-cht.LanguageID=$0404
-
-; Entries without a prefix are the Chinese texts for chs and cht; the en. entries after them replace them in English.
 [CustomMessages]
-ExitFirstTitle=请先退出 {#AppName}
-ExitFirstText={#AppName} 正在运行。请右键点击任务栏通知区域中的 {#AppName} 图标，选择“退出”，然后点击“重试”。
-DesktopShortcut=创建桌面快捷方式
-OldVersionNotRemoved=无法卸载已安装的旧版本 {#AppName}（代码 %1）。请在 Windows 设置的“应用”中卸载后，重新运行安装程序。
-OldVersionNotSaved=无法备份已安装的 {#AppName}，安装没有开始。请关闭正在使用 {#AppName} 文件夹中文件的程序，然后重试。
-UninstallTitle=卸载 {#AppName}
-UninstallQuestion=确定要卸载 {#AppName} 吗？
-UninstallButton=卸载
-DeleteUserData=删除用户数据
-Uninstalled={#AppName} 已卸载。
-MoveRunning=正在迁移数据。请等待迁移完成并退出 {#AppName}，然后重试。
-DataRetry=部分数据未能删除。请检查磁盘连接、文件占用和访问权限，然后重试。选择“取消”将继续卸载，并保留数据位置记录以便后续清理。
-DataRemaining={#AppName} 已卸载，但仍有数据未能清理。请检查以下目录及其中的 data-location.json 所记录的位置：
 en.ExitFirstTitle=Quit {#AppName} first
 en.ExitFirstText={#AppName} is running. Right-click the {#AppName} icon in the notification area of the taskbar, choose "Exit", then click "Retry".
 en.DesktopShortcut=Create a desktop shortcut

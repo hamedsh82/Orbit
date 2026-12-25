@@ -56,7 +56,7 @@
          than keeping room to grow into (see App.Memory.cs). -->
     <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
     <!-- The app translates itself (Loc.T); the other satellite folders only hold the framework's own message strings. -->
-    <SatelliteResourceLanguages>en;zh-Hans;zh-Hant</SatelliteResourceLanguages>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
   </PropertyGroup>
   <!-- ConserveMemory=9 + Gen0MaxBudget=1MB: keeps the managed heap compact and aggressively returns committed segments
        to Windows so Task Manager working set stays low even during continuous collapsed animations. -->
