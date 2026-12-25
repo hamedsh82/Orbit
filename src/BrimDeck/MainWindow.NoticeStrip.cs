@@ -169,9 +169,6 @@ public partial class MainWindow
         return CompactStacks.Icon(image, size, s, Look, notice.AppName, accent, notice.IconRef);
     }
 
-    // Opened while the pointer is on the count, the panel opens on the notices page.
-    private bool PointerOnNotices() => PointerOnPart(_compactNotices);
-
     private static bool PointerOnPart(FrameworkElement? part)
     {
         if (part is not { IsVisible: true } || PresentationSource.FromVisual(part) is null) return false;

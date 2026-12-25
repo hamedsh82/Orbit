@@ -16,6 +16,7 @@ public sealed class AttentionItem
     public string Group { get; init; } = "";
     public NoticePriority Priority { get; init; } = NoticePriority.Normal;
     public TimeSpan Duration { get; init; }
+    internal bool Presented { get; set; }
     public object? Payload { get; set; }
     // How many notices this one stands for: 1, or more after others of its conversation merged into it.
     public int Count { get; set; } = 1;
@@ -278,6 +279,19 @@ public sealed class AttentionCoordinator
     // Taken over at MinimumShown, a motion that lasts longer was cut off and the next began over its last ripples (the user,
     // 2026-11-25: the ripples seemed to play once and the backlight twice). An urgent notice still takes over at once. Never
     // longer than MotionLimit, whatever the presenter asks.
+    // Window preparation and an in-flight close can consume the toast's entire display time.
+    // Grant the remaining display interval once, on first presentation, never on refresh.
+    public void Presented(AttentionItem item, DateTimeOffset now)
+    {
+        if (item.Presented || item.Persistent || item.Payload is not Notice { Origin: NoticeOrigin.Windows }
+            || !_lanes.TryGetValue(item.Lane, out var lane) || lane.Current != item) return;
+        item.Presented = true;
+        if (lane.Held || (item.Remaining > TimeSpan.Zero && item.Remaining < item.Duration)) return;
+        var end = now + Positive(item.Duration);
+        if (end > lane.Ends) lane.Ends = end;
+        if (lane.Yields < now + MinimumShown) lane.Yields = now + MinimumShown;
+    }
+
     public void Playing(string laneName, DateTimeOffset until, DateTimeOffset now)
     {
         if (!_lanes.TryGetValue(laneName, out var lane) || lane.Current is not { IsNotice: true }) return;

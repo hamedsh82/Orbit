@@ -62,7 +62,7 @@ public partial class MainWindow
         && (IslandFromLine || PopupForState is null || NoticeBreakthrough.Allows(Settings, level));
 
     // Choose by the underlying state, even when a previous notice is still visible.
-    private CompactStyle? PopupForState => !_preview && (HiddenByRules || RestStyle == CompactStyle.Line)
+    private CompactStyle? PopupForState => !_preview && (HiddenByRules || IdleStyle == CompactStyle.Line)
         ? NoticeBreakthrough.Style(Settings, HiddenByRules) : null;
     private CompactStyle? _noticePopup;
     private bool NoticePeeking => _noticePopup.HasValue;
@@ -90,6 +90,7 @@ public partial class MainWindow
         bool animate = !TemporaryNotice;
         _noticePopup = null;
         ApplySettings(animate);
+        ResumeSolar();
         // A hidden HoverZone can still have the previous capsule's RenderSize.
         // Arrange the line before changing its visibility or handing it the pointer.
         if (!animate && _islandCovered && !IsSuppressed) UpdateLayout();
@@ -219,6 +220,8 @@ public partial class MainWindow
         {
             case AttentionKind.Notice or AttentionKind.Summary:
                 if (!CanPresentNotice(item.Level)) { _app.Notices.Skip(this); return false; }
+                bool interrupted = InterruptSolar();
+                if (interrupted && PopupForState is null) ApplySettings(false);
                 BeginNoticePeek();
                 // The peek can end inside BeginNoticePeek: ApplySettings reads the window again, and a rule that has just started
                 // (or a switch turned off meanwhile) leaves the notice nowhere to show. It stays in the notice history.
@@ -234,7 +237,8 @@ public partial class MainWindow
                 // The title takes the whole island, shown as a notice is; the indicator has no room for words, so it shows nothing.
                 // One that comes while the panel boots or closes waits for it, as a notice does. A track change never brings a
                 // hidden panel back.
-                if (TemporaryNotice || Collapsed.Style == CompactStyle.Line || !IslandShown || TrackContent() is not { } content) { _trackShown = false; _app.Notices.Skip(this); return false; }
+                if (TemporaryNotice || (SolarLift && IdleStyle == CompactStyle.Line) || Collapsed.Style == CompactStyle.Line || !IslandShown || TrackContent() is not { } content) { _trackShown = false; _app.Notices.Skip(this); return false; }
+                if (InterruptSolar()) ApplySettings(false);
                 _trackShown = true;
                 // Set to the music part (MusicTrackNoticeInPart): the part's own words show the title in place of the lyric, in their
                 // face and size, and the island keeps the width rules it has for them.
@@ -256,7 +260,7 @@ public partial class MainWindow
         && !PausedHides(PausedMusicHide.Text);
 
     private TrackNoticeContent? TrackContent()
-        => _mediaTrack is { Title.Length: > 0 } track ? new TrackNoticeContent(track.Title, track.Artist, _mediaCover) : null;
+        => _mediaTrack is { Title.Length: > 0 } track ? new TrackNoticeContent(track.Title, track.Artist, _mediaCover, _transportNotice) : null;
 
     internal void AttentionEnded(AttentionItem item)
     {
@@ -279,6 +283,7 @@ public partial class MainWindow
         }
         // A notice still on its way out hands the panel back in Finish. This also handles
         // items removed before they reached the window.
+        ResumeSolar();
         if (NoticePeeking) Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Send, EndNoticePeek);
     }
 
@@ -371,6 +376,7 @@ public partial class MainWindow
         // A notice over the island offers no resize handles: they would resize the island underneath it (UpdateGrips).
         if (wasCovered != covered) UpdateGrips();
         if (covered) return;
+        ResumeSolar();
         if (wasCovered && !_expanded && SurfaceOnScreen) RefreshCompactCounts();
         // The width the content asked for while the notice showed (FitCompactToContent) is taken once this call is done: it is
         // reached from inside SetExpanded (the panel opening over the notice) and ApplySettings, which a fit must not run within.

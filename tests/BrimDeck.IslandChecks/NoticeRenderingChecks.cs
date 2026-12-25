@@ -87,9 +87,11 @@ internal static class NoticeRenderingChecks
         string language = Loc.Language;
         try
         {
+            // A legacy locale setting falls back to English in Orbit.
             Loc.Use(Loc.Chinese);
-            foreach (var (seconds, text) in new[] { (-1, "刚刚更新"), (59, "刚刚更新"), (60, "1 分钟前更新"),
-                (3599, "59 分钟前更新"), (3600, "1 小时前更新"), (86400, "1 天前更新") })
+            if (!Loc.IsEnglish) throw new InvalidOperationException("Unexpected legacy session locale");
+            foreach (var (seconds, text) in new[] { (-1, "Updated just now"), (59, "Updated just now"), (60, "Updated 1 min ago"),
+                (3599, "Updated 59 min ago"), (3600, "Updated 1 h ago"), (86400, "Updated 1 d ago") })
                 if (MainWindow.SessionUpdated(TimeSpan.FromSeconds(seconds)) != text)
                     throw new InvalidOperationException($"Wrong session update age at {seconds} seconds.");
 

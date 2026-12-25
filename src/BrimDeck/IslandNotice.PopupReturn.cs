@@ -129,17 +129,25 @@ internal sealed partial class IslandNotice
             // the notch docks first and detaches last. A capsule reaches its full
             // height before most of its horizontal travel.
             bool notch = _shape.Style == CompactStyle.Notch;
-            double release = notch ? .85 : .65;
-            double u = Math.Max(0, (p - release) / (1 - release));
-            double lift = u * u * (2 - u);
-            y = _returnFrom.Y + (target.Y - _returnFrom.Y) * lift;
             if (notch)
             {
-                height = Mix(_returnFrom.Bottom, target.Bottom) - y;
-                shoulder = _shape.Shoulder * Math.Max(0, 1 - p / release);
-                roundTop = lift;
+                // Both directions use the same path. Switch shapes only while invisible.
+                bool linePhase = p > .5;
+                double amount = Math.Clamp((linePhase ? p - .54 : .46 - p) / .46, 0, 1);
+                amount = 1 - Math.Pow(1 - amount, 3);
+                width = linePhase ? target.Width : _returnFrom.Width;
+                y = _returnFrom.Y + (linePhase ? (target.Y - _returnFrom.Y) * amount : 0);
+                height = (linePhase ? target.Height : _returnFrom.Height) * amount;
+                shoulder = linePhase ? 0 : _shape.Shoulder * amount;
+                roundTop = linePhase ? 1 : 0;
             }
-            else height = _returnFrom.Height + (target.Height - _returnFrom.Height) * lift;
+            else
+            {
+                double u = Math.Max(0, (p - .65) / .35);
+                double lift = u * u * (2 - u);
+                y = _returnFrom.Y + (target.Y - _returnFrom.Y) * lift;
+                height = _returnFrom.Height + (target.Height - _returnFrom.Height) * lift;
+            }
         }
         if (width <= 0 || height <= 0) return;
 
@@ -148,16 +156,18 @@ internal sealed partial class IslandNotice
         double bottom = Math.Min(radius, Mix(_shape.BottomRadius, radius));
         var outline = IslandBorder.BuildOutline(width, height, shoulder, new CornerRadius(top, top, bottom, bottom));
         double cx = Mix(_returnFrom.X + _returnFrom.Width / 2, _returnTo.X + _returnTo.Width / 2);
+        if (_shape.Style == CompactStyle.Notch && _returnLine.HasValue)
+        {
+            var anchor = p > .5 ? _returnTo : _returnFrom;
+            cx = anchor.X + anchor.Width / 2;
+        }
         dc.PushTransform(new TranslateTransform(cx - width / 2, y));
         dc.PushOpacity(_surfaceOpacity * (_returnLine.HasValue ? 1 : remaining));
         // Use the popup's material from the first opening frame. Only tint the
         // last part of the return, when the outline is already close to the line.
         double tint = 0;
-        if (!_popupEntering && _returnLine is { } line)
-        {
-            double distance = Math.Max(Math.Abs(width - line.Width), Math.Abs(height - line.Height));
-            tint = Math.Max(0, 1 - Math.Max(remaining / .05, distance / (6 * _shape.Scale)));
-        }
+        if (_returnLine.HasValue)
+            tint = _shape.Style == CompactStyle.Notch ? (p > .5 ? 1 : 0) : PopupProgress(Math.Clamp((p - .42) / .36, 0, 1));
         Brush surface = Fill;
         if (tint > 0)
         {

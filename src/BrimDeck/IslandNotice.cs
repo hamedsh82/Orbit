@@ -303,6 +303,7 @@ internal sealed partial class IslandNotice : Window
             if (!continuing)
             {
                 if (_deck.TemporaryNotice && MotionAllowed) PreparePopupEntrance();
+                if (_item != null) Center.Attention.Presented(_item, DateTimeOffset.UtcNow);
                 _stage.Opacity = 1;
             }
             bool showing = !IsVisible;
@@ -912,15 +913,16 @@ internal sealed partial class IslandNotice : Window
     }
 
     // Assigning an Effect again replaces its rendering resource, including when the next notice uses the same material and scale.
-    private (NoticeLook Look, double Scale, bool Line, bool SeeThrough)? _layerEffects;
+    private (NoticeLook Look, double Scale, bool Line, bool Notch, bool SeeThrough)? _layerEffects;
     private void DressEffects()
     {
         bool line = _shape is not null && Form == IslandForm.Line;
-        var key = (_look, _k, line, SeeThrough);
+        bool notch = _shape is not null && Form == IslandForm.Notch;
+        var key = (_look, _k, line, notch, SeeThrough);
         if (_layerEffects == key) return;
         _layerEffects = key;
         // The island's shadow, from a copy of its body behind it; a see-through surface would show that copy, so it has none.
-        _shadow.Effect = _look.ShadowOpacity <= 0 || _look.HighContrast || SeeThrough ? null : new DropShadowEffect
+        _shadow.Effect = notch || _look.ShadowOpacity <= 0 || _look.HighContrast || SeeThrough ? null : new DropShadowEffect
         {
             Color = _look.Shadow, BlurRadius = Math.Max(0, _look.ShadowBlur), ShadowDepth = _look.ShadowDepth, Direction = 270,
             Opacity = _look.ShadowOpacity, RenderingBias = RenderingBias.Performance
@@ -970,7 +972,7 @@ internal sealed partial class IslandNotice : Window
     private bool MotionAllowed => Soft.Enabled && !_look.HighContrast;
 
     // What the shown item plays on this island (NoticeLevels.Effect): a notice that shows beyond the rate limit plays as a plain one.
-    private NoticeEffect Played => _item is { } item
+    private NoticeEffect Played => Track != null && MotionAllowed && !_deck.Frame.Across ? NoticeEffect.Rebound : _item is { } item
         ? NoticeLevels.Effect(item.Level, item.Subdued, Form, item.Style?.Liquid, item.Style?.Light ?? true, item.Style?.EffectiveMotion)
         : NoticeEffect.Still;
 
@@ -1679,7 +1681,7 @@ internal sealed partial class IslandNotice : Window
     {
         if (_item is { Kind: AttentionKind.Summary, Payload: int count })
             return (NoticeText.Count(count), Loc.T("在 Orbit 安静期间收到", "Arrived while Orbit kept quiet"));
-        if (Track is { } track) return (track.Title, track.Artist);
+        if (Track is { } track) return (track.Transport ?? track.Title, "");
         if (Notice is not { } notice) return ("", "");
         var (title, summary) = NoticeText.Presented(notice, !Settings.CodesHidden ? CodeMask.Off : spoken ? CodeMask.Spoken : CodeMask.Dots);
         if (NoticeClock.Live(notice.Timing, DateTimeOffset.UtcNow, TimeZoneInfo.Local) is { } live) summary = live;
@@ -1736,6 +1738,19 @@ internal sealed partial class IslandNotice : Window
         available = Math.Max(0, available - buttonsUsed);
         // A call's ringing time, or what a coding agent waits for, at the right (IslandNotice.Marks.cs).
         double trailingUsed = BuildTrailing(scale, origin + inset, available, gap, measureOnly);
+        if (Track is { Transport: "Paused" or "Playing" } music && available >= 104 * scale)
+        {
+            trailingUsed += 26 * scale;
+            if (!measureOnly)
+            {
+                FrameworkElement tail = music.Transport == "Paused"
+                    ? MusicVisuals.Icon("pause", 14 * scale, UI.Brush(_deck.Look.Primary), _deck.Look)
+                    : _deck.LiveBars(13 * scale, 16 * scale);
+                Canvas.SetLeft(tail,origin+inset+available-14*scale);
+                Canvas.SetTop(tail,(_island.Height-tail.Height)/2);
+                _content.Children.Add(tail);
+            }
+        }
         available = Math.Max(0, available - trailingUsed);
         bool withIcon = (OwnLooks(_item) || Notice?.HideIcon != true) && available >= plate + gap + 48 * scale;
         usedIcon = withIcon;

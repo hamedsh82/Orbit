@@ -488,6 +488,7 @@ internal sealed partial class IslandNotice
         double minWidth = Math.Max(72 * _shape.Scale, _shape.BottomRadius * 2 + 18 * _shape.Scale);
         double maxWidth = Math.Min(maxSymmetric / NoticeRebound.MaxPeakRoomFactor, monitor.Width * NoticeRebound.MostOfScreen);
         double desired = BuildContentCore(maxWidth, measureOnly: true, out bool withIcon, out double buttons);
+        if (Track is not null) minWidth = Math.Max(minWidth, 2 * _shape.Inset + 105 * _shape.Scale);
         if (withIcon) minWidth = Math.Max(minWidth, 2 * _shape.Inset + Math.Round(20 * _shape.Scale) + Math.Round(8 * _shape.Scale) + 48 * _shape.Scale);
         double clamped = NoticeRebound.TargetWidth(desired, minWidth, maxWidth, restMonitor.Width);
         for (int i = 0; i < 4 && buttons > 0 && clamped < maxWidth; i++)
@@ -532,7 +533,7 @@ internal sealed partial class IslandNotice
 
         // Height and DPI stay fixed throughout a spring. Only the width of the
         // centre strip changes, so resolve the shadow once alongside the body.
-        _shadowSlice = _deck.IslandShadow.Visibility == Visibility.Visible
+        _shadowSlice = Form != IslandForm.Notch && _deck.IslandShadow.Visibility == Visibility.Visible
             ? _deck.IslandShadow.TryGetReboundSlice(_restIsland.Height, SliceDpi, out _shadowDepth, out _shadowOcclude)
             : null;
         UpdateDeclaredGround();
