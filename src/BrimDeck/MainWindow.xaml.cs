@@ -971,7 +971,7 @@ public partial class MainWindow : Window
             if (clear) TextOptions.SetTextRenderingMode(Island, TextRenderingMode.Grayscale);
             else Island.ClearValue(TextOptions.TextRenderingModeProperty);
         }
-        IslandShadow.Visibility = Settings.CompactSurfaceTransparency > 0 ? Visibility.Hidden : Visibility.Visible;
+        IslandShadow.Visibility = EffectiveStyle == CompactStyle.Notch || Settings.CompactSurfaceTransparency > 0 ? Visibility.Hidden : Visibility.Visible;
         UpdateShadowCacheForSurface();
         // Set at once only when the settings changed them: an opening or a closing under way keeps moving to what it was given.
         var wanted = SeeThroughOf(_expanded);
@@ -1370,7 +1370,7 @@ public partial class MainWindow : Window
         double width = expanded ? pageWidth : shape.Surface.Width;
         double height = expanded ? (across ? _pageWidth * _scale : pageHeight * _scale + headerExtra) : shape.Surface.Height;
         // Every compact style opens into the same panel, hanging from the screen edge or, below a lowered capsule, rounded all round.
-        double panelRadius = Math.Min(PanelRadius*1.62,Math.Min(height,width)*.26);
+        double panelRadius = Math.Min(PanelRadius*1.87,Math.Min(height,width)*.29);
         var radius = expanded ? panelTop > 0 ? new CornerRadius(panelRadius) : new CornerRadius(0, 0, panelRadius, panelRadius)
             : new CornerRadius(shape.TopRadius, shape.TopRadius, shape.BottomRadius, shape.BottomRadius);
         double gap = expanded ? panelTop : shape.Surface.Y;

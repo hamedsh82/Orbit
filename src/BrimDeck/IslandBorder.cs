@@ -491,8 +491,8 @@ public sealed class IslandBorder : Border
         // Inner controls use the gentler continuous profile at .5. The open
         // panel keeps the same radius and pulls the diagonal closer to the corner.
         double t = Math.Min(1, 2 * bend), extra = Math.Clamp(2 * bend - 1, 0, 1);
-        double a = (1+c)/2 * (1-t) + .645*t - .035*extra;
-        double b = (1+2*c)/4 * (1-t) + .435*t - .055*extra;
+        double a = (1+c)/2 * (1-t) + .645*t - .056*extra;
+        double b = (1+2*c)/4 * (1-t) + .435*t - .084*extra;
         double d = c/4 * (1-t), m = (b+d)/2;
         path.BezierTo(P(a,0), P(b,d), P(m,m), true, true);
         path.BezierTo(P(d,b), P(0,a), P(0,1), true, true);
