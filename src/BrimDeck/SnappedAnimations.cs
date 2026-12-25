@@ -22,6 +22,7 @@ public sealed class SnappedWidthAnimation : AnimationTimeline
     public override object GetCurrentValue(object defaultOriginValue, object defaultDestinationValue, AnimationClock animationClock)
     {
         double p = animationClock.CurrentProgress ?? 0;
+        if (EasingFunction is CompactLanding landing) return landing.Frame(p).Width;
         if (EasingFunction is SolarSpring exit) return exit.Frame(p).Width;
         return SurfaceSnap.Width((double)defaultOriginValue, To, EasingFunction?.Ease(p) ?? p, Scale, Page);
     }
@@ -42,7 +43,29 @@ public sealed class SnappedLeftAnimation : AnimationTimeline
     public override object GetCurrentValue(object defaultOriginValue, object defaultDestinationValue, AnimationClock animationClock)
     {
         double p = animationClock.CurrentProgress ?? 0;
+        if (EasingFunction is CompactLanding landing) return new Thickness(landing.Frame(p).Left, 0, 0, 0);
         if (EasingFunction is SolarSpring exit) return new Thickness(exit.Frame(p).Left, 0, 0, 0);
         return new Thickness(SurfaceSnap.Left(((Thickness)defaultOriginValue).Left, To, FromWidth, ToWidth, EasingFunction?.Ease(p) ?? p, Scale, Page), 0, 0, 0);
+    }
+}
+
+// Both boundaries approach their final locations monotonically. Fractional endpoints
+// are retained, so the very last frame agrees with the resting WPF layout at any DPI.
+internal sealed class CompactLanding(double left, double width, double target, double size, double dpi) : IEasingFunction
+{
+    public double Ease(double t) => 1 - Math.Pow(1 - Math.Clamp(t, 0, 1), 3);
+    internal (double Left, double Width) Frame(double t)
+    {
+        if (t <= 0) return (left, width);
+        double remaining = 1 - Ease(t);
+        double Edge(double a, double b)
+        {
+            double distance = Math.Abs(a - b) * dpi;
+            double pixels = Math.Min(distance, Math.Round(distance * remaining));
+            return b + Math.Sign(a - b) * pixels / dpi;
+        }
+        var x = Edge(left, target);
+        var end = Edge(left + width, target + size);
+        return x == target && end == target + size ? (target, size) : (x, Math.Max(0, end - x));
     }
 }

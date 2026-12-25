@@ -20,7 +20,8 @@ public partial class MainWindow
     private Point _monitorOriginPx;
 
     // The resting style stays independent of a temporary notice and the pointer's preview.
-    private CompactStyle RestStyle => SolarLift ? SolarStyle : !_preview && Settings.Behavior(_context, _host.App.Name, _host.App.Path, _host.BackgroundKind) == WindowBehavior.Line ? CompactStyle.Line : Settings.Style;
+    private CompactStyle RestStyle => SolarLift ? SolarStyle : IdleStyle;
+    private CompactStyle IdleStyle => !_preview && Settings.Behavior(_context, _host.App.Name, _host.App.Path, _host.BackgroundKind) == WindowBehavior.Line ? CompactStyle.Line : Settings.Style;
     // The style the line shown opens into; null when it opens the panel.
     private CompactStyle? LineIsland => _preview || RestStyle != CompactStyle.Line ? null
         : Settings.LineOpens switch { IndicatorOpens.Capsule => CompactStyle.Capsule, IndicatorOpens.Notch => CompactStyle.Notch, _ => null };
@@ -28,7 +29,7 @@ public partial class MainWindow
     // The capsule or the notch shows in the line's place, or the panel opened from it.
     private bool IslandFromLine => _peek.Active && LineOpensIsland;
     // Notifications use the indicator's position without changing its hover/click state.
-    private bool PositionedAtLine => IslandFromLine || NoticePeeking && RestStyle == CompactStyle.Line;
+    private bool PositionedAtLine => IslandFromLine || (NoticePeeking || SolarLift) && IdleStyle == CompactStyle.Line;
     private bool CapsuleFromLine => PositionedAtLine && EffectiveStyle == CompactStyle.Capsule;
     private bool NotchFromLine => PositionedAtLine && EffectiveStyle == CompactStyle.Notch;
 

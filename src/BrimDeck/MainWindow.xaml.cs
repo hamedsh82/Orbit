@@ -821,7 +821,37 @@ public partial class MainWindow : Window
     // SetExpanded runs for FitCompactToContent: the surface at rest takes the width its content asks for (ContentResize).
     private bool _contentResize;
     // The collapsed surface was last laid out as the line (SetExpanded), so the line turning into another style can tell.
-    private bool _laidOutIndicator;
+    private bool _laidOutIndicator, _laidOutNotch;
+
+    // Height always points inward in the island edge frame, including bottom and side docks.
+    // Switch width, shoulders and gap only while fully retracted.
+    // Signed depth in the dock's own coordinate system: the notch always touches
+    // its edge. Only the small line travels to/from the user's configured gap.
+    internal static ThicknessAnimationUsingKeyFrames FoldGap(double start, double end, int ms)
+    {
+        TimeSpan At(double fraction) => TimeSpan.FromMilliseconds(fraction * ms);
+        return new ThicknessAnimationUsingKeyFrames {
+            Duration = At(1), KeyFrames = {
+                new DiscreteThicknessKeyFrame(new Thickness(0,start,0,0), TimeSpan.Zero),
+                new EasingThicknessKeyFrame(new Thickness(), At(.46), new CubicEase { EasingMode = EasingMode.EaseIn }),
+                new DiscreteThicknessKeyFrame(new Thickness(), At(.54)),
+                new EasingThicknessKeyFrame(new Thickness(0,end,0,0), At(1), new CubicEase { EasingMode = EasingMode.EaseOut })
+            }
+        };
+    }
+
+    internal static DoubleAnimationUsingKeyFrames FoldNotch(double from, double to, int ms)
+    {
+        TimeSpan At(double fraction) => TimeSpan.FromMilliseconds(fraction * ms);
+        return new DoubleAnimationUsingKeyFrames {
+            Duration = At(1), KeyFrames = {
+                new DiscreteDoubleKeyFrame(from, TimeSpan.Zero),
+                new EasingDoubleKeyFrame(0, At(.46), new CubicEase { EasingMode = EasingMode.EaseIn }),
+                new DiscreteDoubleKeyFrame(0, At(.54)),
+                new EasingDoubleKeyFrame(to, At(1), new CubicEase { EasingMode = EasingMode.EaseOut })
+            }
+        };
+    }
     // When the last such move ends (Environment.TickCount64), so that a new one while it is under way carries it on.
     private long _contentResizeEnds;
     // The limits the settings window offers for a collapsed style on this window's monitor, whatever values are saved.
@@ -1365,6 +1395,10 @@ public partial class MainWindow : Window
         // The line turning into the capsule or the notch: Collapsed already holds the new style here (UpdateCollapsedGeometry), so
         // whether the surface was last laid out as the line is kept apart.
         bool fromIndicator = _laidOutIndicator && !expanded && !line;
+        bool toIndicator = indicator && !_laidOutIndicator && !wasExpanded;
+        bool foldNotch = !wasExpanded && !expanded && !instant && Animates && !_preview &&
+            ((fromIndicator && style == CompactStyle.Notch) || (toIndicator && _laidOutNotch));
+        _laidOutNotch = !expanded && style == CompactStyle.Notch;
         _laidOutIndicator = indicator;
         double wantedHeight = MusicAwareSize().Height;
         var panel = PanelFor(wantedHeight);
@@ -1473,7 +1507,9 @@ public partial class MainWindow : Window
         if (morphing) duration = (int)(duration * 1.3);
         // How long the panel's closing runs: a notice that arrives meanwhile waits for it (MainWindow.Notices.cs). A closing
         // carried on to a new collapsed width runs until the carried move ends.
+        foldNotch &= duration > 0 && !booting;
         if (expanded) _collapseEnds = 0;
+        else if (foldNotch) _collapseEnds = now + duration;
         else if (wasExpanded || carried > 0) _collapseEnds = duration > 0 ? now + duration : 0;
         if (turning || carried > 0) _turn.Started(now, duration, expanded, width, height);
         // The surface at rest taking the width its content asks for (a lyric line of another length with MusicLyricAutoWidth):
@@ -1503,6 +1539,16 @@ public partial class MainWindow : Window
         // The indicator's color only ever shows at the line's size, never as a larger block: into the indicator it comes once the
         // surface has nearly narrowed to the line, and out of it (a style morph from the line) it goes at once.
         Track tint = expanded ? new(0, .12) : indicator ? morphing ? new(.65, 1) : new(.85, 1) : morphing ? new(0, .15) : new(.68, 1);
+        // Blend during the narrowing phase, before the final few pixels settle.
+        if (indicator) tint = wasExpanded ? new(.44, .72) : new(.23, .50);
+        if (fromIndicator) tint = new(.04, .31);
+        if (foldNotch)
+        {
+            surface = shoulderTrack = cornerTrack = tint = new(.46, .54);
+            compact = indicator ? new(0, .25) : new(.67, 1);
+            shadow = indicator ? new(0, .36) : new(.6, 1);
+            rim = indicator ? new(0, .42) : new(.56, .93);
+        }
         if (morphing && !line && Compact.Visibility == Visibility.Visible && Compact.Opacity > .5)
         {
             SetImmediate(Compact, OpacityProperty, 0d);
@@ -1530,6 +1576,11 @@ public partial class MainWindow : Window
         // taking its content's width, the collapsed row built for the new width (ApplyCompactGeometry). On the page's parity a row
         // of the other parity stood half a pixel off the middle all through the move and stepped a pixel on its last frame, to
         // the left or the right as the rounding fell: a lyric line a character or two longer or shorter ended with a nudge.
+        // A collapsed destination may have the opposite pixel parity to the expanded page.
+        // Lock both edges to its final grid instead of correcting one pixel at progress 1.
+        bool compactLanding = !turning && (fromIndicator || toIndicator) && !foldNotch;
+        if (compactLanding)
+            settle = new CompactLanding(HoverZone.Margin.Left, fromWidth, left, width, dpi);
         double centred = resizing && !across && double.IsFinite(Compact.Width) && Compact.Width > 0 ? Compact.Width : pageWidth;
         // Its pace follows the memory mode (CompactResize).
         var resize = resizing ? CompactResize.For(duration) : null;
@@ -1542,7 +1593,9 @@ public partial class MainWindow : Window
         }
         // The row built for the new width travels there with the surface's ends rather than standing there from the start.
         if (resize is not null && !line && !across) SlideCompactRow(width - fromWidth, duration, surface, settle, resize);
-        Animate(Island, HeightProperty, height, duration, surface, settle, completed: _noticeOpening ? FinishNoticeOpening : null);
+        if (foldNotch)
+            Island.BeginAnimation(HeightProperty, FoldNotch(Island.Height, height, duration), HandoffBehavior.SnapshotAndReplace);
+        else Animate(Island, HeightProperty, height, duration, surface, settle, completed: _noticeOpening ? FinishNoticeOpening : null);
         Animate(Island, IslandBorder.ContinuityProperty, expanded ? 1 : 0, duration, cornerTrack, corners);
         Animate(Island, IslandBorder.ShoulderRadiusProperty, expanded ? 0 : shape.Shoulder, duration, shoulderTrack, corners);
         // Compact notch and capsule hover over their full bounding box from the screen edge; the open panel uses its own outline.
@@ -1580,7 +1633,9 @@ public partial class MainWindow : Window
                 else HoverZone.BeginAnimation(MarginProperty, leftAnim, HandoffBehavior.SnapshotAndReplace);
             }
             var margin = new Thickness(0, gap, 0, 0);
-            if (!AtAnimationTarget(Island, MarginProperty, margin))
+            if (foldNotch)
+                Island.BeginAnimation(MarginProperty, FoldGap(Island.Margin.Top, gap, duration), HandoffBehavior.SnapshotAndReplace);
+            else if (!AtAnimationTarget(Island, MarginProperty, margin))
                 Island.BeginAnimation(MarginProperty, Timed(new ThicknessAnimation { To = margin, EasingFunction = settle }, duration, surface), HandoffBehavior.SnapshotAndReplace);
             if (!AtAnimationTarget(Island, Border.CornerRadiusProperty, radius))
                 Island.BeginAnimation(Border.CornerRadiusProperty, Timed(new CornerRadiusAnimation { To = radius, EasingFunction = morphing ? Soft.Out : corners }, duration, cornerTrack), HandoffBehavior.SnapshotAndReplace);
@@ -1625,7 +1680,7 @@ public partial class MainWindow : Window
         // half way open within a few frames, and a tint still under way showed for those frames as a large block in the
         // indicator's color. The line turning into the capsule or the notch without a morph (a window rule letting go of it, the
         // line opening into either) does the same: on the closing's track the tint came late, after the surface had grown.
-        if (duration == 0 || expanded && line && !wasExpanded || fromIndicator && !morphing) SetImmediate(_surface, SolidColorBrush.ColorProperty, tone);
+        if (duration == 0 || expanded && line && !wasExpanded) SetImmediate(_surface, SolidColorBrush.ColorProperty, tone);
         else if (!AtAnimationTarget(_surface, SolidColorBrush.ColorProperty, tone))
             _surface.BeginAnimation(SolidColorBrush.ColorProperty, Timed(new ColorAnimation { To = tone, EasingFunction = easeInOut }, duration, tint), HandoffBehavior.SnapshotAndReplace);
         RefreshIslandClip();
