@@ -4,7 +4,7 @@ using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 namespace BrimDeck;
-internal enum SolarKind { Audio, Usb, Charge, Volume, Light, Caps, Layout, Copy, Mute, Camera, Mic, Sleep, Output, Timer, Stopwatch, Song, Favorite }
+internal enum SolarKind { Audio, Usb, Charge, Volume, Light, Caps, Layout, Copy, Mute, Camera, Mic, Sleep, Output, Timer, Stopwatch, Song, Favorite, Paused, Resumed }
 internal sealed record SolarCard(SolarKind Kind, string Label,int Level=-1);
 internal sealed class SolarGlyph : FrameworkElement
 {

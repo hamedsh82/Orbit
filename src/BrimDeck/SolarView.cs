@@ -13,7 +13,52 @@ namespace BrimDeck;
 
 public partial class MainWindow
 {
-    private bool _solarReturn;
+    private bool _solarReturn, _solarWaiting;
+    // A native notice owns the surface until its exit completes. Track transient events
+    // per display, not by label ("Copied" may be a genuine new clipboard event).
+    internal sealed class FlashGate
+    {
+        private long _last, _consumed;
+        internal void Interrupt() => _consumed = _last;
+        internal bool Accept(long id, bool covered)
+        {
+            if (id > 0) _last = id;
+            if (covered) { Interrupt(); return false; }
+            return id == 0 || id > _consumed;
+        }
+    }
+    private readonly FlashGate _solarGate = new();
+    private void HoldCompactRow()
+    {
+        CancelCompactFade(restoreContent: false);
+        Compact.Visibility = Visibility.Hidden;
+        SetImmediate(Compact, OpacityProperty, 0d);
+        SetImmediate(CompactRings, OpacityProperty, 0d);
+        ClearSolarExit();
+    }
+
+    private bool InterruptSolar()
+    {
+        _solarGate.Interrupt();
+        if (_solarCard == null && _solarOutgoing == null) return false;
+        _solarWaiting = true;
+        HoldCompactRow();
+        if (_solarPanel != null) IslandContent.Children.Remove(_solarPanel);
+        _solarPanel = null; _solarText = null; _solarFill = null; _solarIcon = null;
+        _solarCard = null;
+        _solarMeasured = 0;
+        CompactRings.ClearValue(OpacityProperty);
+        return true;
+    }
+    // A clipboard change (e.g. Snipping Tool) can coincide with a system toast.
+    // Re-read the current card after the notice hands the surface back, never replay stale copies.
+    private void ResumeSolar()
+    {
+        if (!_solarWaiting || NoticeHoldsWidth || _noticeWindow?.Leaving == true) return;
+        _solarWaiting = false;
+        Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Background,
+            () => _app.Extras?.Render());
+    }
     private Grid? _solarOutgoing;
     private SolarCard? _solarCard;
     private Border? _solarFill;
@@ -31,6 +76,7 @@ public partial class MainWindow
     private const double MeterLength=82, IconSize=18, IconGap=7, MeterGap=7, DotSlot=14;
     private double PrivacySlot => DevicePixels.Up(DotSlot * _scale, _pixelsPerDip > 0 ? _pixelsPerDip : 1);
     private double SolarWidth => _solarMeasured * _scale + (_solarPrivacy == 0 ? 0 : PrivacySlot);
+    private static bool MusicCard(SolarKind k)=>k is SolarKind.Song or SolarKind.Paused or SolarKind.Resumed;
     private static bool IsMeter(SolarKind k)=>k is SolarKind.Volume or SolarKind.Light;
     private static TextBlock AlertLabel(SolarCard card){
         bool clock=card.Kind is SolarKind.Timer or SolarKind.Stopwatch or SolarKind.Sleep;
@@ -43,14 +89,21 @@ public partial class MainWindow
     private static double MeasureAlert(SolarCard card){
         var label=AlertLabel(card);
         label.Measure(new Size(double.PositiveInfinity,24));
-        return Math.Ceiling(IconSize+IconGap+label.DesiredSize.Width+(IsMeter(card.Kind)?MeterLength+MeterGap:0))+1;
+        return Math.Ceiling(IconSize+IconGap+label.DesiredSize.Width+(IsMeter(card.Kind)?MeterLength+MeterGap:card.Kind is SolarKind.Paused or SolarKind.Resumed?26:0))+1;
     }
     private static Brush SolarInk(string color){
         var b=new SolidColorBrush((Color)ColorConverter.ConvertFromString(color)); b.Freeze(); return b;
     }
-    internal void SolarRefresh(SolarCard? card,int privacy,bool motion)
+    internal void SolarRefresh(SolarCard? card,int privacy,bool motion,long flashId = 0)
     {
         if (_hwnd==IntPtr.Zero || _retiring || _poweringOff) return;
+        bool covered = NoticeHoldsWidth || _noticeWindow?.Leaving == true || _noticeAfterBoot != null || NoticePeeking;
+        if (!_solarGate.Accept(flashId, covered))
+        {
+            if (covered) _solarWaiting = true;
+            return;
+        }
+        bool fromLine = _laidOutIndicator && card != null && !_expanded;
         bool redraw = _solarCard?.Kind!=card?.Kind || (_solarPrivacy==0)!=(privacy==0);
         bool changed=_solarCard!=card;
         if(changed){
@@ -58,11 +111,17 @@ public partial class MainWindow
             redraw|=width!=_solarMeasured;
             _solarMeasured=width;
         }
+        bool wasPlayback = _solarCard is {} before && MusicCard(before.Kind);
         bool leaving=_solarPanel!=null && _solarCard!=null && card==null && motion && Animates &&
             !_preview && !_expanded && !_islandCovered && !NoticeHoldsWidth && !IsSuppressed;
         bool privacyChanged = _solarPrivacy != privacy;
         _solarCard=card; _solarPrivacy=privacy;
-        if(redraw && !_preview && !(_expanded && !privacyChanged && (card?.Kind is SolarKind.Favorite or SolarKind.Song || card==null && _solarPanel==null))){
+        if (changed && card != null)
+        {
+            if (!_expanded && !_preview) HoldCompactRow();
+            RowLayer.Check(this);
+        }
+        if(redraw && !_preview && !(_expanded && !privacyChanged && (card?.Kind is SolarKind.Favorite or SolarKind.Song or SolarKind.Paused or SolarKind.Resumed || card==null && (_solarPanel==null || wasPlayback)))){
             _solarReturn=leaving;
             try{ApplySettings(!_expanded,keepRow:EffectiveStyle==Collapsed.Style);}
             finally{_solarReturn=false;}
@@ -72,7 +131,7 @@ public partial class MainWindow
             CompactRings.BeginAnimation(OpacityProperty,null);
             ClearSolarExit();
         }
-        if(show && (changed || _solarPanel==null))SolarPaint(card!,motion && Animates);
+        if(show && (changed || _solarPanel==null))SolarPaint(card!,motion && Animates,fromLine);
         if(show && _solarPanel!=null){
             double pad=(EffectiveStyle==CompactStyle.Notch?CollapsedLimits.NotchShoulder+8:8)*_scale;
             _solarPanel.Margin=new Thickness(pad,1,pad+(privacy==0?0:PrivacySlot),1);
@@ -84,7 +143,10 @@ public partial class MainWindow
             _solarPanel=null;_solarText=null;_solarFill=null;_solarIcon=null;
             CompactRings.ClearValue(OpacityProperty);
         }
-        if(show && CompactRings.Opacity!=0)CompactRings.Opacity=0;
+        if(show && CompactRings.Opacity!=0){
+            CompactRings.BeginAnimation(OpacityProperty,null);
+            CompactRings.Opacity=0;
+        }
         // A sensor switch can change ink without triggering a layout.
         if (privacyChanged)
         {
@@ -167,12 +229,12 @@ public partial class MainWindow
             FillBehavior=FillBehavior.Stop,
             KeyFrames={
                 new DiscreteDoubleKeyFrame(0,TimeSpan.Zero),
-                new DiscreteDoubleKeyFrame(0,TimeSpan.FromMilliseconds(ms*.48)),
+                new DiscreteDoubleKeyFrame(0,TimeSpan.FromMilliseconds(ms)),
                 new EasingDoubleKeyFrame(1,TimeSpan.FromMilliseconds(ms*1.95),ease)
             }
         });
     }
-    private void SolarPaint(SolarCard card,bool animate)
+    private void SolarPaint(SolarCard card,bool animate,bool fromLine = false)
     {
         var k=card.Kind;
         bool meter=k is SolarKind.Volume or SolarKind.Light;
@@ -192,7 +254,7 @@ public partial class MainWindow
             SolarKind.Light or SolarKind.Timer=> "#FFCD50", SolarKind.Sleep or SolarKind.Audio => "#BDADFF", _=>"#8BC7FF" });
         var ink=UI.Brush(Look.Primary);
         FrameworkElement icon;
-        if(k==SolarKind.Song)icon=MusicVisuals.Cover(_app.Local?.Cover,IconSize,5,look:Look);
+        if(MusicCard(k))icon=MusicVisuals.Cover(_app.Local?.Cover,IconSize,5,look:Look);
         else if(k==SolarKind.Favorite)icon=MusicVisuals.Icon("liked",IconSize,SolarInk("#FF4966"),Look);
         else {var glyph=_solarIcon=new SolarGlyph(k,accent,IconSize);icon=glyph;
         glyph.Set(k==SolarKind.Charge && card.Level<0?100:card.Level,animate);
@@ -213,10 +275,23 @@ public partial class MainWindow
         }
         _solarText=AlertLabel(card);_solarText.Foreground=ink;
         row.Children.Add(_solarText);
+        if(k is SolarKind.Paused or SolarKind.Resumed){
+            FrameworkElement tail=k==SolarKind.Paused ? MusicVisuals.Icon("pause",14,ink,Look)
+                : LiveBars(13,16);
+            row.Children.Add(new Grid{Width=18,Height=20,VerticalAlignment=VerticalAlignment.Center,Margin=new Thickness(8,0,0,0),Children={tail}});
+        }
         _solarPanel.Children.Add(new Viewbox{Stretch=Stretch.Uniform,Child=row});
         if(animate && k==SolarKind.Charge)
             icon.BeginAnimation(OpacityProperty,new DoubleAnimation(.4,1,TimeSpan.FromMilliseconds(380)){AutoReverse=true,RepeatBehavior=new RepeatBehavior(2),FillBehavior=FillBehavior.Stop});
-        if(animate) _solarPanel.BeginAnimation(OpacityProperty,new DoubleAnimation(0,1,TimeSpan.FromMilliseconds(195)){FillBehavior=FillBehavior.Stop});
+        if(animate)
+        {
+            // Keep the content transparent even before the first clock tick.
+            int delay = fromLine ? (int)(PanelMotion.Length(Settings.AnimationDuration, closing:false, keyboard:false)
+                * (EffectiveStyle == CompactStyle.Notch ? .67 : .37)) : 0;
+            _solarPanel.Opacity=0;
+            _solarPanel.BeginAnimation(OpacityProperty,new DoubleAnimation(0,1,TimeSpan.FromMilliseconds(180)){
+                BeginTime=TimeSpan.FromMilliseconds(delay), EasingFunction=Soft.Out });
+        }
         Panel.SetZIndex(_solarPanel,900);IslandContent.Children.Add(_solarPanel);
     }
     private void SolarLevel(int percent,bool motion)

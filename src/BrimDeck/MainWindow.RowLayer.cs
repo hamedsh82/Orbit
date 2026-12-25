@@ -19,7 +19,7 @@ public partial class MainWindow
     // panel draws over a piece (a menu, a card, a page leaving) is looked for each time (RowLayer.Covered).
     internal bool RowLayerOpen => _expanded
         ? PanelLayerOn && Settings.MemoryMode == BrimDeck.Core.MemoryMode.Smooth && !_islandCovered && !_moveArmed && !_poweringOff && !_booting && !_bootWaiting && !Resizing && IsVisible
-        : Island.SettledClip && !_islandCovered && !_compactFaded && !_hoverFrameShown && !_moveArmed
+        : _solarCard is null && _solarOutgoing is null && Island.SettledClip && !_islandCovered && !_compactFaded && !_hoverFrameShown && !_moveArmed
             && !_poweringOff && !_booting && !_bootWaiting && !Resizing && IsVisible;
     // Whether the open panel's moving parts (the music page's lyric line and bars) may go to the layer too: only with
     // BRIMDECK_PANEL_LAYER=1, for measuring, and then in the smooth mode only (in the balanced and saver modes they saved about

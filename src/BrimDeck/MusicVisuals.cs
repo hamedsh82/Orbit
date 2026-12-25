@@ -449,7 +449,7 @@ internal sealed class MusicEqualizer : FrameworkElement
     protected override void OnRender(DrawingContext dc)
     {
         _dpi = UI.PixelsPerDip(this); Redraw(force: true);
-        if (OnRowLine) { dc.DrawDrawing(_drawing); return; }
+        if (OnRowLine || InlineOnly) { dc.DrawDrawing(_drawing); return; }
         dc.PushTransform(_shift); dc.DrawDrawing(_drawing); dc.Pop();
         if (!_placing) { _placing = true; LayoutUpdated += PlaceOnPixels; }
     }
@@ -475,6 +475,8 @@ internal sealed class MusicEqualizer : FrameworkElement
     private double _dpi;
     // Whether the bars stand about the collapsed row's midline (CompactLine.Middle of their height) rather than the exact half of
     // their height: the row's equalizer does, so the bars at rest are level with the rings and the figures beside them.
+    // Transient controls must travel with their parent, never with the compact row.
+    public bool InlineOnly { get; init; }
     public bool OnRowLine { get; init; }
     private double Middle(double height, double dpi) => OnRowLine ? CompactLine.Middle(height, dpi) : double.NaN;
     // While the row stands still the bars are drawn by the row's layer (RowLayer), and the drawing here is empty: _onLayer.
@@ -486,7 +488,7 @@ internal sealed class MusicEqualizer : FrameworkElement
     private Color _layerColor;
     private bool ToLayer(Size size, int count, double dpi)
     {
-        bool on = count > 0 && size.Width > 0 && size.Height > 0 && Color is SolidColorBrush
+        bool on = !InlineOnly && count > 0 && size.Width > 0 && size.Height > 0 && Color is SolidColorBrush
             && RowLayer.Place(_piece ??= new RowPiece(() => { _onLayer = false; _bars = null; Redraw(); }, _ => { if (_onLayer) PaintLayer(true); }), this, new Rect(size), 0, 0, RowSnap.Cover);
         if (!on)
         {

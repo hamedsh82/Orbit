@@ -61,7 +61,7 @@ public sealed partial class SettingsWindow
             Flag("Resume when headphones reconnect",o.Reconnect,v=>o.Reconnect=v),
             MusicChoice("When another player starts",o.Focus,[(1,"Pause"),(2,"Lower to 20%"),(0,"Keep playing")],v=>{o.Focus=v;p.OptionsChanged();}));
         SectionTitle("Local Music & island");
-        Group(Flag("Track and favorite alerts",o.Announce,v=>o.Announce=v),
+        Group(Flag("Track, play/pause and favorite alerts",o.Announce,v=>o.Announce=v),
             Flag("Show synced lyrics when collapsed",o.CompactLyrics,v=>o.CompactLyrics=v),
             Flag("Double-click cover to play or pause",o.CoverPlay,v=>o.CoverPlay=v),
             Flag("Middle-click cover to favorite",o.CoverHeart,v=>o.CoverHeart=v),

@@ -113,7 +113,7 @@ internal sealed partial class LocalPlayer : IDisposable
             var data=await Task.Run(()=>(Artwork(song,384),LocalCatalog.Lyrics(song)));
             if(v!=artVersion||closed||!Selected)return;
             Cover=data.Item1;Lines=data.Item2;ReadingTags=false;Notify();
-            if(pendingAnnouncement&&Selected&&Playing)app.Extras?.LocalNotice(song.Title+"  ·  "+song.Artist,false);
+            if(pendingAnnouncement&&Selected&&Playing)app.Extras?.LocalNotice(song.Title,false);
             pendingAnnouncement=false;
         }catch{if(v==artVersion&&ReadingTags&&!closed){ReadingTags=false;Notify();}}
     }
@@ -146,13 +146,20 @@ internal sealed partial class LocalPlayer : IDisposable
         M.Position=Position;
         try{db.Save("state",M);}catch{Status="Could not save library";}
     }
+    string? announcedId;
+    bool announcedPlaying;
     void Notify(bool force=false){
         if(!started||closed)return;
+        if(Selected && !force && !pendingAnnouncement && !ReadingTags && O.Announce &&
+           Song is {} current && announcedId==current.Id && Playing!=announcedPlaying)
+            app.Extras?.LocalNotice(Playing?"Playing":"Paused",false,Playing?SolarKind.Resumed:SolarKind.Paused);
+        announcedId=Selected?Song?.Id:null;
+        announcedPlaying=Playing;
         if(Selected||bridge!=null)SyncWindows();
         if(Selected||force)foreach(var d in app.Decks.ToArray())d?.LocalChanged();
     }
     internal void Select(bool local){
-        if(!local){Pause();StopOutput();Sleep("");CloseWindows();artVersion++;pendingAnnouncement=false;}
+        if(!local){announcedId=null;Pause();StopOutput();Sleep("");CloseWindows();artVersion++;pendingAnnouncement=false;}
         M.Selected=local&&O.Enabled;
         if(M.Selected){app.Extras?.CancelSleep();Metadata();}
         Save();Notify(true);
@@ -256,7 +263,9 @@ internal sealed partial class LocalPlayer : IDisposable
     void Jump(int cursor,bool play,bool staged=false){
         if(!staged)ClearVoice();
         M.Cursor=cursor;M.Song=M.Queue[cursor];M.Position=0;heard=0;counted=false;
-        Metadata();Status="";pendingAnnouncement=play&&O.Announce;
+        // Capture intent before asynchronous artwork completes, even if the user closes immediately.
+        pendingAnnouncement=play && O.Announce && started && !app.Decks.Any(d=>d.ViewingPlayer);
+        Metadata();Status="";
         if(play&&!staged)Play();
         else {Save();Notify();}
     }

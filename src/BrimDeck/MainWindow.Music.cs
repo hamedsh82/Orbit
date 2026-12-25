@@ -52,6 +52,8 @@ public partial class MainWindow
     // Drives the equalizer, which must keep moving while the cursor moves; see PromptTimer.
     private PromptTimer _musicTick = null!;
     private DateTimeOffset _lastMusicTick = DateTimeOffset.UtcNow, _positionTick;
+    internal bool ViewingPlayer => _expanded && !_preview && IsMusicPage;
+    private long _skipTrackUntil;
     private readonly TrackNoticeGate _trackNotice = new();
     private bool _musicStarted, _musicStale, _seeking, _updatingSeek, _commandBusy, _compactLyricDirty;
     private MediaSessions? _audioEventMedia;
@@ -100,7 +102,7 @@ public partial class MainWindow
     private IReadOnlyList<LyricWord>? _karaokeWords;
     // Keeps the progress bar's room while the player moves to its next song; the timer lays the page out again when it ends.
     private readonly MusicTimelineHold _timelineHold = new();
-    private DispatcherTimer? _timelineHoldEnd, _albumWaitTimer, _lyricsWaitTimer;
+    private DispatcherTimer? _timelineHoldEnd, _lyricsWaitTimer;
     private Slider? _musicSeek;
     private readonly ScaleTransform _musicCoverScale = new(1, 1);
     private TextBlock? _musicElapsed, _musicDuration, _lyricNext, _musicMessage;
@@ -213,7 +215,6 @@ public partial class MainWindow
     private void OnAudioResumed() => UpdateMusicTimer();
     internal void ReleaseMusicPageState()
     {
-        _albumWaitTimer?.Stop(); _albumWaitTimer = null;
         _lyricsWaitTimer?.Stop(); _lyricsWaitTimer = null;
         _timelineHoldEnd?.Stop(); _timelineHoldEnd = null;
         _coverFadeUnder = null; _coverFadeAt = 0; _musicCoverShown = null; _musicSong = null;
@@ -235,6 +236,7 @@ public partial class MainWindow
         if (_volumeOwner != _media.CurrentOwner) ReleaseVolume();
         ApplyMediaUpdate(_media.Current, _media.Tracks, _media.Cover);
     }
+    private string? _transportNotice;
     private void ApplyMediaUpdate(MediaTrack? track, IReadOnlyList<MediaTrack> tracks, BitmapSource? cover, bool notice = true)
     {
         bool changedSong = _mediaTrack?.Id != track?.Id || _mediaTrack is not null && track is not null && !SameMediaSong(_mediaTrack, track);
@@ -257,14 +259,26 @@ public partial class MainWindow
         if (changedSong)
         {
             _seeking = false; _seekTrack = null;
-            _albumExpected = track is not null && old?.Id == track.Id && (old.Album.Length > 0 || _albumExpected);
-            _songChangedAt = now; ScheduleMusicWait(ref _albumWaitTimer, AlbumWait); ScheduleMusicWait(ref _lyricsWaitTimer, LyricsWait);
+            _songChangedAt = now; ScheduleMusicWait(ref _lyricsWaitTimer, LyricsWait);
             // A notice still on screen switches to the new title instead of giving way to the summary until playback starts.
-            if (_mediaTrack is not null && Settings.MusicTrackNotice && notice) _trackNotice.Arm(now); else _trackNotice.Disarm();
+            if (!_expanded && Environment.TickCount64 >= _skipTrackUntil && _mediaTrack is not null && Settings.MusicTrackNotice && notice) _trackNotice.Arm(now); else _trackNotice.Disarm();
+            _skipTrackUntil = 0;
         }
         // The coordinator lets the title show on the island only when nothing more important does (NoticeCenter.TryTrack). A song
         // whose title has not come yet keeps the gate armed until it does.
-        if (_mediaTrack is { Title.Length: > 0 } && _trackNotice.Observe(_mediaTrack, now)) _app.Notices.TryTrack(this);
+        if (changedSong) _transportNotice = null;
+        if (!_expanded && _mediaTrack is { Title.Length: > 0 } && _trackNotice.Observe(_mediaTrack, now))
+        {
+            _transportNotice = null;
+            _app.Notices.TryTrack(this);
+        }
+        else if (notice && !changedSong && !_expanded && Settings.MusicTrackNotice &&
+            track is { Title.Length: > 0 } && (old?.State, track.State) is
+                (MediaState.Playing, MediaState.Paused) or (MediaState.Paused, MediaState.Playing))
+        {
+            _transportNotice = track.State == MediaState.Paused ? "Paused" : "Playing";
+            _app.Notices.TryTrack(this);
+        }
         if (lyricsChanged) UpdateLyrics();
         if (changedSong || lyricsChanged || coverChanged || old?.State != _mediaTrack?.State || old?.HasTimeline != _mediaTrack?.HasTimeline) RenderCompact();
         if (IsMusicPage) RenderMusic();
@@ -273,19 +287,9 @@ public partial class MainWindow
         UpdateMusicPosition();
         UpdateMusicTimer();
     }
-    // When the song on screen changed: its timed lyrics wait for its timeline only for a while (LyricsAwaitTimeline), and the
-    // column layout keeps the album's line only for a while (AlbumPending).
+    // Timed lyrics wait briefly for a timeline. Album metadata no longer affects layout.
     private DateTimeOffset _songChangedAt;
-    private static readonly TimeSpan LyricsWait = MusicTimelineHold.PendingHold, AlbumWait = TimeSpan.FromSeconds(3);
-    // The player named the album of its previous song: the new song's album, missing at first, is likely on its way. NetEase's
-    // session leads a skip without one, and the log brings it a moment later (MediaRouting.PreferSystem). A player that names
-    // no album keeps nothing for it.
-    private bool _albumExpected;
-    // The column layout keeps the album's line, empty, while the album is on its way, rather than laying the titles out without
-    // it and moving them when it comes. An album that has not come within AlbumWait is not waited for any longer.
-    private bool AlbumPending(MediaTrack track) => _albumExpected && track.Album.Length == 0 && DateTimeOffset.UtcNow - _songChangedAt < AlbumWait;
-    // No update reports that a wait is over, so the page is laid out again then: with the lyrics whole if the timeline never
-    // came, without the album's line if the album never came. Reuses one timer per wait instead of allocating per song skip.
+    private static readonly TimeSpan LyricsWait = MusicTimelineHold.PendingHold;
     private void ScheduleMusicWait(ref DispatcherTimer? slot, TimeSpan delay)
     {
         slot?.Stop();
@@ -724,8 +728,7 @@ public partial class MainWindow
             splitLyrics = layout.MiddleHeight < MusicLayout.CurrentLyricMetrics(c, layout.Cover, true).Line + c.LyricLine;
         }
         bool lyricColumn = splitLyrics && (lyricsArea || message.Length > 0);
-        bool albumPending = (splitLyrics || bare) && track is not null && AlbumPending(track);
-        string key = $"{track?.Id}|{albumPending}|{track?.SongCacheKey}|{logMode}|{appleEntry}|{cloudyEntry}|{bodianEntry}|{kugouEntry}|{_media?.RestartingNetease}|{_media?.RestartingKugou}|{track?.State}|{track?.CanToggle}|{track?.CanPrevious}|{track?.CanNext}|{track?.CanSeek}|{track?.CanRepeat}|{track?.CanShuffle}|{track?.Shuffle}|{track?.Repeat}|{track?.CanLike}|{track?.Liked}|{track?.HasTimeline}|{timeline}|{playerLyrics}|{hasPlayerLyric}|{_lyricsState}|{w}|{h}|{LyricsForm(_lyrics).GetHashCode()}|{(track is null ? false : LyricsAwaitTimeline(track))}|{_mediaCover?.GetHashCode()}|{_media?.Error}|{_media?.KugouError}|{Settings.LyricsEnabled}|{Settings.MusicPageCover}|{Settings.MusicLyricsLayout}|{Settings.MusicLyricsAlign}|{Settings.MusicLyricsTranslation}|{Settings.MusicCaptionOrder}|{Settings.EqualizerColor}|{Settings.EqualizerCustomColor}|{Settings.MusicLyricColor}|{Settings.MusicLyricCustomColor}|{Settings.MusicEqualizerBars}|{Settings.UiFont}|{Loc.Language}|{animate}";
+        string key = $"{track?.Id}|{track?.SongCacheKey}|{logMode}|{appleEntry}|{cloudyEntry}|{bodianEntry}|{kugouEntry}|{_media?.RestartingNetease}|{_media?.RestartingKugou}|{track?.State}|{track?.CanToggle}|{track?.CanPrevious}|{track?.CanNext}|{track?.CanSeek}|{track?.CanRepeat}|{track?.CanShuffle}|{track?.Shuffle}|{track?.Repeat}|{track?.CanLike}|{track?.Liked}|{track?.HasTimeline}|{timeline}|{playerLyrics}|{hasPlayerLyric}|{_lyricsState}|{w}|{h}|{LyricsForm(_lyrics).GetHashCode()}|{(track is null ? false : LyricsAwaitTimeline(track))}|{_mediaCover?.GetHashCode()}|{_media?.Error}|{_media?.KugouError}|{Settings.LyricsEnabled}|{Settings.MusicPageCover}|{Settings.MusicLyricsLayout}|{Settings.MusicLyricsAlign}|{Settings.MusicLyricsTranslation}|{Settings.MusicCaptionOrder}|{Settings.EqualizerColor}|{Settings.EqualizerCustomColor}|{Settings.MusicLyricColor}|{Settings.MusicLyricCustomColor}|{Settings.MusicEqualizerBars}|{Settings.UiFont}|{Loc.Language}|{animate}";
         // The page is otherwise the same, but the player's volume moves while the page is folded, where its notices only keep
         // the state: the speaker and its lever are brought up to it here, as this is where the page comes back into view.
         if (_musicRenderKey == key && (track is null || showSmtcHint || TransportAttached()))
@@ -746,7 +749,7 @@ public partial class MainWindow
         // the form counts the lyric lines the room holds, not whether lyrics are there.
         // The stacked layout's lyric room is part of its form; the column layout lays its lines out on its own (Columns) and does
         // not morph when the stacked room changes.
-        string form = $"{track is null}|{(splitLyrics || bare ? -1 : layout.LyricRoom)}|{layout.MergeTitle}|{layout.ShowFullControl}|{layout.ShowMessage}|{Settings.LyricsEnabled}|{Settings.MusicPageCover}|{Settings.MusicLyricsLayout}|{lyricColumn}|{showSmtcHint}|{timeline}|{albumPending}";
+        string form = $"{track is null}|{(splitLyrics || bare ? -1 : layout.LyricRoom)}|{layout.MergeTitle}|{layout.ShowFullControl}|{layout.ShowMessage}|{Settings.LyricsEnabled}|{Settings.MusicPageCover}|{Settings.MusicLyricsLayout}|{lyricColumn}|{showSmtcHint}|{timeline}";
         bool lyricsShown = hasLyrics;
         bool lyricsArrive = shown && lyricsShown && !_musicHadLyrics && Animates;
         _musicHadLyrics = lyricsShown;
@@ -852,7 +855,7 @@ public partial class MainWindow
             if (centered) title.Margin = new Thickness(MusicTitleFit.CenteredInset(equalizerWidth), 0, MusicTitleFit.CenteredInset(equalizerWidth), 0);
             if (!layout.MergeTitle)
             {
-                string artist = string.Join(" · ", new[] { track.Artist, track.Album }.Where(s => s.Length > 0));
+                string artist = track.Artist;
                 var line = UI.Fixed(artist, c.Artist, c.ArtistLine, Look.Secondary); line.TextAlignment = centered ? TextAlignment.Center : TextAlignment.Left; titles.Children.Add(line);
                 ShowCutText(line, artist);
             }
@@ -874,7 +877,7 @@ public partial class MainWindow
             else if (hasLyrics && lyricLines > 0)
             {
                 var text = UntimedLyricsText(c.Lyric, c.LyricLine, centered ? TextAlignment.Center : TextAlignment.Left);
-                var lyrics = new ScrollViewer { Content = text, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
+                var lyrics = new LyricViewport { Content = text, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
                     VerticalAlignment = VerticalAlignment.Center, Height = lyricLines * c.LyricLine, CanContentScroll = false, Visibility = layout.ShowMessage ? Visibility.Collapsed : Visibility.Visible };
                 AutomationProperties.SetName(lyrics, Loc.T("歌词", "Lyrics")); middle.Children.Add(lyrics);
             }
@@ -1645,15 +1648,13 @@ public partial class MainWindow
         // from the left.
         var titles = new ClipStack();
         var title = PageTitle(track, c, center: !beside, merge: false); titles.Children.Add(title);
-        // An album on its way keeps its line, empty (AlbumPending), so the titles do not move when it comes.
-        bool keepAlbum = columns.ShowAlbum && AlbumPending(track);
-        var details = (columns.ShowAlbum ? new[] { (Text: track.Artist, Color: Look.Secondary, Keep: false), (Text: track.Album, Color: Look.Tertiary, Keep: keepAlbum) }
-            : [(Text: string.Join(" · ", new[] { track.Artist, track.Album }.Where(text => text.Length > 0)), Color: Look.Secondary, Keep: false)])
-            .Where(detail => detail.Text.Length > 0 || detail.Keep).ToList();
-        foreach (var (text, color, _) in details)
+        bool hasArtist = !string.IsNullOrWhiteSpace(track.Artist);
+        if (hasArtist)
         {
-            var line = UI.Fixed(text, c.Artist, c.ArtistLine, color); line.TextAlignment = beside ? TextAlignment.Left : TextAlignment.Center;
-            ShowCutText(line, text); titles.Children.Add(line);
+            var line = UI.Fixed(track.Artist, c.Artist, c.ArtistLine, Look.Secondary);
+            line.TextAlignment = beside ? TextAlignment.Left : TextAlignment.Center;
+            ShowCutText(line, track.Artist);
+            titles.Children.Add(line);
         }
         _musicEqualizer = new MusicEqualizer { Bars = Settings.MusicEqualizerBars, Width = barsWidth, Height = c.Equalizer, Color = EqualizerColor };
         if (columns.EqualizerBelow)
@@ -1669,7 +1670,7 @@ public partial class MainWindow
         // Without a lyrics column the titles reach the page's right edge, where the equalizer is: the title's top follows from
         // what stands in the column, which is centred in the upper part's height.
         double over = coverAbove ? artSize + c.MiddleGap : 0;
-        double titleTop = (columns.Height - over - c.TitleLine - details.Count * c.ArtistLine) / 2 + over;
+        double titleTop = (columns.Height - over - c.TitleLine - (hasArtist ? c.ArtistLine : 0)) / 2 + over;
         bool titleMeetsBars = !lyricColumn && MeetsBars(titleTop, c.TitleLine);
         if (titleMeetsBars && !beside) title.Margin = new Thickness(barsRoom, 0, barsRoom, 0);
         if (beside)
@@ -1717,7 +1718,7 @@ public partial class MainWindow
         else if (hasLyrics)
         {
             var text = UntimedLyricsText(c.Lyric, c.LyricLine, TextAlignment.Left);
-            var lyrics = new ScrollViewer { Content = text, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
+            var lyrics = new LyricViewport { Content = text, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
                 VerticalAlignment = VerticalAlignment.Center, Height = Math.Max(1, Math.Floor(columns.Height / c.LyricLine)) * c.LyricLine, CanContentScroll = false, Visibility = lyricsVisibility };
             AutomationProperties.SetName(lyrics, Loc.T("歌词", "Lyrics")); middle.Children.Add(lyrics);
         }
@@ -1801,6 +1802,8 @@ public partial class MainWindow
         if(LocalActive){if(track.Id=="orbit-cli-local")Library.Command(command);return;}
         if (_commandBusy || _mediaTrack?.Id != track.Id) return;
         _commandBusy = true;
+        if (ViewingPlayer && command is MediaCommand.Next or MediaCommand.Previous)
+            _skipTrackUntil = Environment.TickCount64 + 1500;
         try { if (_media is not null && !await _media.CommandAsync(track, command)) ShowMusicError(Loc.T("播放器未接受此操作，请在原应用中重试。", "The player did not accept this action. Try again in the player.")); }
         finally { _commandBusy = false; }
     }
@@ -2855,7 +2858,7 @@ public partial class MainWindow
     }
     private void DisposeMusic()
     {
-        CloseSourceMenu(); StopMusicTicks(); RowFrames.Stop(this); _albumWaitTimer?.Stop(); _lyricsWaitTimer?.Stop(); _timelineHoldEnd?.Stop();
+        CloseSourceMenu(); StopMusicTicks(); RowFrames.Stop(this); _lyricsWaitTimer?.Stop(); _timelineHoldEnd?.Stop();
         _lyricsRequest?.Cancel(); _app.MediaChanged -= MediaChanged;
         if (_audioEventMedia is not null) { _audioEventMedia.AudioResumed -= OnAudioResumed; _audioEventMedia = null; }
         _app.Lyrics.AppleLyricsWritten -= LocalLyricsWritten; _app.Lyrics.KugouLyricsWritten -= LocalLyricsWritten;

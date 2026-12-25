@@ -1111,7 +1111,7 @@ public partial class MainWindow : Window
             _compactSlots.Clear();
             // For deferred work the old grid itself can dissolve. Capturing it here would synchronously
             // flush the layout that we just waited to get out of the way of.
-            var outgoing = _compactDeferred && fade is null && Animates && SurfaceOnScreen && !_expanded && !_islandCovered
+            var outgoing = _solarCard == null && _solarOutgoing == null && !TemporaryNotice && _compactDeferred && fade is null && Animates && SurfaceOnScreen && !_expanded && !_islandCovered
                 && CompactRings.Children.Count == 1 ? CompactRings.Children[0] as FrameworkElement : null;
             CompactRings.Children.Clear();
             CompactRings.HorizontalAlignment = HorizontalAlignment.Center;
@@ -1312,6 +1312,16 @@ public partial class MainWindow : Window
         // host's own state, as a new screen context closes the panel without passing here.
         if (expanded != _host.Open) _host.Front(expanded);
         _expanded = expanded;
+        if (expanded && !wasExpanded && !_preview)
+        {
+            _trackNotice.Disarm();
+            if (_solarOutgoing != null)
+            {
+                ClearSolarExit();
+                CompactRings.BeginAnimation(OpacityProperty, null);
+            }
+            _app.Extras?.DismissPlayback();
+        }
         SyncMusicWash();
         UpdateMotion();
         // The coordinator hears of it after this call: it may start a waiting alert, which lays the island out again. A notice
@@ -1439,7 +1449,8 @@ public partial class MainWindow : Window
         // The indicator has no content: it fades out with the other tracks and is hidden once gone.
         // A switch between expanded pages never needs to load and paint the hidden compact row.
         // While an opening is still in flight its visible row keeps fading from its current opacity.
-        if (!line && (!expanded || !wasExpanded)) Compact.Visibility = Visibility.Visible;
+        if (!expanded && (SolarLift || TemporaryNotice)) Compact.Visibility = Visibility.Hidden;
+        else if (!line && (!expanded || !wasExpanded)) Compact.Visibility = Visibility.Visible;
         else if (line && duration == 0) Compact.Visibility = Visibility.Hidden;
         var (box, stretch) = PlaceHoverStrip(expanded, indicator);
         double boxTop = double.IsFinite(box.Top) ? box.Top : 0;
@@ -1575,7 +1586,7 @@ public partial class MainWindow : Window
                 Island.BeginAnimation(Border.CornerRadiusProperty, Timed(new CornerRadiusAnimation { To = radius, EasingFunction = morphing ? Soft.Out : corners }, duration, cornerTrack), HandoffBehavior.SnapshotAndReplace);
         }
         resize?.Start();
-        bool compactGone = expanded || line;
+        bool compactGone = expanded || line || SolarLift || TemporaryNotice;
         // A surface at rest taking a new width leaves the content's fade alone: the content coming back after a notice
         // (SetIslandCovered) held at its faded opacity until late in the move and then came in all at once.
         if (!resizing || line)

@@ -25,6 +25,7 @@ internal sealed partial class SolarHub : IDisposable
     private readonly IntPtr handle;
     private bool disposed,cam,mic;
     private SolarCard? flash;
+    private long flashSequence;
     private long expires;
     private SolarOptions Opt=>app.Settings.SolarExtras;
     private long Now=>Environment.TickCount64;
@@ -71,10 +72,17 @@ internal sealed partial class SolarHub : IDisposable
         queue.Clear();previewCamera=Samples[index].Card.Kind==SolarKind.Camera;previewMic=Samples[index].Card.Kind==SolarKind.Mic;
         previewEnd=Now+Opt.Duration+2600;SetCard(Samples[index].Card);
     }
-    internal void LocalNotice(string label,bool heart){
+    internal void DismissPlayback()
+    {
+        if (flash?.Kind is not (SolarKind.Song or SolarKind.Paused or SolarKind.Resumed)) return;
+        flash = null;
+        Render();
+    }
+    internal void LocalNotice(string label,bool heart,SolarKind kind=SolarKind.Song){
         if(!Opt.Enabled||!Visible||app.Notices.Paused||app.Notices.Quiet)return;
-        SetCard(new(heart?SolarKind.Favorite:SolarKind.Song,Short(label,48)));
-        expires=Now+(heart?1400:2500);
+        if(!heart && app.Decks.Any(d=>d.ViewingPlayer))return;
+        SetCard(new(heart?SolarKind.Favorite:kind,Short(label,48)));
+        expires=Now+(heart||kind!=SolarKind.Song?1400:2500);
     }
     private void Alert(SolarCard card)
     {
@@ -88,17 +96,17 @@ internal sealed partial class SolarHub : IDisposable
     }
     private void SetCard(SolarCard card)
     {
-        idle=false;flash=card;
+        idle=false;flash=card;flashSequence++;
         expires=Now+Math.Clamp(Opt.Duration,800,4000)+(card.Kind==SolarKind.Charge?1400:0);
         Render();
     }
-    private void Render()
+    internal void Render()
     {
         SolarCard? card=Visible?flash??clockCard:null;
         bool intro=card?.Kind is SolarKind.Camera or SolarKind.Mic;
         int dot=Visible && !intro?SolarOptions.Privacy(cam||previewCamera,mic||previewMic):0;
         foreach(var d in app.Decks.ToArray()){
-            d.SolarRefresh(card,dot,Opt.Motion);
+            d.SolarRefresh(card,dot,Opt.Motion,flash != null ? flashSequence : 0);
             d.UpdateSleepLabel(SleepLeft);
         }
     }
