@@ -144,11 +144,12 @@ public partial class MainWindow
     }
     Button Symbol(string name,string title,Action click,bool on=false,double width=32,double size=16){
         string? path=name switch{
-            "library"=>"M3 4H9V10H3Z M14 4H20V10H14Z M3 15H9V21H3Z M14 15H20V21H14Z",
-            "queue"=>"M4 5H20 M4 11H20 M4 17H12 M16 15L21 18 16 21Z",
-            "lyrics"=>"M6 3H18Q22 3 22 7V14Q22 18 18 18H11L6 22V18Q2 18 2 14V7Q2 3 6 3Z M7 8H17 M7 13H14",
+            "library"=>OrbitMusicIcons.Category,
+            "lyrics"=>OrbitMusicIcons.Subtitle,
             "stats"=>"M4 20V12 M10 20V4 M16 20V9 M22 20V6",
-            "back"=>"M15 4L7 12 15 20",
+            "back"=>"M15 4L7 12 15 20","forward"=>"M9 4L17 12 9 20",
+            "albumStrip"=>OrbitMusicIcons.SliderHorizontal,
+            "nextCards"=>OrbitMusicIcons.MusicPlaylist,
             "close"=>"M5 5L19 19 M5 19L19 5",
             "search"=>"M17 17L22 22 M18 10.5A7.5 7.5 0 1 1 3 10.5A7.5 7.5 0 1 1 18 10.5",
             "add"=>"M4 12H20 M12 4V20","sort"=>"M3 6H21 M3 12H16 M3 18H10",
@@ -160,7 +161,7 @@ public partial class MainWindow
         if(path==null)icon=MusicVisuals.Icon(name,size,brush,Look);
         else{
             var canvas=new Canvas{Width=24,Height=24};
-            canvas.Children.Add(new System.Windows.Shapes.Path{Data=Geometry.Parse(path),Stroke=brush,StrokeThickness=name=="more"?4:1.9,StrokeLineJoin=PenLineJoin.Round,StrokeEndLineCap=PenLineCap.Round,StrokeStartLineCap=PenLineCap.Round});
+            canvas.Children.Add(new System.Windows.Shapes.Path{Data=Geometry.Parse(path),Stroke=brush,StrokeThickness=name=="more"?4:name is "library" or "albumStrip" or "nextCards" or "lyrics"?1.55:1.9,StrokeLineJoin=PenLineJoin.Round,StrokeEndLineCap=PenLineCap.Round,StrokeStartLineCap=PenLineCap.Round});
             icon=new Viewbox{Width=size,Height=size,Child=canvas};
         }
         var result=LB(icon,title,click,width,Math.Max(29,size+9));
@@ -310,11 +311,9 @@ public partial class MainWindow
             var canvas=new Canvas{Width=24,Height=24};
             Brush ink=LSoft;
             if(on)ink=Look.HighContrast?SystemColors.HighlightTextBrush:SolarInk("#1E1E22");
-            string data=repeat?
-                "M3 11V9C3 6.8 4.8 5 7 5H20.3 M17 1.8L20.4 5L17 8.2 M21 13V15C21 17.2 19.2 19 17 19H3.7 M7 15.8L3.6 19L7 22.2":
-                "M2 5H4.4C10 5 13 19 18.2 19H22 M18.8 15.8L22 19L18.8 22.2 M2 19H4.4C6.5 19 8.1 16.9 9.5 14.8 M14.3 9.1C15.7 6.7 17.1 5 19 5H22 M18.8 1.8L22 5L18.8 8.2";
-            if(repeat&&LM.Repeat==MediaRepeat.Track)data+=" M10.5 10.3L12.5 9V15";
-            canvas.Children.Add(new System.Windows.Shapes.Path{Data=Geometry.Parse(data),StrokeThickness=2.15,Stroke=ink,StrokeLineJoin=PenLineJoin.Round,StrokeEndLineCap=PenLineCap.Round,StrokeStartLineCap=PenLineCap.Round});
+            string data=!repeat ? OrbitMusicIcons.Shuffle :
+                LM.Repeat==MediaRepeat.Track ? OrbitMusicIcons.RepeateOne : OrbitMusicIcons.RepeateMusic;
+            canvas.Children.Add(new System.Windows.Shapes.Path{Data=Geometry.Parse(data),StrokeThickness=1.6,Stroke=ink,StrokeLineJoin=PenLineJoin.Round,StrokeEndLineCap=PenLineCap.Round,StrokeStartLineCap=PenLineCap.Round});
             slot.Child=new Viewbox{Width=18,Height=18,Child=canvas};
             slot.Background=on?(Look.HighContrast?SystemColors.HighlightBrush:SolarInk("#F0F0F2")):Brushes.Transparent;
             string label=repeat?"Repeat · "+LM.Repeat:"Shuffle · "+(on?"On":"Off");
@@ -330,8 +329,8 @@ public partial class MainWindow
         LP(g,before);LP(g,after);
         var rail=new Grid{Background=Brushes.Transparent,VerticalAlignment=VerticalAlignment.Top,Cursor=Cursors.Hand,Height=23};
         var track=new Grid{Height=5.5,VerticalAlignment=VerticalAlignment.Center,ClipToBounds=true};
-        var fill=new Border{CornerRadius=new(5),HorizontalAlignment=HorizontalAlignment.Left,Background=LInk};
-        LP(track,new Border{Background=SolarInk("#489A9AA2"),CornerRadius=new(5)});
+        var fill=new Border{CornerRadius=new(1.7),HorizontalAlignment=HorizontalAlignment.Left,Background=LInk};
+        LP(track,new Border{Background=SolarInk("#489A9AA2"),CornerRadius=new(1.7)});
         LP(track,fill);LP(rail,track);LP(g,rail);
         double value=0;
         void Paint(double seconds,bool smooth=false){

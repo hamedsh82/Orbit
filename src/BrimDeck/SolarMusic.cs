@@ -34,11 +34,24 @@ public partial class MainWindow
     private Button? _solarSleep,_solarOutput;
     private string? _sleepText;
     private TextBlock? _cancelSleepLabel;
+    // Iconsax Linear uses the same 24-unit view box for both toolbar buttons.
+    internal static Viewbox MusicToolGlyph(SolarKind kind, Brush ink)
+    {
+        var outline = new System.Windows.Shapes.Path {
+            Data = Geometry.Parse(kind == SolarKind.Sleep ? OrbitMusicIcons.Timer : OrbitMusicIcons.Speaker),
+            Stroke = kind == SolarKind.Sleep ? ink : null, Fill = kind == SolarKind.Sleep ? null : ink,
+            StrokeThickness = kind == SolarKind.Sleep ? 1.5 : 0, StrokeLineJoin = PenLineJoin.Round,
+            StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round
+        };
+        return new Viewbox { Width = 18, Height = 18, IsHitTestVisible = false,
+            Child = new Canvas { Width = 24, Height = 24, Children = { outline } } };
+    }
+
     private void SolarMusicButtons(){
         if(MediaSourceButton.Parent is not StackPanel strip)return;
         Button Make(SolarKind kind,string title){
             var b=new Button{Style=(Style)FindResource("PanelGlyphButton"),Width=27,Height=26,Padding=new Thickness(0),ToolTip=title,
-                Content=new SolarGlyph(kind,UI.Brush(Look.Primary),17)};
+                Content=MusicToolGlyph(kind,UI.Brush(Look.Primary))};
             AutomationProperties.SetName(b,title);
             b.Click+=(_,_)=>SolarMenu(b);
             strip.Children.Insert(strip.Children.IndexOf(MediaSourceButton),b);
@@ -59,7 +72,7 @@ public partial class MainWindow
         _sleepText=left;
         if(_cancelSleepLabel!=null)_cancelSleepLabel.Text=left??"Finished";
         _solarSleep.ToolTip=left==null?"Sleep timer":"Sleep timer  ·  "+left;
-        if(toggled)_solarSleep.Content=new SolarGlyph(SolarKind.Sleep,left==null?UI.Brush(Look.Primary):SolarInk("#B19AFF"),17);
+        if(toggled)_solarSleep.Content=MusicToolGlyph(SolarKind.Sleep,left==null?UI.Brush(Look.Primary):SolarInk("#B19AFF"));
     }
     private void SolarMenu(Button anchor){
         if(_app.Extras is not {} hub)return;
