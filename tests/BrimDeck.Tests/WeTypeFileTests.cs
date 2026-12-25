@@ -88,7 +88,12 @@ internal static class WeTypeFileTests
                     }}
                 });
                 var sending = WeTypeFileStream.SendAsync(channel, [source, empty], progress, deadline.Token);
-                await call.Connected.Task.WaitAsync(deadline.Token);
+                // Surface client failures immediately instead of waiting for a handshake
+                // that can no longer arrive and reporting a misleading timeout.
+                var connected = call.Connected.Task;
+                var first = await Task.WhenAny(connected, sending).WaitAsync(deadline.Token);
+                if (first == sending) await sending;
+                await connected.WaitAsync(deadline.Token);
                 bool waitsBeforeFolder = !sending.IsCompleted && saved.Count == 0 && destination.GetFiles().Length == 1;
                 folderChosen.SetResult(destination.FullName);
                 await sending;

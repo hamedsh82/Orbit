@@ -53,7 +53,7 @@ static class WeatherXiaomiTests
         var minutesGet = OpenMeteoMinutes.Get;
         try
         {
-            Loc.Use(Loc.Chinese);
+            Loc.Use(Loc.English);
             NwsSource.Get = (_, _) => Task.FromResult(new HttpResult(null, 400));
             Parsing(check);
             await Routes(check);
@@ -94,7 +94,7 @@ static class WeatherXiaomiTests
         check("Xiaomi current: merges grid temperature/humidity/wind with shifted feels-like and credit; falls back to Xiaomi alone without grid",
             now.Temperature == 21.1 && now.Humidity == 82 && now.WindScale == 0 && now.Code == 0 && now.IsDay == false
             && Math.Abs(now.FeelsLike!.Value - 22.1) < 1e-9 && now.PressureHpa == 1016 && now.Uv == 0 && now.VisibilityKm is null
-            && part.Credits?.GetValueOrDefault(WeatherDomain.Current) == "中国天气网 + 小米天气"
+            && part.Credits?.GetValueOrDefault(WeatherDomain.Current) == "China Weather + Xiaomi Weather"
             && alone.Current!.Temperature == 19 && alone.Current.Humidity == 79 && alone.Current.WindKmh == 5 && alone.Current.WindDirDeg == 129
             && alone.Current.ObservedAt == DateTimeOffset.Parse("2026-12-01T00:24:10+08:00", CultureInfo.InvariantCulture) && alone.Credits is null);
 
@@ -214,11 +214,11 @@ static class WeatherXiaomiTests
         var (part, sources) = await WeatherAggregator.FetchPartAsync(city, settings, WeatherSettings.AutoSource,
             [WeatherDomain.Current, WeatherDomain.Warning, WeatherDomain.Minutely], CancellationToken.None);
         check("Auto in China: full and background fetches combine Xiaomi + China Weather grid under |auto with minimal requests",
-            snapshot.Temperature == 21.1 && snapshot.Sources.GetValueOrDefault("Daily") == "小米天气"
-            && snapshot.Sources.GetValueOrDefault("Current") == "中国天气网 + 小米天气" && snapshot.Air?.Aqi == 78
+            snapshot.Temperature == 21.1 && snapshot.Sources.GetValueOrDefault("Daily") == "Xiaomi Weather"
+            && snapshot.Sources.GetValueOrDefault("Current") == "China Weather + Xiaomi Weather" && snapshot.Air?.Aqi == 78
             && snapshot.CityKey.EndsWith("|auto", StringComparison.Ordinal) && snapshot.Summary is not null
             && part?.Current?.Temperature == 21.1 && part.Warnings is { Count: 0 } && part.Minutes is { Count: 24 }
-            && sources.GetValueOrDefault("Current") == "中国天气网 + 小米天气" && alls == 2 && hourlies == 1 && grids == 2);
+            && sources.GetValueOrDefault("Current") == "China Weather + Xiaomi Weather" && alls == 2 && hourlies == 1 && grids == 2);
 
         var firstHour = new DateTimeOffset(2026, 12, 1, 1, 0, 0, TimeSpan.FromHours(8));
         var allOnly = XiaomiSource.Parse(Fixture("xiaomi-all-dalang.json"), null, null, chinese: true)!;
@@ -249,7 +249,7 @@ static class WeatherXiaomiTests
         var (bgPart, bgSources) = await WeatherAggregator.FetchPartAsync(elsewhere, settings, WeatherSettings.AutoSource, [WeatherDomain.Current], CancellationToken.None);
         var chosen = await WeatherAggregator.FetchAsync(new City("Seattle", 47.61, -122.33) { CountryCode = "US" }, settings, "openmeteo", CancellationToken.None, null, fixtureClock);
         check("Xiaomi degradation: grid failure uses Xiaomi current; Xiaomi failure pauses and falls back to Open-Meteo for full and background reads",
-            noGrid.Temperature == 19 && noGrid.Sources.GetValueOrDefault("Current") == "小米天气"
+            noGrid.Temperature == 19 && noGrid.Sources.GetValueOrDefault("Current") == "Xiaomi Weather"
             && fallback.Temperature == 15 && fallback.Sources.GetValueOrDefault("Current") == "Open-Meteo" && WeatherRoute.Paused(city) && fake.Calls > before
             && paused.Sources.GetValueOrDefault("Current") == "Open-Meteo" && alls == tried
             && bgPart?.Current?.Temperature == 15 && bgSources.GetValueOrDefault("Current") == "Open-Meteo" && WeatherRoute.Paused(elsewhere)
@@ -267,7 +267,7 @@ static class WeatherXiaomiTests
         XiaomiSource.Get = hourlyBroken;
         check("Xiaomi hourly-only failure: fills hours from Open-Meteo while keeping Xiaomi daily/current without pausing",
             noHours.Sources.GetValueOrDefault("Hourly")?.StartsWith("Open-Meteo", StringComparison.Ordinal) == true && fake.HourCalls > hourCalls
-            && noHours.Sources.GetValueOrDefault("Daily") == "小米天气" && noHours.Temperature == 21.1 && !WeatherRoute.Paused(mixed));
+            && noHours.Sources.GetValueOrDefault("Daily") == "Xiaomi Weather" && noHours.Temperature == 21.1 && !WeatherRoute.Paused(mixed));
     }
 
     private static async Task AheadAndPrecision(Action<string, bool> check)

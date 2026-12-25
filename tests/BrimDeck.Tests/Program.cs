@@ -197,7 +197,13 @@ try
     UsageLogTests.Run(root, Check);
     Console.WriteLine($"\n{passed} checks passed.");
 }
-
+catch (Exception error)
+{
+    // Keep diagnostics and a failing exit status without a Windows crash dialog.
+    Console.Error.WriteLine($"Test run stopped after {passed} successful checks.");
+    Console.Error.WriteLine(error);
+    Environment.ExitCode = 1;
+}
 finally
 {
     // A unique test-owned directory, verified before recursive cleanup.
