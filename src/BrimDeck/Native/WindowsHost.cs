@@ -597,6 +597,14 @@ public sealed class WindowsHost : IDisposable
         var foreground = GetForegroundWindow();
         // The panel holding the keyboard is in front: nothing has changed, and the background app read last time is kept.
         if (foreground != IntPtr.Zero && foreground == KeyboardPanel && IsWindowVisible(foreground) && !IsIconic(foreground)) return Current;
+        if (foreground != 0 && SkydiveOverlay.IsOverlayWindow(foreground))
+        {
+            // Resolve rules against the underlying foreground, including per-app overrides.
+            var prior = _previousForeground;
+            foreground = prior.Window;
+            GetWindowThreadProcessId(foreground, out var owner);
+            if (owner != prior.Pid || !IsWindowVisible(foreground) || IsIconic(foreground)) foreground = 0;
+        }
         foreground = ForegroundForRules(foreground);
         _backgroundName = ""; _backgroundPath = ""; _backgroundKind = ScreenContext.Desktop;
         // Nothing but the desktop: a full-screen window elsewhere on this monitor still owns the screen, so the answer is
@@ -663,7 +671,7 @@ public sealed class WindowsHost : IDisposable
             if ((GetWindowLongPtr(window, -20).ToInt64() & 0xA0) != 0) continue;
             GetWindowThreadProcessId(window, out var pid);
             if (pid == Environment.ProcessId || IsShell(window)) continue;
-            if (!Occupies(window, area)) continue;
+            if (!Occupies(window, area) || SkydiveOverlay.IsOverlayWindow(window)) continue;
             if (DwmGetWindowAttribute(window, 14, out int cloaked, sizeof(int)) == 0 && cloaked != 0) continue;
             return true;
         }
@@ -703,7 +711,7 @@ public sealed class WindowsHost : IDisposable
             // Asked only of a window that fills the screen, which few do.
             if (DwmGetWindowAttribute(window, 14, out int cloaked, sizeof(int)) == 0 && cloaked != 0) return true;
             GetWindowThreadProcessId(window, out var pid);
-            if (pid == Environment.ProcessId || IsShell(window)) return true;
+            if (pid == Environment.ProcessId || IsShell(window) || SkydiveOverlay.IsOverlayWindow(window)) return true;
             found = window;
             kind = matchedKind;
             return false;

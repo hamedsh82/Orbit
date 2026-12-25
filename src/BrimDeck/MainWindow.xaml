@@ -9,6 +9,7 @@
   <Grid x:Name="Stage" Background="{x:Null}">
     <!-- Hover state belongs to the zone, so moving between the panel and the strip above it never counts as leaving.
          The zone starts at the island's left edge: its left margin places the island within the window (see SetExpanded). -->
+    <Grid x:Name="SkydiveSlideHost">
     <Grid x:Name="HoverZone" HorizontalAlignment="Left" VerticalAlignment="Top" Background="{x:Null}"
           MouseEnter="Island_MouseEnter" MouseLeave="Island_MouseLeave"
           MouseLeftButtonDown="Island_MouseLeftButtonDown" MouseLeftButtonUp="Island_MouseLeftButtonUp">
@@ -212,6 +213,7 @@
           </Grid>
         </Grid>
       </local:IslandBorder>
+    </Grid>
     </Grid>
   </Grid>
 </Window>

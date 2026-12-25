@@ -237,6 +237,7 @@ public partial class MainWindow : Window
             if (_lead is { } lead) _app.Step(() => { Snapshots = lead.Snapshots; _updatedAt = lead._updatedAt; UpdateNotice(); });
             _app.Step(ApplySettings);
             _app.Step(Boot);
+            _app.Step(WatchSkydive);
             _trackPointer = true; UpdatePointerTracking();
             SubscribeNotices();
             ScheduleClock(); _clock.Start(); StartMusic();
@@ -813,7 +814,7 @@ public partial class MainWindow : Window
         if (Collapsed.Surface.X < _windowOffset || Collapsed.Surface.X + Collapsed.Surface.Width > _windowOffset + maxW || Collapsed.Surface.Bottom + 24 > maxH) { ApplySettings(); return; }
         EnsureCompactWindowFits();
         _contentResize = true;
-        try { SetExpanded(false, _edgeArriving); } finally { _contentResize = false; }
+        try { SetExpanded(false, _edgeArriving || _bootWaiting); } finally { _contentResize = false; }
     }
     private bool NoticeHoldsWidth => _islandCovered || _noticeWindow?.Item is not null;
     // The content asked for a new width while a notice held the island's.
