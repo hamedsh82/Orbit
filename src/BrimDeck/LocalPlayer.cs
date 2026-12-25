@@ -61,7 +61,7 @@ internal sealed partial class LocalPlayer : IDisposable
     void Load(List<LocalSong> tracks){
         tracks=tracks.Where(s=>!O.SkipShort||s.Seconds<=0||s.Seconds>=30).OrderBy(s=>s.Offline).ThenBy(s=>s.AlbumKey).ThenBy(s=>s.Disc).ThenBy(s=>s.Number).ThenBy(s=>s.File).ToList();
         if(O.Dedupe)tracks=tracks.DistinctBy(s=>s.Id).ToList();
-        Songs=tracks;
+        Songs=tracks;Revision++;
         ById=tracks.GroupBy(s=>s.Id).ToDictionary(g=>g.Key,g=>g.First());
         M.Queue.RemoveAll(id=>!ById.ContainsKey(id));
         M.Original.RemoveAll(id=>!ById.ContainsKey(id));
@@ -181,7 +181,12 @@ internal sealed partial class LocalPlayer : IDisposable
         }
         QueueChanged();
     }
-    internal void QueueChanged(){Revision++;FixCursor();InvalidateNext();Save();Notify();}
+    internal int QueueRevision { get; private set; }
+    internal void QueueChanged(){QueueRevision++;Revision++;FixCursor();InvalidateNext();Save();Notify();}
+    internal void PlayAlbum(string albumKey){
+        // The catalog already orders each album by disc, track number, then file.
+        From(Songs.Where(s=>!s.Offline && s.AlbumKey==albumKey).Select(s=>s.Id).ToList(),0);
+    }
     public void From(List<string> ids,int index){
         if(index<0||index>=ids.Count||!ById.ContainsKey(ids[index]))return;
         M.Queue=[..ids];M.Original=[..ids];M.Cursor=index;
@@ -217,12 +222,24 @@ internal sealed partial class LocalPlayer : IDisposable
         }
         QueueChanged();
     }
-    int NextIndex(bool manual=false){
+    internal List<int> Upcoming(){
+        var result=new List<int>();
+        int position=M.Cursor;
+        // At most one cycle. Distinct slots may reference the same recording.
+        for(int i=0;i<M.Queue.Count;i++){
+            int next=NextIndex(after:position);
+            if(next<0 || (i>0 && (next==M.Cursor || next==result[0])))break;
+            result.Add(next);
+            position=next;
+        }
+        return result;
+    }
+    int NextIndex(bool manual=false,int? after=null){
         if(M.Queue.Count==0)return -1;
         if(!manual&&SleepMode=="Track")return -1;
         if(!manual&&M.Repeat==MediaRepeat.Track&&SleepMode is "" or "Time")return M.Cursor;
         for(int i=1;i<=M.Queue.Count;i++){
-            int n=M.Cursor+i;
+            int n=(after??M.Cursor)+i;
             if(n>=M.Queue.Count&&!manual&&(M.Repeat!=MediaRepeat.List||SleepMode is "Album" or "Queue"))break;
             n%=M.Queue.Count;var s=ById[M.Queue[n]];
             if(!manual&&SleepMode=="Album"&&Song?.AlbumKey!=s.AlbumKey)return -1;
