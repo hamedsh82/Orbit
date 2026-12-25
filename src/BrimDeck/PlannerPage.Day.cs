@@ -21,6 +21,8 @@ internal sealed partial class PlannerPage
 {
     private ScrollViewer? _eventScroll, _todoScroll, _blockScroll;
     private double _eventOffset, _todoOffset;
+    private WheelGlide? _todoGlide;
+    private string? _newTodo;
     // The minute of the day at the top of the time line; null until the view opens for a day. It opens an hour before the day's
     // first timed event, at 8:00 without one, today as any other day (AgendaCalendar.OpeningMinute); the "now" line shows the time.
     private double? _blockMinute;
@@ -165,6 +167,7 @@ internal sealed partial class PlannerPage
         _noteHost = null; _noteEditor = null; _noteHint = null; _noteDay = null; _noteLoaded = null; _noteFull = null;
         if (typed.Length > 0) { TodoBar(); _todoInput!.Text = typed; }
         _eventScroll = _todoScroll = _blockScroll = null;
+        _todoGlide = null;
         _blocksFast = null;
     }
 
@@ -205,7 +208,7 @@ internal sealed partial class PlannerPage
             VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled, Focusable = false,
             PanningMode = PanningMode.VerticalOnly, Background = Brushes.Transparent
         };
-        NoticeFade.Foot(scroll, 18);
+        NoticeFade.Edges(scroll, 22);
         // A day's list or to-dos with nothing to scroll let the wheel through to the panel (the pages or the volume).
         MainWindow.PassWheel(scroll);
         scroll.ScrollChanged += (_, e) => { if (!_rebuilding && e.ExtentHeightChange == 0 && e.ViewportHeightChange == 0) remember(scroll.VerticalOffset); };
@@ -234,7 +237,7 @@ internal sealed partial class PlannerPage
 
     private TextBlock Empty(string text)
     {
-        var line = AgendaDraw.Words(text, 12, 18, Look.Tertiary);
+        var line = PlannerType.Words(text, 12, 18, Look.Tertiary);
         line.Margin = new Thickness(RowInset, 4, 0, 4);
         return line;
     }
@@ -261,26 +264,27 @@ internal sealed partial class PlannerPage
     {
         var item = segment.Event;
         bool past = AgendaQuery.Phase(segment, now) == AgendaPhase.Past, marked = _marked == item.Id, editing = _editorFor == "event:" + item.Id;
-        var grid = new Grid();
+        var grid = new Grid { FlowDirection = FlowDirection.RightToLeft };
         foreach (var width in new[] { 36.0, 8, 2, 8 }) grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(width) });
         grid.ColumnDefinitions.Add(new ColumnDefinition());
         if (segment.AllDay)
         {
-            var all = AgendaDraw.Words(Loc.T("全天", "All day"), Loc.IsEnglish ? 10.5 : 12, 17, Look.Secondary);
-            all.TextAlignment = TextAlignment.Right; all.TextTrimming = TextTrimming.None;
+            var all = PlannerType.Words(Loc.T("全天", "All day"), Loc.IsEnglish ? 10.5 : 12, 17, Look.Secondary);
+            all.FlowDirection = FlowDirection.LeftToRight; all.TextAlignment = TextAlignment.Right; all.TextTrimming = TextTrimming.None;
             grid.Children.Add(all);
         }
         else
         {
-            var start = AgendaDraw.Words(AgendaText.Clock(segment.Start, segment.Day), 12, 17, past ? Look.Secondary : Look.Primary);
-            var end = AgendaDraw.Words(AgendaText.Clock(segment.End, segment.Day), 11, 15, Look.Tertiary);
+            var start = PlannerType.Words(AgendaText.Clock(segment.Start, segment.Day), 12, 17, past ? Look.Secondary : Look.Primary);
+            var end = PlannerType.Words(AgendaText.Clock(segment.End, segment.Day), 11, 15, Look.Tertiary);
+            start.FlowDirection = end.FlowDirection = FlowDirection.LeftToRight;
             start.TextAlignment = TextAlignment.Right; end.TextAlignment = TextAlignment.Right;
             grid.Children.Add(new StackPanel { Children = { start, end } });
         }
         var bar = new SolarBorder { Width = 2, CornerRadius = new CornerRadius(1), Background = UI.Brush(past ? Look.Track : Look.Accent) };
         Grid.SetColumn(bar, 2); grid.Children.Add(bar);
         var text = new StackPanel();
-        text.Children.Add(AgendaDraw.Words(item.Title, 12.5, 17, past ? Look.Secondary : Look.Primary, past ? null : FontWeights.SemiBold));
+        text.Children.Add(PlannerType.Words(item.Title, 12.5, 17, past ? Look.Secondary : Look.Primary, past ? null : FontWeights.SemiBold));
         var phase = AgendaQuery.Phase(segment, now);
         string? status = AgendaText.Status(segment, now);
         string? repeat = AgendaText.Repeat(item);
@@ -314,7 +318,7 @@ internal sealed partial class PlannerPage
     // the TextBlock alone the bell, an element among the words, was still drawn when its words were cut, over the "…".
     private FrameworkElement? Second(AgendaSource? source, IEnumerable<string?> words, string? status, bool live, bool marked, double size, double line, string color, string? remind = null)
     {
-        var lead = AgendaDraw.Words("", size, line, color);
+        var lead = PlannerType.Words("", size, line, color);
         bool any = false;
         void Space() { if (any) lead.Inlines.Add(new Run(" · ")); any = true; }
         if (source is not null)
@@ -336,7 +340,7 @@ internal sealed partial class PlannerPage
             any = true;
         }
         foreach (var word in words) if (!string.IsNullOrWhiteSpace(word)) { Space(); lead.Inlines.Add(new Run(word.Trim())); }
-        var block = AgendaDraw.Words("", size, line, color);
+        var block = PlannerType.Words("", size, line, color);
         bool tail = false;
         void Gap() { if (any || tail) block.Inlines.Add(new Run(" · ")); tail = true; }
         if (status is not null) { Gap(); block.Inlines.Add(new Run(status) { Foreground = live ? UI.Brush(Look.Reminder) : block.Foreground }); }
@@ -381,7 +385,7 @@ internal sealed partial class PlannerPage
                 var item = segment.Event;
                 bool marked = _marked == item.Id;
                 string words = segment.MultiDay ? $"{item.Title} · {AgendaText.DayOf(segment)}" : item.Title;
-                var label = AgendaDraw.Words(words, 11.5, 18, Look.Primary);
+                var label = PlannerType.Words(words, 11.5, 18, Look.Primary);
                 label.VerticalAlignment = VerticalAlignment.Center;
                 var chip = new SolarBorder
                 {
@@ -400,8 +404,8 @@ internal sealed partial class PlannerPage
         for (int hour = 0; hour <= 24; hour++)
         {
             line.Add(new Border { Height = 1, Background = UI.Brush(Look.Hairline) }, new(PlannerTimeline.Kind.Line, hour * 60, hour * 60));
-            var label = AgendaDraw.Words($"{hour:00}:00", 10.5, 12, Look.Tertiary);
-            label.TextAlignment = TextAlignment.Right;
+            var label = PlannerType.Words($"{hour:00}:00", 10.5, 12, Look.Tertiary);
+            label.FlowDirection = FlowDirection.LeftToRight; label.TextAlignment = TextAlignment.Right;
             line.Add(label, new(PlannerTimeline.Kind.Label, hour * 60, hour * 60));
         }
         if (_day == Today)
@@ -457,11 +461,11 @@ internal sealed partial class PlannerPage
         var times = AgendaText.Times(segment);
         if (AgendaText.Left(segment, now) is { } left) times += " · " + left;
         if (marked) times += " · " + Loc.T("刚加入", "Just added");
-        var name = AgendaDraw.Words(item.Title, 11.5, 15, title, FontWeights.SemiBold);
-        var when = AgendaDraw.Words(times, 11, 14, Look.Secondary);
+        var name = PlannerType.Words(item.Title, 11.5, 15, title, FontWeights.SemiBold);
+        var when = PlannerType.Words(times, 11, 14, Look.Secondary);
         var two = new StackPanel { Margin = new Thickness(0, 1, 0, 0), Children = { name, when } };
         // One line fits the lowest block (PlannerTimeline.MinBlock).
-        var one = AgendaDraw.Words("", 11.5, 14, title, FontWeights.SemiBold);
+        var one = PlannerType.Words("", 11.5, 14, title, FontWeights.SemiBold);
         one.Inlines.Add(new Run(item.Title));
         one.Inlines.Add(new Run(" " + times) { FontSize = 11, FontWeight = FontWeights.Normal, Foreground = UI.Brush(Look.Secondary) });
         one.VerticalAlignment = VerticalAlignment.Center;
@@ -574,7 +578,7 @@ internal sealed partial class PlannerPage
     // "来自 QQ · 小周" with the application's icon: where an item added from a notice came from.
     private FrameworkElement SourceLine(AgendaSource source)
     {
-        var line = AgendaDraw.Words("", 11.5, 16, Look.Tertiary);
+        var line = PlannerType.Words("", 11.5, 16, Look.Tertiary);
         var icon = _deck.AgendaSourceIcon(source, 13);
         icon.Margin = new Thickness(0, 0, 5, 0);
         line.Inlines.Add(new InlineUIContainer(icon) { BaselineAlignment = BaselineAlignment.Center });
@@ -771,7 +775,12 @@ internal sealed partial class PlannerPage
 
     private FrameworkElement TodoList()
     {
-        var scroll = _todoScroll ??= NewScroll(offset => _todoOffset = offset);
+        if (_todoScroll == null)
+        {
+            _todoScroll = NewScroll(offset => _todoOffset = offset);
+            _todoGlide = new WheelGlide(_todoScroll, WheelGlide.Notch, fullRate: true);
+        }
+        var scroll = _todoScroll;
         var today = Today;
         // Ticked ones where the settings put them (AgendaQuery.Arranged); the counts on the switches stay as they are.
         var todos = AgendaQuery.Arranged(Book.TodosOf(_day, today), AgendaCenter.Habits.AgendaDoneTodos);
@@ -781,14 +790,42 @@ internal sealed partial class PlannerPage
         if (todos.LongTerm.Count > 0)
         {
             var head = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
-            head.Children.Add(AgendaDraw.Words(Loc.T("长期", "Anytime"), 11.5, 18, Look.Secondary, FontWeights.SemiBold));
+            head.Children.Add(PlannerType.Words(Loc.T("长期", "Anytime"), 11.5, 18, Look.Secondary, FontWeights.SemiBold));
             int open = todos.LongTerm.Count(todo => !todo.Done);
-            if (open > 0) { var figure = AgendaDraw.Words(open.ToString(CultureInfo.InvariantCulture), 11.5, 18, Look.Tertiary); figure.Margin = new Thickness(6, 0, 0, 0); head.Children.Add(figure); }
+            if (open > 0) { var figure = PlannerType.Words(open.ToString(CultureInfo.InvariantCulture), 11.5, 18, Look.Tertiary); figure.Margin = new Thickness(6, 0, 0, 0); head.Children.Add(figure); }
             list.Children.Add(new Border { BorderBrush = UI.Brush(Look.Hairline), BorderThickness = new Thickness(0, 1, 0, 0), Margin = new Thickness(0, 6, 0, 0), Padding = new Thickness(RowInset, 6, 0, 0), Height = 30, Child = head });
             foreach (var todo in todos.LongTerm) list.Children.Add(TodoRow(todo, today));
         }
         Fill(scroll, list, _todoOffset);
+        if (_newTodo is { } id)
+        {
+            // Wait for the new list and the single-line input to finish layout.
+            // A second Enter, a day change or a rebuild invalidates this callback.
+            Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Loaded, () =>
+            {
+                if (_newTodo != id || _todoScroll != scroll || scroll.Content != list) return;
+                _newTodo = null;
+                if (_view != AgendaView.Todos || !scroll.IsVisible || !_rows.TryGetValue(id, out var row)
+                    || !list.IsAncestorOf(row) || _todoGlide == null) return;
+                scroll.UpdateLayout();
+                ScrollToAddedTodo(scroll, _todoGlide, list, row);
+            });
+        }
         return scroll;
+    }
+
+    internal static void ScrollToAddedTodo(ScrollViewer scroll, WheelGlide glide, StackPanel list, FrameworkElement row)
+    {
+        // Done and Anytime groups can follow the new item. Target the row itself
+        // with padding for the edge fade, without moving keyboard focus.
+        double top = row.TranslatePoint(new Point(), list).Y;
+        double bottom = top + row.ActualHeight;
+        double room = scroll.ViewportHeight;
+        double pad = Math.Min(26, room * .2);
+        double destination = bottom + pad - room;
+        if (row.ActualHeight > room - 2 * pad || top < scroll.VerticalOffset + pad)
+            destination = top - pad;
+        glide.To(destination);
     }
 
     // A to-do: its box, its words (wrapping; struck through when done) and the source under them, standing RowInset in from the
@@ -797,7 +834,7 @@ internal sealed partial class PlannerPage
     private FrameworkElement TodoRow(AgendaTodo todo, DateOnly today)
     {
         bool marked = _marked == todo.Id;
-        var grid = new Grid();
+        var grid = new Grid { FlowDirection = FlowDirection.RightToLeft };
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(14) });
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(8) });
         grid.ColumnDefinitions.Add(new ColumnDefinition());
@@ -812,11 +849,11 @@ internal sealed partial class PlannerPage
         {
             Detach(edit);
             text.Children.Add(edit);
-            firstLine = AgendaDraw.Words(InkCentredText.HasChinese(todo.Text) ? "中" : "H", 12.5, 18, Look.Primary);
+            firstLine = PlannerType.Words(InkCentredText.HasChinese(todo.Text) ? "中" : "H", 12.5, 18, Look.Primary);
         }
         else
         {
-            var words = AgendaDraw.Words(todo.Text, 12.5, 18, todo.Done ? Look.Tertiary : Look.Primary, wrap: true);
+            var words = PlannerType.Words(todo.Text, 12.5, 18, todo.Done ? Look.Tertiary : Look.Primary, wrap: true);
             if (todo.Done) words.TextDecorations = TextDecorations.Strikethrough;
             words.Cursor = Cursors.IBeam; words.Background = Brushes.Transparent;
             words.MouseLeftButtonUp += (_, e) => { e.Handled = true; BeginTodoEdit(todo); };
@@ -824,6 +861,7 @@ internal sealed partial class PlannerPage
             firstLine = words;
         }
         // The box level with the middle of the first line's letters (InkLineAligned), at any display scale.
+        check.FlowDirection = FlowDirection.LeftToRight;
         grid.Children.Add(new InkLineAligned(firstLine, check));
         if (Second(todo.Source, [], null, false, marked, 11, 15, Look.Tertiary) is { } second) { second.Margin = new Thickness(0, 1, 0, 0); text.Children.Add(second); }
         Grid.SetColumn(text, 2); grid.Children.Add(text);
@@ -914,7 +952,7 @@ internal sealed partial class PlannerPage
         CommitTodo();
         if (_editor is not null) CloseEditor(null);
         var box = AgendaFields.Box(Look, _deck.AgendaKeyboard, 12.5, ring: false);
-        box.TextWrapping = TextWrapping.Wrap; box.Text = todo.Text;
+        PlannerType.Edit(box); box.TextWrapping = TextWrapping.Wrap; box.Text = todo.Text;
         TextBlock.SetLineHeight(box, 18); TextBlock.SetLineStackingStrategy(box, LineStackingStrategy.BlockLineHeight);
         box.Margin = new Thickness(-2, 0, -2, 0);
         AutomationProperties.SetName(box, Loc.T("待办内容", "To-do"));
@@ -950,8 +988,9 @@ internal sealed partial class PlannerPage
             plus.HorizontalAlignment = HorizontalAlignment.Center;
             var plusBox = new Grid { Width = 14, Height = 25, VerticalAlignment = VerticalAlignment.Top, Children = { plus } };
             var input = AgendaFields.Box(Look, _deck.AgendaKeyboard, 12, ring: false);
+            PlannerType.Edit(input);
             var letters = (LetterBox)input;
-            letters.Sample = "中";
+            letters.Sample = "سلام";
             input.Margin = new Thickness(8, 0, 0, 0);
             input.Height = 25;
             input.TextWrapping = TextWrapping.Wrap;
@@ -966,7 +1005,7 @@ internal sealed partial class PlannerPage
                 bool more = input.LineCount > 1;
                 if (more == multi) return;
                 multi = more;
-                letters.Sample = more ? null : "中";
+                letters.Sample = more ? null : "سلام";
                 input.Height = more ? double.NaN : 25;
                 input.MaxHeight = more ? 4 * 18 + 8 : double.PositiveInfinity;
                 input.VerticalContentAlignment = more ? VerticalAlignment.Top : VerticalAlignment.Center;
@@ -986,17 +1025,22 @@ internal sealed partial class PlannerPage
                 if (input.Text.Trim().Length == 0) return;
                 string text = input.Text;
                 input.Text = "";
-                Book.AddTodo(text, AddDay, Now);
+                if (Book.AddTodo(text, AddDay, Now) is { } added)
+            {
+                _newTodo = added.Id;
+                Show();
+            }
             };
             _addChip = new AgendaDayChip(Look, () => Today, 20, null, 11.5) { VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(6, 2.5, -2, 0) };
             _addChip.Picked += day => { _addDay = day; _addDayPicked = true; Show(); };
-            var grid = new Grid();
+            var grid = new Grid { FlowDirection = FlowDirection.RightToLeft };
             grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             grid.ColumnDefinitions.Add(new ColumnDefinition());
             grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             grid.Children.Add(plusBox);
             var field = new Grid { Children = { input, hint } };
             Grid.SetColumn(field, 1); grid.Children.Add(field);
+            _addChip.FlowDirection = FlowDirection.LeftToRight;
             Grid.SetColumn(_addChip, 2); grid.Children.Add(_addChip);
             var bar = new SolarBorder { MinHeight = 28, CornerRadius = new CornerRadius(Look.Corner(8)), Background = UI.Brush(Look.Fill), Padding = new Thickness(RowInset - 1.5, 0, 6.5, 0), Child = grid,
                 BorderThickness = new Thickness(1.5), BorderBrush = Brushes.Transparent, Cursor = Cursors.IBeam };
@@ -1016,7 +1060,7 @@ internal sealed partial class PlannerPage
         {
             var editor = new NoteEditor(Look, 13);
             _deck.AgendaKeyboard(editor.Box);
-            var hint = AgendaDraw.Words(Loc.T("写点什么，或粘贴图片", "Write something, or paste a picture"), 13, NoteEditor.LineHeight, Look.Tertiary);
+            var hint = PlannerType.Words(Loc.T("写点什么，或粘贴图片", "Write something, or paste a picture"), 13, NoteEditor.LineHeight, Look.Tertiary);
             hint.IsHitTestVisible = false; hint.VerticalAlignment = VerticalAlignment.Top;
             editor.Changed += () =>
             {

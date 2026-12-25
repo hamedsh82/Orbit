@@ -163,7 +163,7 @@ internal sealed partial class PlannerPage : ClipGrid
         _body = new ClipBorder { ClipToBounds = true };
         _footer = new Border { Margin = new Thickness(0, 6, 0, 0) };
         // The lists are made anew for the new frame; what is being typed is kept (the boxes move into it).
-        _eventScroll = null; _todoScroll = null; _blockScroll = null;
+        _eventScroll = null; _todoScroll = null; _todoGlide = null; _blockScroll = null;
         DetachTyping();
         switch (_layout)
         {

@@ -506,6 +506,40 @@ internal static class NoticeFade
         viewer.Loaded += (_, _) => Fit();
     }
 
+    // Fade only where text continues beyond a scroll boundary. Reuse the
+    // same stops during motion and keep short text and both endpoints legible.
+    public static void Edges(ScrollViewer viewer, double depth)
+    {
+        var mask = new LinearGradientBrush(new GradientStopCollection {
+            new(Colors.Transparent, 0), new(Colors.Black, .16),
+            new(Colors.Black, .84), new(Colors.Transparent, 1)
+        }, 90);
+        void Fit()
+        {
+            if (viewer.ScrollableHeight < 1 || viewer.ViewportHeight <= 0)
+            {
+                if (viewer.OpacityMask == mask) viewer.OpacityMask = null;
+                return;
+            }
+            double distance = Math.Min(depth, viewer.ViewportHeight * .19);
+            var stops = mask.GradientStops;
+            stops[1].Offset = distance / viewer.ViewportHeight;
+            stops[2].Offset = 1 - stops[1].Offset;
+            // WheelGlide rounds to the nearest physical pixel. A rounded endpoint
+            // may be half a pixel short of WPF's logical extent.
+            double tolerance = .5 / VisualTreeHelper.GetDpi(viewer).DpiScaleY + 1e-6;
+            Color Edge(double left) => left <= tolerance ? Colors.Black : Color.FromArgb(
+                (byte)Math.Round(255 * (1 - Math.Clamp(left / distance, 0, 1))), 0, 0, 0);
+            stops[0].Color = Edge(viewer.VerticalOffset);
+            stops[3].Color = Edge(viewer.ScrollableHeight - viewer.VerticalOffset);
+            if (viewer.OpacityMask != mask) viewer.OpacityMask = mask;
+        }
+        viewer.ScrollChanged += (_, e) => { if (ReferenceEquals(e.OriginalSource, viewer)) Fit(); };
+        viewer.SizeChanged += (_, _) => Fit();
+        viewer.Loaded += (_, _) => Fit();
+        Fit();
+    }
+
     public static void Foot(ScrollViewer viewer, double height)
     {
         // Only the alpha of the mask's colors counts: opaque down to the fade, transparent at the foot.

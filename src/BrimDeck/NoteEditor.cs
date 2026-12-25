@@ -61,9 +61,10 @@ internal sealed class NoteEditor : Grid
     public NoteEditor(PanelLook look, double size)
     {
         _look = look;
+        size += .5;
         var document = new FlowDocument
         {
-            PagePadding = new Thickness(0), FontFamily = UI.PanelFont, FontSize = size, Foreground = UI.Brush(look.Primary),
+            PagePadding = new Thickness(0), FontFamily = PlannerType.Face, FlowDirection = FlowDirection.RightToLeft, FontSize = size, Foreground = UI.Brush(look.Primary),
             LineHeight = LineHeight, LineStackingStrategy = LineStackingStrategy.BlockLineHeight, TextAlignment = TextAlignment.Left
         };
         document.Resources[typeof(Paragraph)] = new Style(typeof(Paragraph)) { Setters = { new Setter(Block.MarginProperty, new Thickness(0)) } };
@@ -72,11 +73,14 @@ internal sealed class NoteEditor : Grid
         Box = new RichTextBox
         {
             Document = document, Template = new ControlTemplate(typeof(RichTextBox)) { VisualTree = host }, Background = Brushes.Transparent,
-            BorderThickness = new Thickness(0), Padding = new Thickness(0), FontFamily = UI.PanelFont, FontSize = size, Foreground = UI.Brush(look.Primary),
+            BorderThickness = new Thickness(0), Padding = new Thickness(0), FontFamily = PlannerType.Face, FlowDirection = FlowDirection.RightToLeft, FontSize = size, Foreground = UI.Brush(look.Primary),
             CaretBrush = UI.Brush(look.Primary), SelectionBrush = UI.Brush(look.Accent), FocusVisualStyle = null, IsDocumentEnabled = true, IsUndoEnabled = false,
             AcceptsReturn = true, AcceptsTab = false, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
             AllowDrop = true
         };
+        PlannerType.Smooth(Box);
+        PlannerType.Smooth(document);
+        Box.FontWeight = document.FontWeight = FontWeights.Medium;
         // The box gives its document a page padding of its own; the words start at its left edge, as the hint does.
         document.PagePadding = new Thickness(0);
         InputMethod.SetIsInputMethodEnabled(Box, true);
@@ -94,6 +98,7 @@ internal sealed class NoteEditor : Grid
             if (_scroll is not null) return;
             _scroll = Box.Template.FindName("PART_ContentHost", Box) as ScrollViewer;
             _scroll?.ApplyTemplate();
+            if (_scroll is not null) NoticeFade.Edges(_scroll, 22);
             Fit();
         };
         DataObject.AddPastingHandler(Box, Pasting);

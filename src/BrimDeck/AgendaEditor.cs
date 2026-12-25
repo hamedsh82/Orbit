@@ -176,6 +176,7 @@ internal sealed class AgendaEditor : ClipGrid
     private static TextBox Field(PanelLook look, Action<TextBox> keyboard, double size, double line, FontWeight weight, string hint, out Grid field, string? sample = null)
     {
         var box = AgendaFields.Box(look, keyboard, size);
+        PlannerType.Edit(box);
         ((LetterBox)box).Sample = sample;
         box.Background = UI.Brush(look.Fill);
         box.FontWeight = weight;
