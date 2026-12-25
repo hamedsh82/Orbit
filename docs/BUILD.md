@@ -14,7 +14,7 @@ dotnet run --project tests/BrimDeck.Tests -c Release
 
 The solution, project directories and internal namespaces retain historical BrimDeck names to simplify upstream comparisons. The shipping executable is **Orbit.exe**. Use **Build-Orbit.ps1** for this branch. Other publication scripts belong to upstream.
 
-The build creates a new folder per run under `.artifacts`. Its **app** subfolder holds the Windows distribution. Its **dist** subfolder contains the installer, matching LGPL source archive, update.json and SHA-256 list. The four Linux runtime targets are WSL helpers. Enhanced sensors and high-priority startup are optional. Including the executables in the package does not register services.
+The build creates a new folder per run under `.artifacts`. Its **app** subfolder holds the Windows distribution. Its **dist** subfolder contains the installer, portable ZIP, matching LGPL source archive, update.json and SHA-256 list. The four Linux runtime targets are WSL helpers. Enhanced sensors and high-priority startup are optional. Including the executables in the package does not register services.
 
 ## Verification and release
 

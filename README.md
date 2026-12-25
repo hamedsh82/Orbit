@@ -3,27 +3,35 @@
 <h1 align="center">Orbit</h1>
 <p align="center">Music, time and live alerts in a single island for Windows.</p>
 
-<p align="center"><a href="README.fa.md">فارسی</a> · <a href="https://github.com/hamedsh82/Orbit/releases/tag/v1.0.0">Download Orbit 1.0.0</a> · <a href="https://github.com/hamedsh82/Orbit/raw/refs/heads/main/docs/gallery/orbit-tour.mp4">Watch the 34-second tour</a> · <a href="docs/BUILD.md">Build from source</a></p>
+<p align="center"><a href="README.fa.md">فارسی</a> · <a href="https://github.com/hamedsh82/Orbit/releases/download/v1.1.0/Orbit-1.1.0-Setup.exe">Download for Windows</a> · <a href="https://github.com/hamedsh82/Orbit/raw/refs/heads/main/docs/gallery/orbit-tour.mp4">Watch the 34-second tour</a> · <a href="docs/BUILD.md">Build from source</a></p>
 
 ![Orbit overview](docs/gallery/hero.png)
 
-**Windows x64 · 1.0.0 · Apache 2.0**
+**Windows x64 · 1.1.0 · Apache 2.0**
 
 Orbit is an independent edition of [BrimDeck 1.4.3](https://github.com/MoFeng2223/BrimDeck/tree/v1.4.3), maintained by [hamedsh82](https://github.com/hamedsh82). It pairs the upstream desktop island with offline music playback, a Solar Hijri planner, Windows Clock status and compact device alerts. The two apps have separate installation folders, startup entries and user data.
 
-## Start in three minutes
+## Get started
 
-1. Open [Releases](https://github.com/hamedsh82/Orbit/releases) and download **Orbit-1.0.0-Setup.exe** and **SHA256SUMS.txt**. GitHub’s automatically generated source archive is for developers.
-2. In PowerShell, from the download folder, run `Get-FileHash .\Orbit-1.0.0-Setup.exe -Algorithm SHA256`. Compare the complete result with the matching line in SHA256SUMS.txt. This installer is unsigned. Stop if the hash differs or Windows flags the file. Do not disable your security tools.
-3. Run Setup for the current user. Windows 11 x64 is the primary target. The minimum configured Windows build is 19041. Features that depend on newer APIs, drivers or individual players may vary. The installer includes the .NET runtime.
-4. Open **Orbit** from Start. Hover over the island at the top center. Right-click for Settings. The notification-area menu also opens Settings and provides **Exit Orbit**. If BrimDeck is open, exit one instance to avoid overlapping islands.
-5. For the floating shape, open **Settings → Collapsed view → Capsule**. The first launch uses **Notch**, automatic width, 350 ms hover delay, 700 ms close delay and a dark panel. Choose **Indicator** for a thin line. **Expanded view** controls pages, order and opening behavior.
+**[Download for Windows x64](https://github.com/hamedsh82/Orbit/releases/download/v1.1.0/Orbit-1.1.0-Setup.exe)** · [Portable ZIP](https://github.com/hamedsh82/Orbit/releases/download/v1.1.0/Orbit-1.1.0-Portable-x64.zip)
+
+Run the installer, or extract the portable ZIP and open `Orbit.exe` inside the Orbit folder. The .NET runtime is included.
+
+Hover over the island to open it. Right-click for Settings and choose **Notch**, **Capsule** or **Indicator** under **Collapsed view**.
+
+## New in 1.1
+
+![Now Playing with the playback queue and album carousel](docs/gallery/orbit-queue.png)
+
+- **Play from a cover.** Select Local Music, open Album Carousel and click a cover to start that album.
+- **Browse the queue.** Scroll over the Queue row to move through previous and upcoming tracks. Click a track to jump to it.
+- **Plan in Persian.** Notes, events and tasks now read right to left in Estedad. Iranian occasions and holiday countdowns appear in Persian.
 
 ## See it in motion
 
 ![Orbit feature tour using demo data](docs/gallery/orbit-tour.gif)
 
-[Watch the 34-second silent tour in HD](https://github.com/hamedsh82/Orbit/raw/refs/heads/main/docs/gallery/orbit-tour.mp4) · [Download the installer](https://github.com/hamedsh82/Orbit/releases/download/v1.0.0/Orbit-1.0.0-Setup.exe)
+[Watch the 34-second silent tour in HD](https://github.com/hamedsh82/Orbit/raw/refs/heads/main/docs/gallery/orbit-tour.mp4) · [Download the installer](https://github.com/hamedsh82/Orbit/releases/download/v1.1.0/Orbit-1.1.0-Setup.exe)
 
 The tour combines Orbit’s rendered player and planner with animated previews. Track names and credits come from real recordings. All cover designs were made for this demo. The video contains no recording audio, original album covers or personal calendar entries.
 
@@ -63,7 +71,7 @@ Original [BrimDeck screenshots](https://github.com/MoFeng2223/BrimDeck/tree/v1.4
 - Select an artist or album to filter the library. Songs, Artists, Albums, Favorites and Playlists are visible by default. **More** opens recent additions, recent plays, folders, genres and Smart Mixes. Use search, sort and direction controls to narrow a list.
 - Click the heart to save a favorite. Right-click the cover for track actions. Drag the position bar to seek. Use the queue, repeat and smart shuffle controls to change playback order. Local playback can remember the selected source, queue, track and position while starting paused.
 - Put a UTF-8 LRC file beside its matching track, for example `Orbit.mp3` and `Orbit.lrc`. Lines such as `[00:12.50]Morning light` follow playback. Embedded lyrics are also supported. Reopen the track after adding lyrics. The lyrics button stays hidden when no readable lyrics are available.
-- **Local playback** has gapless playback, crossfade from 0 to 12 seconds, normalization and media focus. By default, another player taking focus or unplugging headphones pauses local playback. Auto-play and reconnect playback are off. Use the clock icon for sleep and the output icon to change the Windows default playback device. This can affect other apps.
+- **Local playback** has gapless playback, crossfade from 0 to 12 seconds, normalization and media focus. By default, another player taking focus or unplugging headphones pauses local playback. Auto-play and reconnect playback are off. Use the timer icon for sleep and the output icon to change the Windows default playback device. This can affect other apps.
 - Listening statistics stay on the device. Open **Solar Recap** from the library to see activity by period. External players use Windows media sessions. Pause and resume work while the player keeps a controllable session open.
 
 ![Library with custom artwork](docs/gallery/library.png)
@@ -112,7 +120,7 @@ Animated examples use Orbit preview cards and simulated timing. No camera, micro
 
 ## Updates and troubleshooting
 
-Open **Settings → About → Orbit** to check for stable releases. Orbit reads the public update manifest from this repository and verifies the downloaded installer against its SHA-256 digest. If GitHub is unreachable, use [Releases](https://github.com/hamedsh82/Orbit/releases) and install the verified package in the same folder. To uninstall, use **Installed apps → Orbit → Uninstall**. Leave the data deletion checkbox clear to keep your profile.
+Check for updates in **Settings → About → Orbit**. To uninstall, use **Installed apps → Orbit → Uninstall**. Leave the data deletion checkbox clear to keep your profile.
 
 | Symptom | First check |
 |---|---|
@@ -127,5 +135,7 @@ Report reproducible issues [here](https://github.com/hamedsh82/Orbit/issues). In
 ## Credits and licensing
 
 Based on BrimDeck by MoFeng2223 and contributors. The system monitor incorporates work from [ftop](https://github.com/Nongfsq/ftop). Weather artwork derives from [bilibili-margin](https://github.com/jiuyang5354/bilibili-margin) and Weather Widget by vijayksingh. Third-party icons and marks belong to their respective owners. Orbit is independently maintained.
+
+Orbit bundles [Estedad Medium](src/BrimDeck/Fonts/Estedad-OFL.txt) and [Iconsax](src/BrimDeck/Licenses/Iconsax.txt) under their respective licenses.
 
 See [LICENSE](LICENSE), [NOTICE](NOTICE), [third-party notices](src/BrimDeck/ThirdPartyNotices.txt) and [component licenses](src/BrimDeck/Licenses). The unmodified TagLibSharp 2.3.0 DLL is replaceable and covered by LGPL 2.1. Corresponding source accompanies the installer. Preserve these files and notices when redistributing.
