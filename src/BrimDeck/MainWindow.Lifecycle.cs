@@ -95,7 +95,9 @@ public partial class MainWindow
         void Start() { wait.Stop(); if (boot == _boot) BeginBoot(); }
         wait.Tick += (_, _) => Start();
         wait.Start();
-        Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, Start);
+        if (Settings.Style == CompactStyle.Notch)
+            wait.Interval = TimeSpan.FromMilliseconds(280); // allow the first media/compact measurements
+        else Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, Start);
     }
     private int _boot;
     private const int BootWait = 700;
@@ -103,12 +105,52 @@ public partial class MainWindow
     // The dot fades in and jumps twice; once the second landing has sprung back and the dot is a still circle again, the lift
     // and squash are cleared so only the round dot has jumped, then the surface swells from that resting circle into the collapsed shape on the opening
     // spring (SetExpanded's boot tracks). The compact content arrives last.
+    // Move the entire compact surface along the edge frame's inward axis. The
+    // window boundary clips the slide, so the notch preserves its outline.
+    private readonly TranslateTransform _edgeLifecycleSlide = new();
+    private int EdgeSlideDuration => Math.Max(400, Settings.AnimationDuration);
+    private void SlideCompactEdge(bool entering, Action completed)
+    {
+        HoverZone.RenderTransform = _edgeLifecycleSlide;
+        double outside = -Math.Max(1, Island.Height + Math.Max(0, Island.Margin.Top) + 1);
+        double start = entering ? outside : _edgeLifecycleSlide.Y;
+        var slide = new DoubleAnimation(start, entering ? 0 : outside,
+            TimeSpan.FromMilliseconds(EdgeSlideDuration))
+        {
+            EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut },
+            FillBehavior = entering ? FillBehavior.Stop : FillBehavior.HoldEnd
+        };
+        slide.Completed += (_, _) => completed();
+        _edgeLifecycleSlide.BeginAnimation(TranslateTransform.YProperty, slide, HandoffBehavior.SnapshotAndReplace);
+    }
+
     private void BeginBoot()
     {
         int boot = ++_boot; _bootWaiting = false;
         if (_poweringOff || _app.Exiting || _retiring) return;
         if (_expanded || IsSuppressed || !CanAnimateLifecycle) { SetImmediate(HoverZone, OpacityProperty, 1d); UpdateLineDot(); return; }
         var shape = Collapsed = CollapsedNow();
+        if (shape.Style != CompactStyle.Capsule)
+        {
+            // Commit the measured row before the first visible frame. Previously
+            // the content could slide in at its saved width and snap at completion.
+            SetExpanded(false, instant: true);
+            UpdateLayout();
+            if (_compactFitPosted) FitCompactToContent();
+            SetExpanded(false, instant: true);
+            UpdateLayout();
+            ResetLifecycleMarker();
+            _bootEnds = Environment.TickCount64 + EdgeSlideDuration;
+            SlideCompactEdge(entering: true, () =>
+            {
+                if (boot != _boot || _poweringOff || _app.Exiting || _retiring) return;
+                _bootEnds = 0;
+                SetImmediate(_edgeLifecycleSlide, TranslateTransform.YProperty, 0d);
+                UpdateLineDot();
+            });
+            SetImmediate(HoverZone, OpacityProperty, 1d);
+            return;
+        }
         _bootDot = true;
         ResetLifecycleMarker();
         PlaceDot(shape);
@@ -143,6 +185,7 @@ public partial class MainWindow
         if (!BootHoldsPointer) return;
         ++_boot; _bootWaiting = false; _bootEnds = 0; _bootDot = false;
         ResetDotPose();
+        SetImmediate(_edgeLifecycleSlide, TranslateTransform.YProperty, 0d);
         SetImmediate(HoverZone, OpacityProperty, 1d);
     }
 
@@ -201,6 +244,20 @@ public partial class MainWindow
         UpdateGrips();
         ResetDotPose();
         var shape = Collapsed;
+        if (shape.Style != CompactStyle.Capsule)
+        {
+            SlideCompactEdge(entering: false, () =>
+            {
+                if (boot != _boot || !_poweringOff) return;
+                SetImmediate(HoverZone, OpacityProperty, 0d);
+                _poweringOff = false;
+                var finished = _whenGone;
+                _whenGone = null;
+                finished?.Invoke();
+            });
+            return;
+        }
+        SetImmediate(_edgeLifecycleSlide, TranslateTransform.YProperty, 0d);
         double dot = DotMotion.Size;
         int shrink = (int)(Settings.AnimationDuration * PowerOffShrink);
         // The shoulders and the flat top go early, so the surface is round well before it is small. The line takes the
