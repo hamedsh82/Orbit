@@ -102,8 +102,7 @@ internal static class HandoverAndTextChecks
     public static int Run()
     {
         var app = Application.Current ?? new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
-        typeof(BrowserLabel).Assembly.GetType("Orbit.InputInk")!
-            .GetMethod("Register", BindingFlags.Static | BindingFlags.NonPublic)!.Invoke(null, null);
+        InputInk.Register();
 
         int failures = 0;
         void Check(string name, bool ok, string detail = "")
@@ -315,7 +314,7 @@ internal static class HandoverAndTextChecks
                 $"activeOk={activeOk}(vis={active.Visibility},op={active.Opacity:0.##},hit={active.IsHitTestVisible},id={IsIdentityTransform(active)}) othersOk={othersCollapsed} labelsOk={labelsOk}");
         }
 
-        var inkType = typeof(BrowserLabel).Assembly.GetType("Orbit.InputInk")!;
+        var inkType = typeof(InputInk);
         var activeTable = inkType.GetField("Active", BindingFlags.Static | BindingFlags.NonPublic)!.GetValue(null)!;
         var tryGet = activeTable.GetType().GetMethod("TryGetValue")!;
         var multilineField = inkType.GetField("_multiline", BindingFlags.Instance | BindingFlags.NonPublic)!;

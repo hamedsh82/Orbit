@@ -19,6 +19,7 @@ internal static class Checks
     private static int Main(string[] args)
     {
         PixelClip.Register();
+        if (args is ["orbit-music"]) return OrbitMusicChecks.Run();
         // "line [folder]": the collapsed row's midline and baseline, measured on its parts drawn offscreen (CompactLineChecks).
         // "--share k/n" takes every n-th combination of language, scale and size from the k-th on, so several processes can share
         // the work.
