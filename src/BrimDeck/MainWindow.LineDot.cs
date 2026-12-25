@@ -26,11 +26,43 @@ public partial class MainWindow
         ? System.Windows.Controls.Canvas.GetLeft(dot) - Island.ActualWidth + dot.Width : 0;
 
     private bool _linePlaced;
-    private long _lineSettledAt;
+    private long _lineSettledAt, _dotReadyAt;
+    private const int FillDelay = 300, FillDuration = 380, DotAfterFill = 75;
+    private readonly ScaleTransform _lineFill = new();
+    private void StageLineFill(bool indicator, int duration)
+    {
+        bool animate = indicator && duration > 0 && Animates && Settings.SolarExtras.Motion && !_preview;
+        if (indicator && _linePlaced && !_edgeCleared && Animates && Settings.SolarExtras.Motion && !_preview) return;
+        MusicIndicator.RenderTransform = _lineFill;
+        MusicIndicator.RenderTransformOrigin = new Point(0, 0);
+        SetImmediate(_lineFill, ScaleTransform.ScaleXProperty, 1d);
+        SetImmediate(_lineFill, ScaleTransform.ScaleYProperty, 1d);
+        var axis = _frame.Across ? ScaleTransform.ScaleYProperty : ScaleTransform.ScaleXProperty;
+        if (!indicator || animate) SetImmediate(_lineFill, axis, 0d);
+        _dotReadyAt = 0;
+        if (!animate) return;
+        bool timeline = Settings.MusicIndicatorProgress && (LocalActive
+            ? Library.Song?.Seconds > 0
+            : _mediaTrack is { HasTimeline: true, State: not MediaState.Stopped });
+        _dotReadyAt = Environment.TickCount64 + duration + FillDelay + (timeline ? FillDuration + DotAfterFill : 0);
+        _lineFill.BeginAnimation(axis, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(FillDuration)) {
+            BeginTime = TimeSpan.FromMilliseconds(duration + FillDelay),
+            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseInOut }
+        });
+    }
     private readonly TranslateTransform _lineDrift = new();
     private readonly ScaleTransform _lineGrow = new();
 
-    private bool LineDotWanted => _linePlaced && !_expanded && Collapsed.Style == CompactStyle.Line &&
+    // The marker is a sibling of the island, so the lifecycle transforms cannot hide it.
+    private void ResetLifecycleMarker()
+    {
+        _linePlaced = false;
+        _lineSettledAt = _dotReadyAt = 0;
+        UpdateLineDot();
+    }
+
+    private bool LineDotWanted => _linePlaced && !_expanded && !_bootWaiting && !_bootDot && !_booting &&
+        !_poweringOff && !_retiring && !_app.Exiting && Collapsed.Style == CompactStyle.Line &&
         (_solarPrivacy != 0 || Settings.NoticeLineDot && Settings.NoticesOn &&
          _app.Notices is { } center && UnreadCount(center.Hub) > 0);
 
@@ -100,7 +132,9 @@ public partial class MainWindow
             dot.Opacity = 1;
             return;
         }
-        var delay = TimeSpan.FromMilliseconds(Math.Max(0, _lineSettledAt - Environment.TickCount64) + 35);
+        // An interrupted reveal must also wait at zero on the next visit.
+        SetImmediate(dot, OpacityProperty, 0d);
+        var delay = TimeSpan.FromMilliseconds(Math.Max(0, Math.Max(_lineSettledAt + FillDelay, _dotReadyAt) - Environment.TickCount64));
         DoubleAnimation Reveal(double from, double to, int ms) => new(from, to, TimeSpan.FromMilliseconds(ms))
         {
             BeginTime = delay,

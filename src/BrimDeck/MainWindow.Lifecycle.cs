@@ -86,9 +86,10 @@ public partial class MainWindow
     private void Boot()
     {
         if (_poweringOff || _app.Exiting || _retiring) return;
-        if (_expanded || IsSuppressed || !CanAnimateLifecycle) { SetImmediate(HoverZone, OpacityProperty, 1d); return; }
+        if (_expanded || IsSuppressed || !CanAnimateLifecycle) { SetImmediate(HoverZone, OpacityProperty, 1d); UpdateLineDot(); return; }
         SetImmediate(HoverZone, OpacityProperty, 0d);
         _bootWaiting = true;
+        UpdateLineDot();
         int boot = ++_boot;
         var wait = new DispatcherTimer(DispatcherPriority.Normal, Dispatcher) { Interval = TimeSpan.FromMilliseconds(BootWait) };
         void Start() { wait.Stop(); if (boot == _boot) BeginBoot(); }
@@ -106,10 +107,12 @@ public partial class MainWindow
     {
         int boot = ++_boot; _bootWaiting = false;
         if (_poweringOff || _app.Exiting || _retiring) return;
-        if (_expanded || IsSuppressed || !CanAnimateLifecycle) { SetImmediate(HoverZone, OpacityProperty, 1d); return; }
+        if (_expanded || IsSuppressed || !CanAnimateLifecycle) { SetImmediate(HoverZone, OpacityProperty, 1d); UpdateLineDot(); return; }
         var shape = Collapsed = CollapsedNow();
+        _bootDot = true;
+        ResetLifecycleMarker();
         PlaceDot(shape);
-        _bootDot = true; Island.SettledClip = false;
+        Island.SettledClip = false;
         SetImmediate(ShadowHost, OpacityProperty, 0d);
         if (Compact.Visibility == Visibility.Visible)
         {
@@ -187,13 +190,14 @@ public partial class MainWindow
     internal void PowerOff(Action gone)
     {
         if (_poweringOff) { _whenGone += gone; return; }
-        if (!CanAnimateLifecycle) { gone(); return; }
+        if (!CanAnimateLifecycle) { ResetLifecycleMarker(); gone(); return; }
         int boot = ++_boot; _bootWaiting = false; _bootEnds = 0; _bootDot = false;
         _noticeWindow?.Vanish();
         if (_expanded) SetExpanded(false, instant: true);
         CancelCompactFade(restoreContent: true);
         _hover.Stop(); _leave.Stop(); _pointerInside = false; _cursorInCompact = false;
         _poweringOff = true; _whenGone = gone; Island.SettledClip = false;
+        ResetLifecycleMarker();
         UpdateGrips();
         ResetDotPose();
         var shape = Collapsed;

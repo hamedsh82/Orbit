@@ -1586,13 +1586,17 @@ public partial class MainWindow : Window
             Animate(CompactScale, ScaleTransform.ScaleYProperty, compactGone ? Soft.Shrunk : 1, duration, compact, easeOut);
         }
         // The line's playback progress, hidden while the surface was the boot's dot, comes back with the compact content.
-        Animate(MusicIndicator, OpacityProperty, 1, duration, compact, easeOut);
+        SetImmediate(MusicIndicator, OpacityProperty, 1d);
+        int lineDuration = _edgeCleared && indicator && Animates ? Math.Max(120, (int)(Settings.AnimationDuration * .6)) : duration;
+        StageLineFill(indicator, lineDuration);
         // The marker separates from the settled line once its closing and tint tracks finish.
         // Change the sensor anchor before the first frame of the size transition.
         PlaceSolarMarker(shape, expanded, duration, Settings.SolarExtras.Motion);
-        PlaceLineDot(indicator, width, height, gap, duration);
-        Animate(ShadowHost, OpacityProperty, !expanded && !line ? 1 : 0, duration, shadow, easeOut);
-        // The surface stays opaque throughout; it loses its rim and turns grey only once it has the indicator's shape.
+        PlaceLineDot(indicator, width, height, gap, lineDuration);
+        if (style == CompactStyle.Notch || foldNotch)
+            SetImmediate(ShadowHost, OpacityProperty, 0d);
+        else Animate(ShadowHost, OpacityProperty, !expanded && !line ? 1 : 0, duration, shadow, easeOut);
+        // The tint changes throughout the capsule morph.
         Animate(Island, IslandBorder.MaterialOpacityProperty, indicator ? 0 : 1, duration, rim, easeOut);
         AnimateSeeThrough(expanded, duration, surface, rim, content, easeInOut);
         // Only floating shapes (a capsule, or a panel below a lowered capsule) draw the rim along y = 0; docked shapes and the
