@@ -124,7 +124,7 @@ Clipboard recording and notification history start disabled. Copy confirmation w
 
 [Report a bug or suggest a feature](https://github.com/hamedsh82/Orbit/issues) · [Build from source](docs/BUILD.md) · <a href="https://github.com/hamedsh82/Orbit/raw/refs/heads/main/docs/motion/orbit.mp4">Watch the full tour · 1 min 24 sec</a>
 
-The animated previews recreate the interface with sample data and original cover designs. Select a preview for its silent landscape video. The videos use Persian captions.
+Select a preview for its silent **Full HD** video with Persian captions. The animations recreate the interface with sample data and the tracks’ original cover art. Artwork belongs to its respective rights holders.
 
 ## Project and licensing
 
