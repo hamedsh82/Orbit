@@ -1,6 +1,6 @@
 # Building Orbit · راهنمای ساخت
 
-[English guide](../README.md) · [راهنمای فارسی](../README.fa.md)
+[English guide](../README.en.md) · [راهنمای فارسی](../README.md)
 
 ## Windows build
 

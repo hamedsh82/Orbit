@@ -1,141 +1,145 @@
-<p align="center"><img src="docs/brand/orbit-128.png" width="72" alt="Orbit"></p>
+<div align="center">
 
-<h1 align="center">Orbit</h1>
-<p align="center">Music, time and live alerts in a single island for Windows.</p>
+<a href="README.md"><img src="https://img.shields.io/badge/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-0A84FF?style=for-the-badge" alt="فارسی"></a>
+<a href="README.en.md"><img src="https://img.shields.io/badge/English-393955?style=for-the-badge" alt="English"></a>
 
-<p align="center"><a href="README.fa.md">فارسی</a> · <a href="https://github.com/hamedsh82/Orbit/releases/download/v1.1.0/Orbit-1.1.0-Setup.exe">Download for Windows</a> · <a href="https://github.com/hamedsh82/Orbit/raw/refs/heads/main/docs/gallery/orbit-tour.mp4">Watch the 34-second tour</a> · <a href="docs/BUILD.md">Build from source</a></p>
+<img src="docs/brand/orbit-128.png" width="82" alt="Orbit">
 
-![Orbit overview](docs/gallery/hero.png)
+<h1 dir="rtl">اوربیت | داینامیک آیلند برای ویندوز</h1>
 
-**Windows x64 · 1.1.0 · Apache 2.0**
+<p dir="rtl">آهنگ بعدی را انتخاب کنید، کارهای امروز را ببینید و از شارژ هدفون باخبر شوید. همه در یک جزیره بالای صفحه.</p>
 
-Orbit is an independent edition of [BrimDeck 1.4.3](https://github.com/MoFeng2223/BrimDeck/tree/v1.4.3), maintained by [hamedsh82](https://github.com/hamedsh82). It pairs the upstream desktop island with offline music playback, a Solar Hijri planner, Windows Clock status and compact device alerts. The two apps have separate installation folders, startup entries and user data.
+<a href="https://github.com/hamedsh82/Orbit/releases/download/v1.2.0/Orbit-1.2.0-Setup.exe"><img alt="دانلود نسخهٔ نصبی ویندوز" src="https://img.shields.io/badge/Download-Windows%20x64-9CB9FF?style=flat-square"></a>
+<a href="https://github.com/hamedsh82/Orbit/releases/download/v1.2.0/Orbit-1.2.0-Portable-x64.zip"><img alt="نسخهٔ قابل حمل" src="https://img.shields.io/badge/Portable-ZIP-B9A8FF?style=flat-square"></a>
+<a href="https://github.com/hamedsh82/Orbit/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/hamedsh82/Orbit?style=flat-square&label=Latest&color=98DBB0"></a>
+<a href="LICENSE"><img alt="Apache 2.0" src="https://img.shields.io/badge/License-Apache%202.0-E5A385?style=flat-square"></a>
 
-## Get started
+<p dir="rtl"><a href="#start">نصب</a> · <a href="#planner">تقویم شمسی</a> · <a href="#music">موسیقی</a> · <a href="#live">اعلان‌ها</a> · <a href="#work">ابزارها</a> · <a href="#faq">راهنما</a></p>
 
-**[Download for Windows x64](https://github.com/hamedsh82/Orbit/releases/download/v1.1.0/Orbit-1.1.0-Setup.exe)** · [Portable ZIP](https://github.com/hamedsh82/Orbit/releases/download/v1.1.0/Orbit-1.1.0-Portable-x64.zip)
+<a href="https://github.com/hamedsh82/Orbit/raw/refs/heads/main/docs/motion/orbit.mp4"><img src="docs/motion/highlights.webp" width="100%" alt="نگاهی به جزیره، آلبوم‌ها، تقویم، اعلان‌ها و اسکای‌دایو"></a>
 
-Run the installer, or extract the portable ZIP and open `Orbit.exe` inside the Orbit folder. The .NET runtime is included.
+<p dir="rtl"><a href="https://github.com/hamedsh82/Orbit/raw/refs/heads/main/docs/motion/orbit.mp4">تماشای ویدئوی کامل · ۱ دقیقه و ۲۴ ثانیه</a></p>
 
-Hover over the island to open it. Right-click for Settings and choose **Notch**, **Capsule** or **Indicator** under **Collapsed view**.
+</div>
 
-## New in 1.1
+<div dir="rtl">
 
-![Now Playing with the playback queue and album carousel](docs/gallery/orbit-queue.png)
+اوربیت یک جزیرهٔ رایگان و متن‌باز برای ویندوز است. با بازکردن یک پنجره می‌تواند به خط باریکی در لبهٔ نمایشگر تبدیل شود. با بردن موس روی آن، پخش‌کننده، تقویم و ابزارها در همان نقطه باز می‌شوند.
 
-- **Play from a cover.** Select Local Music, open Album Carousel and click a cover to start that album.
-- **Browse the queue.** Scroll over the Queue row to move through previous and upcoming tracks. Click a track to jump to it.
-- **Plan in Persian.** Notes, events and tasks now read right to left in Estedad. Iranian occasions and holiday countdowns appear in Persian.
+در اوربیت می‌توانید از روی کاور یک آلبوم، آهنگ‌های روی کامپیوترتان را پخش کنید، متن آهنگ را دنبال کنید و تایمر خواب بگذارید. در توسعهٔ این نسخه، پخش‌کننده و کتابخانهٔ محلی، تقویم ایرانی، اعلان‌های دستگاه‌ها و هماهنگی با ساعت ویندوز و Skydive را به آن اضافه کرده‌ایم.
 
-## See it in motion
+**ویژهٔ کاربران ایرانی**
 
-![Orbit feature tour using demo data](docs/gallery/orbit-tour.gif)
+هفتهٔ تقویم شمسی از شنبه شروع می‌شود. مناسبت‌های ایران و روزهای مانده تا نوروز را کنار برنامهٔ روزانه می‌بینید. یادداشت‌ها، کارها و متن آهنگ راست‌چین‌اند و با فونت استعداد نمایش داده می‌شوند. رابط اصلی و تنظیمات انگلیسی‌اند و نام ماه‌ها را به شکل «Mehr» و «Dey» می‌بینید.
 
-[Watch the 34-second silent tour in HD](https://github.com/hamedsh82/Orbit/raw/refs/heads/main/docs/gallery/orbit-tour.mp4) · [Download the installer](https://github.com/hamedsh82/Orbit/releases/download/v1.1.0/Orbit-1.1.0-Setup.exe)
+<a id="start"></a>
 
-The tour combines Orbit’s rendered player and planner with animated previews. Track names and credits come from real recordings. All cover designs were made for this demo. The video contains no recording audio, original album covers or personal calendar entries.
+## نصب و اولین اجرا
 
-## At a glance
+۱. [نصاب ویندوز ۶۴ بیتی](https://github.com/hamedsh82/Orbit/releases/download/v1.2.0/Orbit-1.2.0-Setup.exe) را اجرا کنید. برای استفاده بدون نصب، [فایل ZIP](https://github.com/hamedsh82/Orbit/releases/download/v1.2.0/Orbit-1.2.0-Portable-x64.zip) را کامل استخراج کنید و از داخل پوشهٔ Orbit فایل `Orbit.exe` را باز کنید. ‎.NET همراه برنامه است.
 
-| Music & weather | Upcoming event |
-|:---:|:---:|
-| ![Now playing](docs/gallery/mini3.gif) | ![Meeting](docs/gallery/mini0.gif) |
+۲. روی جزیره راست‌کلیک کنید و **Settings** را باز کنید. در **Collapsed view** میان کپسول شناور، ناچ چسبیده به لبه یا خط نشانگر انتخاب کنید. از همین‌جا مشخص کنید چه اطلاعاتی در حالت جمع‌شده دیده شود.
 
-| Device batteries | System load |
-|:---:|:---:|
-| ![Battery](docs/gallery/mini2.gif) | ![CPU & RAM](docs/gallery/mini4.gif) |
+۳. برای امتحان اعلان‌ها در **Solar Extras** یک نمونه انتخاب کنید و **Preview** را بزنید. نمایش هر رویداد را جداگانه تنظیم کنید.
 
-These animations illustrate combinations of widgets. Choose the ones you want in **Collapsed view**.
+<a href="https://github.com/hamedsh82/Orbit/raw/refs/heads/main/docs/motion/tour.mp4"><img src="docs/motion/tour.webp" width="100%" alt="از خط نشانگر تا کپسول و پخش‌کنندهٔ باز"></a>
 
-<details><summary>More compact layouts from the original project</summary>
+<a id="planner"></a>
 
-Original [BrimDeck screenshots](https://github.com/MoFeng2223/BrimDeck/tree/v1.4.3) by MoFeng2223 and contributors. Appearance varies by configuration.
+## تقویم شمسی و برنامهٔ روز
 
-![Clock faces](docs/en-US/images/compact-clock.png)
+<a href="https://github.com/hamedsh82/Orbit/raw/refs/heads/main/docs/motion/planner.mp4"><img src="docs/motion/planner.webp" width="100%" alt="تغییر روز در فروردین ۱۴۰۶ و تکمیل کارهای نوروز"></a>
 
-![Battery status](docs/en-US/images/compact-devices.png)
+در **Planner** یک روز را انتخاب کنید و از تب‌های **Events**، **To-dos** و **Note** برای ثبت رویداد، کار یا یادداشت استفاده کنید. بعد از افزودن کار، فهرست تا همان مورد پایین می‌رود. هر وقت روز دیگری را انتخاب کردید، **Today** شما را به امروز برمی‌گرداند.
 
-![System monitor](docs/en-US/images/compact-monitor.png)
+- در **Events and to-dos** تقویم و اولین روز هفته را انتخاب کنید.
+- در **Solar Extras → Iranian calendar** تاریخ میلادی، رنگ جمعه‌ها، تعطیلات، مناسبت‌های ملی و مذهبی و شمارنده‌ها را مستقل از هم روشن کنید.
+- شمارندهٔ تعطیلی بعدی از فردا شروع می‌کند و پنجشنبه و جمعه را کنار می‌گذارد. اطلاعات مناسبت‌های قمری برای سال‌های **۱۴۰۵ و ۱۴۰۶** وارد شده است. برای سال‌های دیگر تاریخ‌های قمری را با تقویم رسمی تطبیق دهید.
+
+<a id="music"></a>
+
+## از پوشهٔ موسیقی تا صف پخش
+
+<table dir="ltr"><tr><td width="50%"><a href="https://github.com/hamedsh82/Orbit/raw/refs/heads/main/docs/motion/albums.mp4"><img src="docs/motion/albums.webp" width="100%" alt="مرور کاورها و پخش آلبوم"></a></td><td width="50%"><a href="https://github.com/hamedsh82/Orbit/raw/refs/heads/main/docs/motion/queue.mp4"><img src="docs/motion/queue.webp" width="100%" alt="انتخاب آهنگ بعدی از صف پخش"></a></td></tr></table>
+
+در تنظیمات، مسیر زیر را باز کنید و پوشهٔ آهنگ‌ها را انتخاب کنید.
+
+<p dir="ltr"><strong>Settings → Music → Style → Local Library → + Add folders</strong></p>
+
+وقتی شمارندهٔ آهنگ‌ها به‌روز شد، از منوی منبع پخش **Local Music** را انتخاب کنید. برای شروع، کافی است روی یکی از کاورها بزنید. چرخ موس روی ردیف آلبوم‌ها یا صف پخش، همان ردیف را جابه‌جا می‌کند.
+
+- **کتابخانه** را بر اساس خواننده، آلبوم و پوشه مرور کنید. جست‌وجو، علاقه‌مندی‌ها، فهرست‌های پخش و Smart Mixes برای پیدا کردن آهنگ‌ها در دسترس‌اند.
+- **صف پخش** آهنگ‌های قبلی و بعدی را کنار پخش‌کننده نشان می‌دهد. با کلیک روی هر قطعه به همان آهنگ بروید. تکرار پخش و شافل هوشمند هم قابل تنظیم‌اند.
+- **ادامهٔ پخش** آخرین قطعه، صف و موقعیت پخش را به خاطر می‌سپارد. پخش خودکار در شروع برنامه به‌صورت پیش‌فرض خاموش است. در **Solar Recap** می‌توانید آمار شنیدن موسیقی را روی همین دستگاه ببینید.
+
+<table dir="ltr"><tr><td width="50%"><a href="https://github.com/hamedsh82/Orbit/raw/refs/heads/main/docs/motion/lyrics.mp4"><img src="docs/motion/lyrics.webp" width="100%" alt="پیمایش هم‌زمان متن فارسی آهنگ"></a></td><td width="50%"><a href="https://github.com/hamedsh82/Orbit/raw/refs/heads/main/docs/motion/output.mp4"><img src="docs/motion/output.webp" width="100%" alt="انتخاب خروجی صدا و تایمر خواب"></a></td></tr></table>
+
+**متن هماهنگ آهنگ** را با فایل UTF-8 هم‌نام کنار قطعه قرار دهید، مثلاً `Orbit.lrc` کنار `Orbit.mp3`. متن تعبیه‌شده داخل فایل هم پشتیبانی می‌شود. قطعه را دوباره باز کنید. آیکن متن فقط وقتی نمایش داده می‌شود که متن خواندنی پیدا شود.
+
+در **Local playback** پخش بدون فاصله، هم‌پوشانی دو قطعه تا ۱۲ ثانیه و یکسان‌سازی بلندی صدا را تنظیم کنید. پخش محلی می‌تواند با قطع هدفون یا شروع پخش در برنامه‌ای دیگر متوقف شود. تایمر خواب پخش را در زمان انتخابی متوقف می‌کند. تغییر خروجی، دستگاه پیش‌فرض صدای ویندوز را هم تغییر می‌دهد.
+
+برای کنترل پخش‌کننده‌های دیگر، از فهرست منابع نام برنامه را انتخاب کنید. تا وقتی آن برنامه کنترل پخش را در اختیار ویندوز بگذارد، توقف و ادامهٔ پخش از جزیره در دسترس است.
+
+<p align="center"><a href="https://github.com/hamedsh82/Orbit/raw/refs/heads/main/docs/motion/orbit.mp4">تماشای ویدئوی کامل · ۱ دقیقه و ۲۴ ثانیه</a></p>
+
+<a id="live"></a>
+
+## اعلان‌های لحظه‌ای و حریم خصوصی
+
+<table dir="ltr"><tr><td width="50%"><a href="https://github.com/hamedsh82/Orbit/raw/refs/heads/main/docs/motion/alerts.mp4"><img src="docs/motion/alerts.webp" width="100%" alt="تغییر ولوم، روشنایی و شارژ"></a></td><td width="50%"><a href="https://github.com/hamedsh82/Orbit/raw/refs/heads/main/docs/motion/privacy.mp4"><img src="docs/motion/privacy.webp" width="100%" alt="نقطهٔ سبز دوربین و قرمز میکروفون"></a></td></tr></table>
+
+- هنگام تغییر صدا و روشنایی، اتصال شارژر، فلش یا هدفون، وضعیت تازه را در خود جزیره می‌بینید. گزارش باتری و روشنایی به پشتیبانی دستگاه و درایور بستگی دارد.
+- تغییر زبان کیبورد، Caps Lock، کپی، بی‌صدا شدن میکروفون و توقف یا ادامهٔ موسیقی با کنترل هدفون هم اعلان مستقل دارند.
+- با شروع استفاده از دوربین یا میکروفون، بعد از اعلان کوتاه یک نقطه باقی می‌ماند. **سبز** برای دوربین و **قرمز** برای میکروفون است. وقتی هر دو فعال‌اند، سبز اولویت دارد. تشخیص به گزارش ویندوز وابسته است و این نشانگر صدا یا تصویر ضبط نمی‌کند.
+
+<a id="work"></a>
+
+## هنگام کدنویسی و کار روزمره
+
+<a href="https://github.com/hamedsh82/Orbit/raw/refs/heads/main/docs/motion/skydive.mp4"><img src="docs/motion/skydive.webp" width="100%" alt="کنار رفتن ناچ و کپسول هنگام هم‌پوشانی با Skydive"></a>
+
+**جدید در ۱.۲** وقتی کپسول Skydive در Codex روی محل اوربیت قرار می‌گیرد، جزیره موقتاً کنار می‌رود. بعد از بسته‌شدن آن، همان حالتی برمی‌گردد که برای پنجرهٔ فعلی تنظیم کرده‌اید. ناچ از لبهٔ نمایشگر حرکت می‌کند و کپسول به سمت مرکز جمع می‌شود.
+
+<table dir="ltr"><tr><td width="50%"><a href="https://github.com/hamedsh82/Orbit/raw/refs/heads/main/docs/motion/usage.mp4"><img src="docs/motion/usage.webp" width="100%" alt="نمایش سهمیهٔ Codex و Claude"></a></td><td width="50%"><a href="https://github.com/hamedsh82/Orbit/raw/refs/heads/main/docs/motion/system.mp4"><img src="docs/motion/system.webp" width="100%" alt="مصرف منابع، آب‌وهوا و باتری دستگاه‌ها"></a></td></tr></table>
+
+در **Quotas and usage** سرویس‌های موردنظرتان را فعال کنید. اتصال حساب‌ها و همگام‌سازی خودکار سهمیه در شروع خاموش‌اند. برخی امکانات به ورود محلی یا دسترسی جداگانه نیاز دارند. برای دیدن مصرف پردازنده و حافظه، باتری لوازم جانبی و هوای شهر از **System monitor**، **Device batteries** و **Weather** استفاده کنید.
+
+<a href="https://github.com/hamedsh82/Orbit/raw/refs/heads/main/docs/motion/tools.mp4"><img src="docs/motion/tools.webp" width="100%" alt="کلیپ‌بورد، اعلان‌ها و زمان‌سنج ویندوز"></a>
+
+تایمر یا کرنومتر در حال اجرای **Windows Clock** را باز بگذارید یا از نمای کوچک آن استفاده کنید. وقتی ویندوز برنامه را تعلیق می‌کند، ممکن است اوربیت نتواند زمان را بخواند.
+
+ذخیرهٔ تاریخچهٔ کلیپ‌بورد و اعلان‌ها در شروع غیرفعال است. اعلان کپی می‌تواند بدون ذخیرهٔ محتوا نمایش داده شود. برای انتقال فایل یا مرور موارد قبلی، **Clipboard and file transfer** و **Notices** را بررسی کنید. [فهرست تنظیمات اولیه](docs/defaults.md)
+
+<details>
+<summary>نمای تقویم، کتابخانه و صف پخش در برنامه</summary>
+
+![Planner](docs/gallery/planner.png)
+
+![Music library](docs/gallery/library.png)
+
+![Album Carousel and Queue](docs/gallery/orbit-queue.png)
 
 </details>
 
-## Local Music
+<a id="faq"></a>
 
-| Sarmastam | Asemane Abri |
-|:---:|:---:|
-| ![Player](docs/gallery/playing.png) | ![Player with blue cover](docs/gallery/abri.png) |
+## به‌روزرسانی و رفع اشکال
 
-**Set up a library.** Open **Settings → Music → Style → Local Library → + Add folders**, choose a music folder and wait for the song count to update. Pick **Local Music** from the source menu on the Music page. Press Play or open the library grid. Use **Rescan** if an external drive reconnects or album tags change.
+- **آهنگ‌ها پیدا نمی‌شوند؟** دسترسی پوشه را بررسی کنید و **Rescan** را بزنید. پخش بعضی فرمت‌ها به کدک‌های ویندوز وابسته است.
+- **دو جزیره می‌بینید؟** اگر نسخهٔ دیگری از جزیره نصب دارید، از منوی کنار ساعت آن را ببندید و تنظیم اجرای خودکار هر دو را بررسی کنید.
+- **نسخهٔ تازه می‌خواهید؟** از **Settings → About → Orbit** یا [صفحهٔ انتشار](https://github.com/hamedsh82/Orbit/releases/latest) استفاده کنید.
+- **پشتیبان می‌گیرید؟** ابتدا از منوی کنار ساعت **Exit Orbit** را بزنید. از پوشهٔ `%LOCALAPPDATA%\Orbit` و مسیرهای داده‌ای که جابه‌جا کرده‌اید کپی بگیرید. این پوشه‌ها ممکن است اطلاعات خصوصی داشته باشند.
 
-- Scanning recognizes MP3, FLAC, WAV, AIF/AIFF, M4A, AAC, OGG, Opus, WMA and M4B. Playback depends on the codecs available to Windows. Protected tracks may not play.
-- Select an artist or album to filter the library. Songs, Artists, Albums, Favorites and Playlists are visible by default. **More** opens recent additions, recent plays, folders, genres and Smart Mixes. Use search, sort and direction controls to narrow a list.
-- Click the heart to save a favorite. Right-click the cover for track actions. Drag the position bar to seek. Use the queue, repeat and smart shuffle controls to change playback order. Local playback can remember the selected source, queue, track and position while starting paused.
-- Put a UTF-8 LRC file beside its matching track, for example `Orbit.mp3` and `Orbit.lrc`. Lines such as `[00:12.50]Morning light` follow playback. Embedded lyrics are also supported. Reopen the track after adding lyrics. The lyrics button stays hidden when no readable lyrics are available.
-- **Local playback** has gapless playback, crossfade from 0 to 12 seconds, normalization and media focus. By default, another player taking focus or unplugging headphones pauses local playback. Auto-play and reconnect playback are off. Use the timer icon for sleep and the output icon to change the Windows default playback device. This can affect other apps.
-- Listening statistics stay on the device. Open **Solar Recap** from the library to see activity by period. External players use Windows media sessions. Pause and resume work while the player keeps a controllable session open.
+[گزارش مشکل یا پیشنهاد قابلیت](https://github.com/hamedsh82/Orbit/issues) · [ساخت از سورس](docs/BUILD.md) · <a href="https://github.com/hamedsh82/Orbit/raw/refs/heads/main/docs/motion/orbit.mp4">تماشای ویدئوی کامل · ۱ دقیقه و ۲۴ ثانیه</a>
 
-![Library with custom artwork](docs/gallery/library.png)
+پیش‌نمایش‌ها را با داده‌های نمونه و کاورهای اختصاصی بازسازی کرده‌ایم. روی هر پیش‌نمایش بزنید تا به ویدئوی افقی و بی‌صدای آن دسترسی داشته باشید.
 
-| Search | Artist view |
-|:---:|:---:|
-| ![Search](docs/gallery/search.png) | ![Artist](docs/gallery/artist.png) |
+## دربارهٔ پروژه و مجوز
 
-## Planner
+اوربیت فورک مستقلی از [BrimDeck 1.4.3](https://github.com/MoFeng2223/BrimDeck/tree/v1.4.3) اثر MoFeng2223 و مشارکت‌کنندگان است. برنامه در پوشهٔ جداگانه نصب می‌شود و تنظیمات و داده‌های خودش را دارد.
 
-![Solar Hijri planner with Gregorian and occasion badges](docs/gallery/planner.png)
+پایش سیستم از [ftop](https://github.com/Nongfsq/ftop) و طرح‌های آب‌وهوا از [bilibili-margin](https://github.com/jiuyang5354/bilibili-margin) و Weather Widget اثر vijayksingh استفاده می‌کنند. آیکن‌ها و نشان‌های تجاری متعلق به صاحبانشان هستند. [فونت استعداد](src/BrimDeck/Fonts/Estedad-OFL.txt) و [آیکن‌های Iconsax](src/BrimDeck/Licenses/Iconsax.txt) با مجوزهای خودشان همراه برنامه‌اند.
 
-Open **Planner** to see a Saturday-first Solar Hijri month, events, to-dos and notes. Select another date and click **Today** to return. **Settings → Events and to-dos** changes the calendar and first weekday. Solar months use Latin spellings such as Mehr and Dey. The language of the documentation is independent of the application interface.
+اوربیت تحت [مجوز Apache 2.0](LICENSE) منتشر می‌شود. در بازتوزیع، [NOTICE](NOTICE)، [اطلاعیه‌های شخص ثالث](src/BrimDeck/ThirdPartyNotices.txt) و [مجوزهای اجزا](src/BrimDeck/Licenses) را حفظ کنید. کتابخانهٔ TagLibSharp نسخهٔ ۲.۳.۰ بدون تغییر، قابل جایگزینی و تحت مجوز LGPL 2.1 است. سورس آن کنار نصاب منتشر شده است.
 
-**Solar Extras → Iranian calendar** controls Friday coloring, holidays, cultural and religious occasions, the Gregorian date and countdowns. The next-holiday counter starts tomorrow and skips Thursdays and Fridays. Fixed dates are separate from year-specific lunar dates. The latter cover **1405 and 1406**. For years outside this coverage, verify dates against an official calendar before making plans.
-
-![Nowruz events on the first day of Farvardin](docs/gallery/nowruz.png)
-
-## Live activities
-
-Choose **Settings → Solar Extras**, pick a sample, then click **Preview**. Set duration and motion independently of the switches for each event.
-
-| Signal | Behavior |
-|---|---|
-| Camera and microphone | A short alert, then one dot. Green takes priority while the camera is active. Red indicates microphone use alone. Detection depends on the device and Windows reporting. The indicator does not record audio or video. |
-| Windows Clock | Open the running Timer or Stopwatch in Clock, or use compact view. Suspended or hidden controls can become unreadable. Orbit mirrors an available clock. |
-| Power and devices | Charging, supported headset battery levels and newly mounted USB drives with a letter. |
-| Controls | Volume, supported laptop brightness, Caps Lock, input language, copy confirmation and the default microphone’s mute status. |
-
-| Capsule | Notch |
-|:---:|:---:|
-| ![Volume](docs/gallery/volume.gif) | ![Timer](docs/gallery/timer.gif) |
-| ![Brightness](docs/gallery/sun.gif) | ![USB drive](docs/gallery/drive.gif) |
-| ![Power](docs/gallery/charge.gif) | ![Camera](docs/gallery/camera.gif) |
-| ![Headphones](docs/gallery/buds.gif) | ![Clipboard](docs/gallery/copy.gif) |
-| ![Stopwatch](docs/gallery/watch.gif) | ![Keyboard](docs/gallery/keys.gif) |
-
-Animated examples use Orbit preview cards and simulated timing. No camera, microphone or clipboard data was captured.
-
-## Customize and protect your data
-
-- **Quotas and usage** lets you configure providers. Provider entries and automatic quota sync start disabled. Only enable integrations you intend to use. Some upstream features require an account, local sign-in, a helper or Windows permission.
-- **System monitor** shows device readings. **Device batteries** needs support from the accessory. **Weather** needs a city or explicit location selection and a network connection. **Clipboard and file transfer**, **Notices**, **Agents** and **Mailboxes** are separate settings.
-- Startup registration, clipboard recording, notification history, mail image loading and automatic location are off in the initial profile. The copy tick can still react to a clipboard change without storing its contents. See the [complete setting review](docs/defaults.md).
-- Application data normally lives in `%LOCALAPPDATA%\Orbit`. Local music state lives in `LocalMusic\library.db`. Exit Orbit before backing up the whole folder, including any moved data folders. Treat backups as private. Restoring protected credentials on another machine may require signing in again.
-
-## Updates and troubleshooting
-
-Check for updates in **Settings → About → Orbit**. To uninstall, use **Installed apps → Orbit → Uninstall**. Leave the data deletion checkbox clear to keep your profile.
-
-| Symptom | First check |
-|---|---|
-| Two islands overlap | Exit BrimDeck or Orbit. Check both startup settings. |
-| No songs or missing lyrics | Check folder permissions, supported codecs and matching filenames. Rescan, then select the track again. |
-| An external player cannot resume | Reopen the player and start a track so Windows exposes its media session. |
-| No device alert | Test **Solar Extras → Preview** first, then check the device, permission and driver. |
-| Update check fails | Check access to GitHub and open the latest release manually. |
-
-Report reproducible issues [here](https://github.com/hamedsh82/Orbit/issues). Include the Orbit version, Windows build, display scale and steps. Redact personal paths, account details and notification content.
-
-## Credits and licensing
-
-Based on BrimDeck by MoFeng2223 and contributors. The system monitor incorporates work from [ftop](https://github.com/Nongfsq/ftop). Weather artwork derives from [bilibili-margin](https://github.com/jiuyang5354/bilibili-margin) and Weather Widget by vijayksingh. Third-party icons and marks belong to their respective owners. Orbit is independently maintained.
-
-Orbit bundles [Estedad Medium](src/BrimDeck/Fonts/Estedad-OFL.txt) and [Iconsax](src/BrimDeck/Licenses/Iconsax.txt) under their respective licenses.
-
-See [LICENSE](LICENSE), [NOTICE](NOTICE), [third-party notices](src/BrimDeck/ThirdPartyNotices.txt) and [component licenses](src/BrimDeck/Licenses). The unmodified TagLibSharp 2.3.0 DLL is replaceable and covered by LGPL 2.1. Corresponding source accompanies the installer. Preserve these files and notices when redistributing.
+</div>
