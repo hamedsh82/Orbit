@@ -56,6 +56,7 @@ internal static class OrbitMusicChecks
         CheckLanding();
         CheckPresentation();
         CheckAlertHandoff();
+        CheckSuppressedAlertRow();
         CheckNotchMotion();
         Console.WriteLine("Orbit music checks passed");
         return 0;
@@ -178,6 +179,27 @@ internal static class OrbitMusicChecks
         }
         var secondDisplay = new MainWindow.FlashGate();
         if (!secondDisplay.Accept(500, false)) throw new InvalidOperationException("Cross-display suppression");
+    }
+
+    private static void CheckSuppressedAlertRow()
+    {
+        // Fullscreen can suppress SolarPaint for the entire flash. Normal layout
+        // restores the parent on return, but there is no alert panel to unmount.
+        var deck = (MainWindow)RuntimeHelpers.GetUninitializedObject(typeof(MainWindow));
+        deck.Compact = new System.Windows.Controls.Grid();
+        deck.CompactRings = new System.Windows.Controls.StackPanel();
+        deck.Compact.Children.Add(deck.CompactRings);
+        var hold = typeof(MainWindow).GetMethod("HoldCompactRow", BindingFlags.Instance | BindingFlags.NonPublic)!;
+        for (int i = 0; i < 2; i++)
+        {
+            hold.Invoke(deck, null);
+            if (deck.Compact.Visibility != System.Windows.Visibility.Hidden)
+                throw new InvalidOperationException("Compact row visible during alert handoff");
+            deck.Compact.Visibility = System.Windows.Visibility.Visible;
+            deck.Compact.Opacity = 1;
+            if (deck.CompactRings.Opacity != 1)
+                throw new InvalidOperationException("Suppressed alert left the compact row transparent");
+        }
     }
 
     private static void CheckNotchMotion()
