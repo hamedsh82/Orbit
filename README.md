@@ -9,8 +9,8 @@
 
 <p dir="rtl">آهنگ بعدی را انتخاب کنید، کارهای امروز را ببینید و از شارژ هدفون باخبر شوید. همه در یک جزیره بالای صفحه.</p>
 
-<a href="https://github.com/hamedsh82/Orbit/releases/download/v1.2.0/Orbit-1.2.0-Setup.exe"><img alt="دانلود نسخهٔ نصبی ویندوز" src="https://img.shields.io/badge/Download-Windows%20x64-9CB9FF?style=flat-square"></a>
-<a href="https://github.com/hamedsh82/Orbit/releases/download/v1.2.0/Orbit-1.2.0-Portable-x64.zip"><img alt="نسخهٔ قابل حمل" src="https://img.shields.io/badge/Portable-ZIP-B9A8FF?style=flat-square"></a>
+<a href="https://github.com/hamedsh82/Orbit/releases/download/v1.2.1/Orbit-1.2.1-Setup.exe"><img alt="دانلود نسخهٔ نصبی ویندوز" src="https://img.shields.io/badge/Download-Windows%20x64-9CB9FF?style=flat-square"></a>
+<a href="https://github.com/hamedsh82/Orbit/releases/download/v1.2.1/Orbit-1.2.1-Portable-x64.zip"><img alt="نسخهٔ قابل حمل" src="https://img.shields.io/badge/Portable-ZIP-B9A8FF?style=flat-square"></a>
 <a href="https://github.com/hamedsh82/Orbit/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/hamedsh82/Orbit?style=flat-square&label=Latest&color=98DBB0"></a>
 <a href="LICENSE"><img alt="Apache 2.0" src="https://img.shields.io/badge/License-Apache%202.0-E5A385?style=flat-square"></a>
 
@@ -36,7 +36,7 @@
 
 ## نصب و اولین اجرا
 
-۱. [نصاب ویندوز ۶۴ بیتی](https://github.com/hamedsh82/Orbit/releases/download/v1.2.0/Orbit-1.2.0-Setup.exe) را اجرا کنید. برای استفاده بدون نصب، [فایل ZIP](https://github.com/hamedsh82/Orbit/releases/download/v1.2.0/Orbit-1.2.0-Portable-x64.zip) را کامل استخراج کنید و از داخل پوشهٔ Orbit فایل `Orbit.exe` را باز کنید. ‎.NET همراه برنامه است.
+۱. [نصاب ویندوز ۶۴ بیتی](https://github.com/hamedsh82/Orbit/releases/download/v1.2.1/Orbit-1.2.1-Setup.exe) را اجرا کنید. برای استفاده بدون نصب، [فایل ZIP](https://github.com/hamedsh82/Orbit/releases/download/v1.2.1/Orbit-1.2.1-Portable-x64.zip) را کامل استخراج کنید و از داخل پوشهٔ Orbit فایل `Orbit.exe` را باز کنید. ‎.NET همراه برنامه است.
 
 ۲. روی جزیره راست‌کلیک کنید و **Settings** را باز کنید. در **Collapsed view** میان کپسول شناور، ناچ چسبیده به لبه یا خط نشانگر انتخاب کنید. از همین‌جا مشخص کنید چه اطلاعاتی در حالت جمع‌شده دیده شود.
 

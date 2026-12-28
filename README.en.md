@@ -9,8 +9,8 @@
 
 <p dir="ltr">Pick the next song, check today’s tasks and see your headphone battery in one small island at the edge of your desktop.</p>
 
-<a href="https://github.com/hamedsh82/Orbit/releases/download/v1.2.0/Orbit-1.2.0-Setup.exe"><img alt="Windows installer" src="https://img.shields.io/badge/Download-Windows%20x64-9CB9FF?style=flat-square"></a>
-<a href="https://github.com/hamedsh82/Orbit/releases/download/v1.2.0/Orbit-1.2.0-Portable-x64.zip"><img alt="Portable ZIP" src="https://img.shields.io/badge/Portable-ZIP-B9A8FF?style=flat-square"></a>
+<a href="https://github.com/hamedsh82/Orbit/releases/download/v1.2.1/Orbit-1.2.1-Setup.exe"><img alt="Windows installer" src="https://img.shields.io/badge/Download-Windows%20x64-9CB9FF?style=flat-square"></a>
+<a href="https://github.com/hamedsh82/Orbit/releases/download/v1.2.1/Orbit-1.2.1-Portable-x64.zip"><img alt="Portable ZIP" src="https://img.shields.io/badge/Portable-ZIP-B9A8FF?style=flat-square"></a>
 <a href="https://github.com/hamedsh82/Orbit/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/hamedsh82/Orbit?style=flat-square&label=Latest&color=98DBB0"></a>
 <a href="LICENSE"><img alt="Apache 2.0" src="https://img.shields.io/badge/License-Apache%202.0-E5A385?style=flat-square"></a>
 
@@ -34,7 +34,7 @@ Orbit extends the desktop island with its own local player and music library, an
 
 ## Install and set up
 
-1. Run the [Windows x64 installer](https://github.com/hamedsh82/Orbit/releases/download/v1.2.0/Orbit-1.2.0-Setup.exe), or extract the [portable ZIP](https://github.com/hamedsh82/Orbit/releases/download/v1.2.0/Orbit-1.2.0-Portable-x64.zip) and open `Orbit.exe` inside the Orbit folder. The .NET runtime is included.
+1. Run the [Windows x64 installer](https://github.com/hamedsh82/Orbit/releases/download/v1.2.1/Orbit-1.2.1-Setup.exe), or extract the [portable ZIP](https://github.com/hamedsh82/Orbit/releases/download/v1.2.1/Orbit-1.2.1-Portable-x64.zip) and open `Orbit.exe` inside the Orbit folder. The .NET runtime is included.
 2. Right-click the island and open **Settings**. Under **Collapsed view**, choose a floating capsule, an edge-mounted notch or a slim indicator. Pick which widgets to show.
 3. In **Solar Extras**, select a sample and click **Preview**. You can turn each type of alert on or off separately.
 
