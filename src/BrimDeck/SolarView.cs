@@ -33,7 +33,6 @@ public partial class MainWindow
         CancelCompactFade(restoreContent: false);
         Compact.Visibility = Visibility.Hidden;
         SetImmediate(Compact, OpacityProperty, 0d);
-        SetImmediate(CompactRings, OpacityProperty, 0d);
         ClearSolarExit();
     }
 
@@ -127,12 +126,13 @@ public partial class MainWindow
             finally{_solarReturn=false;}
         }
         bool show=card!=null && !_preview && !_expanded && !_islandCovered && !IsSuppressed && !NoticeHoldsWidth;
-        if(show && _solarPanel==null){
-            CompactRings.BeginAnimation(OpacityProperty,null);
-            ClearSolarExit();
-        }
+        bool entering = show && _solarPanel == null;
+        if (entering) ClearSolarExit();
         if(show && (changed || _solarPanel==null))SolarPaint(card!,motion && Animates,fromLine);
         if(show && _solarPanel!=null){
+            // Only a mounted alert owns the row opacity. A flash can start and expire
+            // while fullscreen rules hide the island, with no panel to clean up.
+            if (entering) SetImmediate(CompactRings, OpacityProperty, 0d);
             double pad=(EffectiveStyle==CompactStyle.Notch?CollapsedLimits.NotchShoulder+8:8)*_scale;
             _solarPanel.Margin=new Thickness(pad,1,pad+(privacy==0?0:PrivacySlot),1);
             _solarPanel.MaxHeight=24*_scale;
@@ -142,10 +142,6 @@ public partial class MainWindow
             else IslandContent.Children.Remove(_solarPanel);
             _solarPanel=null;_solarText=null;_solarFill=null;_solarIcon=null;
             CompactRings.ClearValue(OpacityProperty);
-        }
-        if(show && CompactRings.Opacity!=0){
-            CompactRings.BeginAnimation(OpacityProperty,null);
-            CompactRings.Opacity=0;
         }
         // A sensor switch can change ink without triggering a layout.
         if (privacyChanged)
