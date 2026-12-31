@@ -4,6 +4,7 @@ using BrimDeck.Core;
 using Windows.Devices.Bluetooth;
 using Windows.Devices.Bluetooth.GenericAttributeProfile;
 using Windows.Devices.Enumeration;
+using Windows.Devices.Radios;
 
 namespace BrimDeck.Native;
 
@@ -32,6 +33,9 @@ internal sealed class BluetoothBatteries(Dispatcher dispatcher, Action<DeviceSou
     private readonly List<DeviceWatcher> _watchers = [];
     private readonly List<DispatcherTimer> _followUps = [];
     private DispatcherTimer? _poll;
+    // With the radio off Windows may not tell that a device disconnected, so nothing is listed then.
+    private readonly List<Radio> _radios = [];
+    private bool _radioOff;
     private DeviceDemand _demand;
     private bool _nodesListed, _readingAll, _pendingForceAll, _pendingAtOnce;
     private long _disconnectedReadAt;
@@ -48,6 +52,7 @@ internal sealed class BluetoothBatteries(Dispatcher dispatcher, Action<DeviceSou
         if (!running)
         {
             int generation = ++_generation;
+            WatchRadio(generation);
             Watch(BluetoothDevice.GetDeviceSelectorFromPairingState(true), EndpointProperties, DeviceInformationKind.AssociationEndpoint, generation, lowEnergy: false);
             Watch(BluetoothLEDevice.GetDeviceSelectorFromPairingState(true), EndpointProperties, DeviceInformationKind.AssociationEndpoint, generation, lowEnergy: true);
             Watch("System.Devices.DeviceInstanceId:~<\"BTH\"", [BatteryKey], DeviceInformationKind.Device, generation, lowEnergy: null);
@@ -70,6 +75,8 @@ internal sealed class BluetoothBatteries(Dispatcher dispatcher, Action<DeviceSou
             try { if (watcher.Status is DeviceWatcherStatus.Started or DeviceWatcherStatus.EnumerationCompleted) watcher.Stop(); } catch { }
         }
         _watchers.Clear();
+        foreach (var radio in _radios) radio.StateChanged -= RadioChanged;
+        _radios.Clear(); _radioOff = false;
         _poll?.Stop();
         foreach (var timer in _followUps) timer.Stop();
         _followUps.Clear();
@@ -204,6 +211,36 @@ internal sealed class BluetoothBatteries(Dispatcher dispatcher, Action<DeviceSou
     }
     private void PollTick(object? sender, EventArgs e) => ReadAll();
 
+    private async void WatchRadio(int generation)
+    {
+        try
+        {
+            var radios = (await Radio.GetRadiosAsync()).Where(radio => radio.Kind == RadioKind.Bluetooth).ToList();
+            _ = dispatcher.BeginInvoke(DispatcherPriority.Background, () =>
+            {
+                if (generation != _generation) return;
+                foreach (var radio in radios) { radio.StateChanged += RadioChanged; _radios.Add(radio); }
+                UpdateRadio();
+            });
+        }
+        catch { }
+    }
+
+    private void RadioChanged(Radio sender, object args)
+    {
+        int generation = _generation;
+        dispatcher.BeginInvoke(DispatcherPriority.Background, () => { if (generation == _generation) UpdateRadio(); });
+    }
+
+    private void UpdateRadio()
+    {
+        bool off = _radios.Count > 0 && _radios.All(radio => radio.State is RadioState.Off or RadioState.Disabled);
+        if (off == _radioOff) return;
+        _radioOff = off;
+        Publish();
+        if (!off) ReadAll(force: true);
+    }
+
     private void Watch(string aqs, string[] properties, DeviceInformationKind kind, int generation, bool? lowEnergy)
     {
         DeviceWatcher watcher;
@@ -289,7 +326,7 @@ internal sealed class BluetoothBatteries(Dispatcher dispatcher, Action<DeviceSou
         var wanted = new HashSet<string>();
         foreach (var endpoint in _endpoints.Values)
         {
-            if (!endpoint.Connected) continue;
+            if (_radioOff || !endpoint.Connected) continue;
             string? address = endpoint.Address;
             if (address is null) continue;
             int? level = Devices.BluetoothLevel(_nodes.Where(node => node.Value.Address == address).Select(node => (node.Key, node.Value.Level)),
